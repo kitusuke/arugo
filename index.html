@@ -77,6 +77,7 @@ input.upper{text-transform:uppercase}
 .rate-line .vs{color:var(--dim)}
 .rate-result{margin-bottom:.5rem;border-radius:1rem;background:var(--table);padding:.625rem .75rem;text-align:center;font-size:1rem;font-weight:800;line-height:1.6}
 .rate-result .up{color:var(--green)} .rate-result .down{color:var(--accent)}
+.rate-result .rate-break{display:block;font-size:.8125rem;font-weight:700;color:var(--dim)}
 .lobby-status{text-align:center;font-size:.875rem;font-weight:800;margin:0;line-height:1.6}
 .lobby-status .count{font-size:1.25rem;color:var(--accent)}
 .room-list{list-style:none;margin:.75rem 0 0;padding:0;display:flex;flex-direction:column;gap:.5rem}
@@ -188,7 +189,6 @@ button.card.selected:active{transform:translateY(-.5rem) scale(.95)}
 .notice button{flex-shrink:0;border:0;background:transparent;border-radius:.5rem;padding:.25rem .5rem;min-height:2.25rem;min-width:2.25rem;color:inherit;font-weight:800}
 .board{flex:1;min-height:0;display:flex;flex-direction:column;gap:.5rem;overflow-y:auto;scrollbar-width:thin}
 .board>*{flex:none}
-.board>.log{flex:1 1 auto}
 .hand-box{border-radius:1rem;background:var(--table);padding:.5rem .75rem .75rem}
 .hand-head{margin-bottom:.375rem;display:flex;align-items:center;justify-content:space-between;font-size:.875rem;font-weight:800}
 .hand-head .meta{color:var(--dim)}
@@ -232,9 +232,21 @@ button.card.selected:active{transform:translateY(-.5rem) scale(.95)}
 .pad-grid button:disabled{opacity:1}
 .hint-line{padding:0 .25rem;text-align:center;font-size:.875rem;font-weight:800;color:var(--dim);margin:0}
 .stop-btn{height:3rem;border:0;border-radius:1rem;background:var(--accent);color:var(--on-accent);font-size:1rem;font-weight:800;box-shadow:0 1px 3px rgba(0,0,0,.15)}
-.log{flex:1;min-height:3.5rem;overflow-y:auto;border-radius:1rem;background:var(--surface);padding:.5rem .75rem;font-size:.8125rem;line-height:1.65;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.log p{margin:0;color:var(--dim);font-weight:500}
+.log-row{display:flex;gap:.5rem;align-items:stretch}
+.board>.log-row{flex:1 1 auto;min-height:3.68rem}
+.log{flex:1;min-width:0;min-height:3.68rem;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;border-radius:1rem;background:var(--surface);padding:.5rem .75rem;font-size:.8125rem;line-height:1.65;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.log p{margin:0;color:var(--dim);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .log p.last{color:var(--text);font-weight:800}
+.log-btn{flex-shrink:0;align-self:flex-end;height:3.68rem;width:3.75rem;border:2px solid var(--border);background:var(--surface);border-radius:1rem;font-size:.875rem;font-weight:800;min-height:2.75rem}
+.log-btn:active{transform:scale(.96)}
+.log-overlay{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(0,0,0,.45)}
+.log-dialog{width:100%;max-width:34rem;max-height:calc(100dvh - 2rem - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));display:flex;flex-direction:column;background:var(--surface);border-radius:1.25rem;padding:1rem;box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.log-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.625rem}
+.log-dialog-head h3{margin:0;font-size:1.0625rem;font-weight:800}
+.log-close{flex-shrink:0;border:2px solid var(--border);background:var(--bg);border-radius:.75rem;padding:.45rem .875rem;font-size:.875rem;font-weight:800;min-height:2.5rem}
+.log-full{height:min(calc(20*1.65em + 1rem),calc(100dvh - 9rem));overflow-y:auto;border-radius:1rem;background:var(--table);padding:.5rem .75rem;font-size:.875rem;line-height:1.65}
+.log-full p{margin:0;color:var(--dim);font-weight:500;overflow-wrap:anywhere}
+.log-full p.last{color:var(--text);font-weight:800}
 .hand-note{margin:.375rem 0 0;text-align:center;font-size:.6875rem;font-weight:800;color:var(--dim);line-height:1.7}
 .hand-note .blue{color:var(--declare)} .hand-note .red{color:var(--added)}
 .game-foot{padding:.5rem 0 calc(.75rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));pointer-events:none}
@@ -267,7 +279,8 @@ button.card.selected:active{transform:translateY(-.5rem) scale(.95)}
 .result-list li{display:flex;align-items:center;gap:.625rem;background:var(--table);border-radius:.75rem;padding:.375rem .625rem}
 .result-list li.self{box-shadow:inset 0 0 0 2px var(--gold)}
 .result-list .r-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800;font-size:.9375rem}
-.result-list .r-delta{flex-shrink:0;font-size:.8125rem;font-weight:800}
+.result-list .r-delta{flex-shrink:0;font-size:.8125rem;font-weight:800;text-align:right}
+.result-list .r-break{display:block;font-size:.6875rem;font-weight:700;color:var(--dim)}
 .result-list .r-delta.up{color:var(--green)} .result-list .r-delta.down{color:var(--accent)}
 .waiting-screen{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:.75rem;padding:.5rem .25rem 1rem;text-align:center}
 .waiting-screen .big-status{font-size:1.0625rem;font-weight:800;line-height:1.7;margin:0}
@@ -293,8 +306,6 @@ button.card.selected:active{transform:translateY(-.5rem) scale(.95)}
 .board-4p .hand-note{display:none}
 .board-4p .banner{min-height:3rem}
 .board-4p .banner .bmain{font-size:1.25rem}
-.board-4p .log{min-height:1.75rem}
-.board-pad .log{display:none}
 .board-4p .hand-head{margin-bottom:.25rem}
 @media (max-height:760px){
   .opp-box .card-slot{width:min(38px,calc((100% - (var(--count,4) - 1)*6px)/var(--count,4)))}
@@ -303,7 +314,6 @@ button.card.selected:active{transform:translateY(-.5rem) scale(.95)}
   .board-4p .hand-box:not(.opp-box) .card-row{font-size:min(24px,calc((min(100vw,36rem) - 4.5rem)/var(--count,4)/1.45))}
   .banner{min-height:3rem}
   .banner .bmain{font-size:1.25rem}
-  .log{min-height:2.25rem}
   .hand-note{display:none}
   .board{gap:.375rem}
   .board-pad .pad-grid button{height:2.375rem}
@@ -983,15 +993,17 @@ function botById(id){
   return null;
 }
 /* Placement rating for 4-player rated games: pairwise Elo against the
-   other three, averaged, plus a small placement bonus so the field
-   drifts slightly upward. At equal ratings this is exactly
-   1st +26 / 2nd +9 / 3rd -8 / 4th -24 (48 * (score - expected) gives
-   +24/+8/-8/-24, bonus +2/+1/0/0). Stronger opponents soften a loss
-   and boost a win; weaker opponents do the reverse. The first 10
-   rated games move 1.25x as much. 1st-2nd count as a win in the
-   record, 3rd-4th as a loss. */
+   other three, averaged, plus a small placement bonus, minus a flat 6,
+   plus 1 for every card the player opened with a correct declaration.
+   At equal ratings the base is exactly 1st +20 / 2nd +3 / 3rd -14 /
+   4th -30 (48 * (score - expected) gives +24/+8/-8/-24, bonus
+   +2/+1/0/0, then -6), and each opened card adds +1 on top. Stronger
+   opponents soften a loss and boost a win; weaker opponents do the
+   reverse. The first 10 rated games move the base 1.25x as much (the
+   flat -6 and the per-card +1 are not scaled). 1st-2nd count as a win
+   in the record, 3rd-4th as a loss. */
 var PLACEMENT_BONUS=[2,1,0,0];
-function placementDelta(myRating,oppRatings,rank,myGames){
+function placementBaseDelta(myRating,oppRatings,rank,myGames){
   var n=oppRatings.length+1;
   var score=(n-rank)/Math.max(1,n-1);
   var expected=0;
@@ -1001,11 +1013,24 @@ function placementDelta(myRating,oppRatings,rank,myGames){
   expected/=Math.max(1,oppRatings.length);
   var bonus=(n===4&&rank>=1&&rank<=4)?PLACEMENT_BONUS[rank-1]:0;
   var mult=myGames<10?1.25:1;
-  return Math.round((48*(score-expected)+bonus)*mult);
+  return Math.round((48*(score-expected)+bonus)*mult)-6;
 }
-function settleMyPlacement(myStart,oppRatings,rank,myGamesStart,gameId){
+function openedCountFor(view,player){
+  if(!view||!view.log)return 0;
+  return view.log.filter(function(e){
+    return e.type==="guess"&&e.correct&&e.player===player;
+  }).length;
+}
+function placementDelta(myRating,oppRatings,rank,myGames,openedCount){
+  return placementBaseDelta(myRating,oppRatings,rank,myGames)
+    +(openedCount||0);
+}
+function signedDelta(n){return n>=0?"+"+n:String(n);}
+function settleMyPlacement(myStart,oppRatings,rank,myGamesStart,gameId,openedCount){
   checkSeason();
-  var delta=placementDelta(myStart,oppRatings,rank,myGamesStart);
+  var baseDelta=placementBaseDelta(myStart,oppRatings,rank,myGamesStart);
+  var opened=openedCount||0;
+  var delta=baseDelta+opened;
   ratingStore.rating=clampRating(myStart+delta);
   ratingStore.games+=1;
   ratingStore.seasonGames+=1;
@@ -1014,7 +1039,7 @@ function settleMyPlacement(myStart,oppRatings,rank,myGamesStart,gameId){
   if(gameId)ratingStore.lastGameId=gameId;
   saveRating();
   publishRecords();
-  return delta;
+  return{delta:delta,baseDelta:baseDelta,openedCount:opened};
 }
 
 /* Registered identity: a name claimed with an auto-generated password.
@@ -1064,7 +1089,7 @@ var S={
   resignConfirm:false,exitConfirm:false,notice:null,actionPending:false,
   turnDeadlineLocal:null,
   revealEndsAt:0,pendingAnim:null,pendingAnimMs:0,pendingFlip:null,
-  animToken:0,padScrollPending:false
+  animToken:0,padScrollPending:false,logOpen:false,logScrollPending:false
 };
 /* Declaration -> reveal pause, computer thinking time, and card-motion
    durations. Motion may extend the computer's wait so animations are
@@ -1077,6 +1102,20 @@ var FLIP_ANIM_MS=700;
 function reducedMotion(){
   return !!(window.matchMedia
     &&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+/* Motion time to reserve after an action, given the state before it.
+   With no drawn card there is no motion, so nothing is reserved. */
+function motionMsFor(prevState,nextState){
+  if(!prevState||!prevState.drawn)return 0;
+  var last=nextState.log[nextState.log.length-1];
+  if(!last)return 0;
+  if(last.type==="guess"&&last.correct)return FLIP_ANIM_MS;
+  if((last.type==="guess"&&!last.correct)
+    ||last.type==="stop"||last.type==="timeout"){
+    if(nextState.drawn)return INSERT_ANIM_MS+DRAW_ANIM_MS;
+    return INSERT_ANIM_MS+(last.type==="stop"?0:FLIP_ANIM_MS);
+  }
+  return 0;
 }
 function computerDelayMs(){
   var reveal=Math.max(0,(S.revealEndsAt||0)-Date.now());
@@ -1204,11 +1243,16 @@ function resultsHTML(view,rated){
     if(rated&&pl.rating!=null){
       var others=view.players.filter(function(_,q){return q!==p;})
         .map(function(x){return x.rating;});
-      var delta=(p===view.you&&rated.delta!=null)?rated.delta
-        :placementDelta(pl.rating,others,pl.rank,pl.games);
+      var opened=(p===view.you&&rated.openedCount!=null)
+        ?rated.openedCount:openedCountFor(view,p);
+      var base=(p===view.you&&rated.baseDelta!=null)?rated.baseDelta
+        :placementBaseDelta(pl.rating,others,pl.rank,pl.games);
+      var delta=(p===view.you&&rated.delta!=null)?rated.delta:base+opened;
       deltaHtml='<span class="r-delta '+(delta>=0?"up":"down")+'">'
         +pl.rating+" → "+(pl.rating+delta)
-        +"（"+(delta>=0?"+"+delta:String(delta))+"）</span>";
+        +"（"+signedDelta(delta)+"）"
+        +'<span class="r-break">基本'+signedDelta(base)
+        +"＋開けた"+opened+"枚で+"+opened+"</span></span>";
     }
     html+='<li'+(p===view.you?' class="self"':"")+'>'
       +'<span class="rank-num'+(pl.rank<=3?" rank-"+pl.rank:"")+'">'+pl.rank+'</span>'
@@ -1337,23 +1381,28 @@ function boardHTML(view,busy,opts){
     html+='<button type="button" class="stop-btn" data-action="stop">引いたカードを伏せて終了</button>';
   }
   if(!revealPending)html+=resultsHTML(display,opts.rated?ratedSnapshotFor(display):null);
-  /* log */
-  html+='<div class="log" id="gameLog" aria-label="対戦ログ">';
-  if(display.log.length===0&&!S.suspense){
+  /* log: the compact strip shows only the latest 2 lines; the full
+     log opens in a dialog that fits 20 lines at a time. */
+  var logLines=[];
+  display.log.forEach(function(entry){
+    var text=logText(entry,display);
+    if(text)logLines.push(text);
+  });
+  if(S.suspense){
+    logLines.push(playerLabel(display,S.suspense.guess.player)
+      +"が"+playerLabel(display,S.suspense.guess.target)+"の "
+      +colorLabel(S.suspense.guess.color)+S.suspense.guess.num+" と宣言…");
+  }
+  html+='<div class="log-row"><div class="log" id="gameLog" aria-label="対戦ログ（直近2行）">';
+  if(logLines.length===0){
     html+='<p>対戦が始まるとここに記録されます</p>';
   }else{
-    display.log.forEach(function(entry,i){
-      var text=logText(entry,display);
-      if(!text)return;
-      html+='<p'+((i===display.log.length-1&&!S.suspense)?' class="last"':"")+'>'+esc(text)+'</p>';
+    logLines.slice(-2).forEach(function(text,i,arr){
+      html+='<p'+(i===arr.length-1?' class="last"':"")+'>'+esc(text)+'</p>';
     });
-    if(S.suspense){
-      html+='<p class="last">'+esc(playerLabel(display,S.suspense.guess.player)
-        +"が"+playerLabel(display,S.suspense.guess.target)+"の "
-        +colorLabel(S.suspense.guess.color)+S.suspense.guess.num+" と宣言…")+'</p>';
-    }
   }
-  html+='</div>';
+  html+='</div><button type="button" class="log-btn" data-action="open-log" '
+    +'aria-label="ログを表示（20行分）">ログ</button></div>';
   /* own hand */
   var myOpts=rowOpts(display.you);
   html+='<section class="hand-box'+(me.alive?"":" out")+'" aria-label="あなたのカード">';
@@ -1368,6 +1417,21 @@ function boardHTML(view,busy,opts){
   html+='<p class="hand-note">左から小さい順（同じ数字は黒が左）· 金の点＝開いているカード<br>'
     +'<span class="blue">青枠＝宣言されたカード</span> · <span class="red">赤枠＝直前に加わったカード</span></p>';
   html+='</section></div>';
+  if(S.logOpen){
+    html+='<div class="log-overlay" data-action="close-log">'
+      +'<div class="log-dialog" role="dialog" aria-modal="true" aria-label="対戦ログ">'
+      +'<div class="log-dialog-head"><h3>対戦ログ</h3>'
+      +'<button type="button" class="log-close" data-action="close-log">閉じる</button></div>'
+      +'<div class="log-full" id="fullLog">';
+    if(logLines.length===0){
+      html+='<p>対戦が始まるとここに記録されます</p>';
+    }else{
+      logLines.forEach(function(text,i){
+        html+='<p'+(i===logLines.length-1?' class="last"':"")+'>'+esc(text)+'</p>';
+      });
+    }
+    html+='</div></div></div>';
+  }
   if(!revealPending)S.pendingFlip=null; /* flip plays on this render only */
   return html;
 }
@@ -1387,6 +1451,10 @@ function computePendingAnim(prev,view){
   var newGame=!prev||prev.gameId!==view.gameId;
   var grew=!!prev&&!newGame&&view.log.length>prev.log.length;
   if(!newGame&&!grew)return;
+  /* No drawn card (deck exhausted, declaring only): no card motion at
+     all. This also stops a miss/timeout with nothing to insert from
+     replaying the previous insertion via the stale lastAdded. */
+  if(!newGame&&!prev.drawn&&!prev.drawnColor)return;
   var entries=newGame?[]:view.log.slice(prev.log.length);
   var guess=null,insertEvent=false;
   entries.forEach(function(e){
@@ -1542,8 +1610,11 @@ function setView(view,suspenseMs){
 }
 
 function scrollLog(){
-  var el=document.getElementById("gameLog");
-  if(el)el.scrollTop=el.scrollHeight;
+  if(S.logOpen&&S.logScrollPending){
+    var full=document.getElementById("fullLog");
+    if(full)full.scrollTop=full.scrollHeight;
+    S.logScrollPending=false;
+  }
 }
 /* On short screens the board scrolls internally; when the number pad
    opens, bring it (and the stop button, when it fits) fully into view
@@ -1589,7 +1660,7 @@ function ratedHTML(){
   html+='<p class="field-note">今週のシーズン（'+seasonLabel(ratingStore.season)+'）。'
     +'毎週月曜9:00（日本時間）に新しいシーズンになり、レートは1500、勝敗数は0にリセットされます。</p>';
   html+='<p class="field-note">4人そろうまで待ち、30秒経ったら不足分をレートの近い相手で埋めて開始します（待機中にすぐ開始することもできます）。'
-    +'順位でレートが変動します。同レート同士なら1位+26、2位+9、3位-8、4位-24が目安で、相手のレートが高いほど勝った時の増加が大きく、負けた時の減少が小さくなります。'
+    +'順位でレートが変動します。同レート同士なら基本は1位+20、2位+3、3位-14、4位-30が目安で、それに加えて宣言を当てて開けたカード1枚につき+1されます。相手のレートが高いほど勝った時の増加が大きく、負けた時の減少が小さくなります。'
     +'1位・2位が勝ち、3位・4位が負けとして記録されます。'
     +'ボットのレートは固定で勝敗では変動せず、表示レートの人間より少し手強く作られています。'
     +'あなたのレートと勝敗数はこのブラウザに保存されるため、端末やブラウザを変えると引き継げません。</p>';
@@ -1823,7 +1894,7 @@ function menuHTML(){
   /* private */
   html+='<label class="field" for="passphrase">あいことばで友達と対戦</label>'
     +'<p class="field-note">同じあいことばを入れた相手とだけ対戦できます。ボタンを押すと、そのあいことばの部屋があれば入室し、なければ部屋を作って相手を待ちます。部屋の上限は4人で、最初の人だけがボット追加と対戦開始を操作できます（2人以上で開始）。満員の部屋や対戦中の部屋には入れません。あいことばは2〜24文字で、日本語・英数字・_・-・ー・・が使えます（例：さくら7）。'
-    +'後から入った側は、画面を閉じてしまっても30秒以内なら、あいことばと自分の再入室コードで入り直して対戦に戻れます（コードは対戦画面に表示されます）。'
+    +'回線が途切れたり画面を閉じてしまっても、30秒以内なら、あいことばと自分の再入室コードで入り直して対戦に戻れます（コードは対戦画面に表示されます）。'
     +'30秒以上離れた人は脱落扱いになります。部屋の最初の人が抜けたら、次の人がホストになります</p>'
     +'<input class="field" id="passphrase" data-field="passphrase" value="'+esc(S.passphrase)+'" placeholder="例：さくらねこ" autocomplete="off">';
   html+='<label class="field" for="resume-code">再入室コード（対戦に戻るときだけ）</label>'
@@ -1845,14 +1916,14 @@ function menuHTML(){
     +'<li>山札が尽きたら、引かずに宣言だけを行います。このときステイはできず、当たれば続けて攻撃し、はずれたら手番が終わります。</li>'
     +'<li>宣言する数字は0〜11のどれでも選べます。自分の手札にある数字や、並び順からありえない数字をあえて宣言して、相手を惑わせることもできます。</li>'
     +'<li>宣言は画面の真ん中に色と数字で表示されます。青枠が宣言されたカード、赤枠が直前に列へ加わったカードです。</li>'
-    +'<li>宣言すると、選んだカードと宣言が表示されて2秒後に当たり・はずれが分かります。CPUとボットは手番が来てから約1秒考えて宣言します。山札から引く時や列にカードが入る時、カードが開く時は動きで分かります（動きの分だけ少し長くなることがあります）。</li>'
+    +'<li>宣言すると、選んだカードと宣言が表示されて2秒後に当たり・はずれが分かります。CPUとボットは手番が来てから約1秒考えて宣言します。山札から引く時や列にカードが入る時、カードが開く時は動きで分かります（動きの分だけ少し長くなることがあります）。引いたカードがない手番ではカードの動きは表示されません。</li>'
     +'<li>山札は一番上のカードの裏の色が見えます。次に引くカードが黒か白か分かります。</li>'
     +'<li>CPUとボットは自分の手札も引いたカードの数字も知りません。全員の列の色と並び順、開いたカード、これまでの宣言、山札の枚数と次の色といった、誰にでも見える情報だけで推理します。自分の手札にある数字を宣言してしまうこともあります。</li>'
     +'<li>通常マッチは「対戦」ボタンだけです。空きのある部屋（上限4人）に入るか、新しい部屋の最初の人になります。部屋の最初の人（ホスト）だけがボット追加と対戦開始を操作でき、2人以上で開始できます。ホストが抜けたら次の人がホストになります。</li>'
-    +'<li>あいことば対戦も上限4人で、ホスト操作は同じです。満員の部屋や対戦中の部屋には入れません。後から入った側は、閉じてしまっても30秒以内なら、あいことばと再入室コードで入り直して対戦に戻れます。</li>'
+    +'<li>あいことば対戦も上限4人で、ホスト操作は同じです。満員の部屋や対戦中の部屋には入れません。回線が途切れたり閉じてしまっても、30秒以内ならあいことばと再入室コードで入り直して対戦に戻れます。</li>'
     +'<li>オンライン対戦は全員がページを開いている必要があります。対戦中に30秒以上離れた人や投了した人は、その時点で残っている中で最下位として脱落します。待機中に30秒以上離れた人は部屋から外れます。</li>'
     +'<li>レート戦は4人対戦です。4人そろうまで待ち、30秒経ったら不足分をレートの近いボットで埋めて開始します（待機中にすぐ開始することもできます）。初期レートは1500です。</li>'
-    +'<li>レートは順位で変動します。同レート同士なら1位+26、2位+9、3位-8、4位-24が目安で、相手3人のレートが高いほど勝った時の増加が大きく、負けた時の減少が小さくなります（逆も同じです）。最初の10戦は変動が少し大きくなります。1位・2位が勝ち、3位・4位が負けとして記録されます。投了や30秒以上の放置は最下位扱いで計算されます。再戦も1戦ずつ計算されます。</li>'
+    +'<li>レートは順位で変動します。同レート同士なら基本は1位+20、2位+3、3位-14、4位-30が目安で、それに加えてその試合で宣言を当てて開けたカード1枚につき+1されます。相手3人のレートが高いほど勝った時の増加が大きく、負けた時の減少が小さくなります（逆も同じです）。最初の10戦は基本の変動が少し大きくなります。1位・2位が勝ち、3位・4位が負けとして記録されます。投了や30秒以上の放置は最下位扱いで計算されます。再戦も1戦ずつ計算されます。</li>'
     +'<li>ボットのレートは固定で、勝っても負けても変動しません。ボットは表示レートの人間より少し手強く作られています。通常マッチ・あいことば・CPU戦ではレートは変動しません。</li>'
     +'<li>あなたのレートと勝敗数はこのブラウザに保存されます。端末やブラウザを変えると引き継げません。毎週月曜9:00（日本時間）に新しいシーズンになり、レートは1500、勝敗数は0にリセットされます。ボットのレートは固定で、シーズンが変わっても変わりません。</li>'
     +'<li>ランキングタブには、名前を登録したプレイヤーがレート順に表示されます（オフラインの人も含みます。ボットと名前未設定の人は表示されません）。先週のランキングも見られます。</li>'
@@ -1904,7 +1975,7 @@ function startCpu(){
   var label=DIFFICULTIES.filter(function(d){return d.value===S.difficulty;})[0].label;
   S.cpu={mode:"cpu",state:newGame(2,Math.random()<0.5?0:1),wins:[0,0],
     timer:null,label:label,deadline:Date.now()+DRAW_ANIM_MS+120000};
-  S.screen="cpu";S.resignConfirm=false;S.exitConfirm=false;S.notice=null;
+  S.screen="cpu";S.resignConfirm=false;S.exitConfirm=false;S.notice=null;S.logOpen=false;
   S.view=null;S.suspense=null;
   setView(cpuView(),0);
   scheduleCpu();
@@ -1926,11 +1997,7 @@ function cpuTransition(next){
      full two minutes. */
   var last=next.log[next.log.length-1];
   var suspense=(last&&last.type==="guess")?REVEAL_MS:0;
-  var motion=(last&&((last.type==="guess"&&!last.correct)
-    ||last.type==="stop"||last.type==="timeout"))
-    ?INSERT_ANIM_MS+DRAW_ANIM_MS
-    :(last&&last.type==="guess"?FLIP_ANIM_MS:0);
-  S.cpu.deadline=Date.now()+suspense+motion+120000;
+  S.cpu.deadline=Date.now()+suspense+motionMsFor(prev,next)+120000;
   setView(cpuView(),suspense);
   scheduleCpu();
 }
@@ -1962,10 +2029,13 @@ function rateResultHTML(rated){
   if(!rated||rated.delta===null||rated.delta===undefined)return "";
   var delta=rated.delta;
   var cls=delta>=0?"up":"down";
-  var sign=delta>=0?"+"+delta:String(delta);
+  var opened=rated.openedCount||0;
+  var base=rated.baseDelta!=null?rated.baseDelta:delta-opened;
   return '<p class="rate-result" role="status">レート '+rated.myStart+' → '+(rated.myStart+delta)
-    +' <span class="'+cls+'">（'+sign+'）</span> '+rankBadgeHTML(rated.myStart+delta)
-    +(rated.rank?' · '+rated.rank+'位':"")+'</p>';
+    +' <span class="'+cls+'">（'+signedDelta(delta)+'）</span> '+rankBadgeHTML(rated.myStart+delta)
+    +(rated.rank?' · '+rated.rank+'位':"")
+    +'<span class="rate-break">内訳：基本'+signedDelta(base)
+    +"＋開けた"+opened+"枚で+"+opened+"＝"+signedDelta(delta)+"</span></p>";
 }
 function renderCpu(){
   var view=S.view,c=S.cpu;
@@ -2640,7 +2710,8 @@ function newOnlineBase(role,kind){
     discoveryTimer:null,presenceTimer:null,heartbeatTimer:null,
     checkTimer:null,botTimer:null,pendingTimer:null,
     intentionalLeave:false,error:null,hiddenSince:0,rated:null,
-    connectLabel:"",onFail:null,lastPresenceReply:0};
+    connectLabel:"",onFail:null,lastPresenceReply:0,
+    everConnected:false,offlineSince:0};
 }
 function sendMsg(conn,msg){
   if(conn&&conn.open){try{conn.send(msg);}catch(e){}}
@@ -2751,13 +2822,8 @@ function hostApplyResult(o,result,suspenseMs){
   }
   o.state=result.state;o.error=null;
   /* The 120s clock starts after the 2s reveal and the card motion. */
-  var last=result.state.log[result.state.log.length-1];
-  var motion=(last&&((last.type==="guess"&&!last.correct)
-    ||last.type==="stop"||last.type==="timeout"))
-    ?INSERT_ANIM_MS+DRAW_ANIM_MS
-    :(last&&last.type==="guess"?FLIP_ANIM_MS:0);
   o.turnDeadline=result.state.phase==="finished"?0
-    :Date.now()+(suspenseMs||0)+motion+TURN_LIMIT_MS;
+    :Date.now()+(suspenseMs||0)+motionMsFor(prev,result.state)+TURN_LIMIT_MS;
   broadcastView(o,suspenseMs||0);
   return true;
 }
@@ -2796,7 +2862,7 @@ function startGame(o){
   o.phase="playing";
   o.wins=o.seats.map(function(_,i){return o.wins[i]||0;});
   o.turnDeadline=Date.now()+DRAW_ANIM_MS+TURN_LIMIT_MS;
-  o.rated=null;o.error=null;S.notice=null;S.resignConfirm=false;
+  o.rated=null;o.error=null;S.notice=null;S.resignConfirm=false;S.logOpen=false;
   S.view=null;S.suspense=null;
   broadcastView(o,0);
 }
@@ -2850,7 +2916,8 @@ function ensureRatedSnapshot(o,view){
     myGamesStart:ratingStore.games,
     oppRatings:view.players.filter(function(_,q){return q!==view.you;})
       .map(function(pl){return pl.rating;}),
-    settled:ratingStore.lastGameId===view.gameId,delta:null,rank:null};
+    settled:ratingStore.lastGameId===view.gameId,delta:null,rank:null,
+    baseDelta:null,openedCount:null};
   return o.rated;
 }
 function ratedSnapshotFor(view){
@@ -2865,13 +2932,19 @@ function settleRatedIfPlaced(o,view){
   var snap=ensureRatedSnapshot(o,view);
   snap.rank=me.rank;
   if(snap.settled){
-    if(snap.delta==null)
-      snap.delta=placementDelta(snap.myStart,snap.oppRatings,me.rank,snap.myGamesStart);
+    if(snap.delta==null){
+      snap.openedCount=openedCountFor(view,view.you);
+      snap.baseDelta=placementBaseDelta(snap.myStart,snap.oppRatings,
+        me.rank,snap.myGamesStart);
+      snap.delta=snap.baseDelta+snap.openedCount;
+    }
     return;
   }
   snap.settled=true;
-  snap.delta=settleMyPlacement(snap.myStart,snap.oppRatings,me.rank,
-    snap.myGamesStart,view.gameId);
+  var settled=settleMyPlacement(snap.myStart,snap.oppRatings,me.rank,
+    snap.myGamesStart,view.gameId,openedCountFor(view,view.you));
+  snap.delta=settled.delta;snap.baseDelta=settled.baseDelta;
+  snap.openedCount=settled.openedCount;
 }
 function settleRatedOnLeave(o){
   if(!o||o.kind!=="rated"||!S.view)return;
@@ -2884,8 +2957,10 @@ function settleRatedOnLeave(o){
   var snap=ensureRatedSnapshot(o,view);
   if(snap.settled)return;
   snap.settled=true;snap.rank=rank;
-  snap.delta=settleMyPlacement(snap.myStart,snap.oppRatings,rank,
-    snap.myGamesStart,view.gameId);
+  var settledLeave=settleMyPlacement(snap.myStart,snap.oppRatings,rank,
+    snap.myGamesStart,view.gameId,openedCountFor(view,view.you));
+  snap.delta=settledLeave.delta;snap.baseDelta=settledLeave.baseDelta;
+  snap.openedCount=settledLeave.openedCount;
 }
 /* ---- timers / ticks ---- */
 function startOnlineTimers(o){
@@ -2926,6 +3001,10 @@ function checkHidden(o){
   }
 }
 function hostTick(o){
+  /* Our own connection is down: guests only look away because we
+     cannot hear them. Pause away / timeout judgement until we are
+     back (recount shifts the clocks by the outage). */
+  if(o.transport&&o.everConnected&&o.transport.connectedCount===0)return;
   var now=Date.now();
   if(o.phase==="waiting"){
     var changed=false;
@@ -2976,11 +3055,18 @@ function guestTick(o){
   var now=Date.now();
   if(o.phase==="waiting")updateWaitingCountdown(o);
   if(o.discovery)return;
+  /* While our own connection is down, host silence means nothing:
+     never promote ourselves or give up on the room then, or the room
+     splits into two copies that both keep playing. */
+  if(o.transport&&o.everConnected&&o.transport.connectedCount===0)return;
   if(o.phase==="connecting"&&!o.welcomed){
     if(o.hostSessionId&&now-o.lastHelloAt>1500)sendHello(o);
     var seen=o.seenHosts[o.hostSessionId];
     var hostGone=seen&&now-seen.ts>5000;
-    if(o.kind==="private"&&hostGone&&now-o.connectSince>7000){
+    /* A returning player may be knocking on the old host's door while
+       the successor is still taking over (8s): give that time. */
+    var giveUpMs=(o.myResumeCode&&o.resumeWanted)?12000:7000;
+    if(o.kind==="private"&&hostGone&&now-o.connectSince>giveUpMs){
       if(o.myResumeCode&&o.resumeWanted){
         joinFailed(o,"そのあいことばの部屋が見つかりません。相手が離れたのかもしれません。もう一度試してください",o.onFail);
       }else{
@@ -3112,6 +3198,9 @@ function leaveOnline(toMenu){
 }
 function closeRoom(o,reason){
   if(o.phase==="closed")return;
+  if(o.kind==="private"&&o.passphrase)S.passphrase=o.passphrase;
+  if(o.kind==="private"&&(o.welcomed||o.resumeWanted)&&o.myResumeCode)
+    S.resumeInput=o.myResumeCode;
   settleRatedOnLeave(o);
   o.phase="closed";o.closedReason=reason;
   freeSeatBots(o);
@@ -3279,6 +3368,7 @@ function publishRoomPresence(o){
     var state=o.state?"playing":(o.seats.length>=ROOM_MAX?"full":"waiting");
     o.transport.publishPresence(state,{
       seats:o.seats.length,createdAt:o.createdAt,kind:o.kind,
+      tookOver:!!o.tookOver,
       hostName:o.myName,avgRating:avgSeatRating(o)});
   }
 }
@@ -3370,6 +3460,33 @@ function createRoomTransport(o,roomKey){
     var n=transport.clients.filter(function(c){return c._arugoConnected;}).length;
     var was=transport.connectedCount;
     transport.connectedCount=n;
+    /* Track our own outage: while every broker is unreachable we can
+       hear nobody, so silence then proves nothing about the other
+       players. On reconnect, shift the away / turn / host-silence
+       clocks by the outage length instead of letting them fire
+       retroactively (which split rooms and forfeited returners). */
+    if(!transport.destroyed){
+      var now=Date.now();
+      if(n>0){
+        if(!o.everConnected)o.everConnected=true;
+        else if(o.offlineSince){
+          var outage=now-o.offlineSince;
+          o.offlineSince=0;
+          if(outage>0){
+            if(o.turnDeadline)o.turnDeadline+=outage;
+            if(o.waitingSince)o.waitingSince+=outage;
+            if(o.connectSince)o.connectSince+=outage;
+            if(o.lastHostSeen)o.lastHostSeen+=outage;
+            o.seats.forEach(function(seat){
+              if(seat.lastSeen)seat.lastSeen+=outage;
+              if(seat.awaySince)seat.awaySince+=outage;
+            });
+          }
+        }
+      }else if(was>0&&o.everConnected&&!o.offlineSince){
+        o.offlineSince=now;
+      }
+    }
     refreshConnStatus(o);
     if(n>0&&was===0&&transport.onConnect)transport.onConnect();
     if(n===0&&was>0&&o.role==="guest"&&o.welcomed&&!o.intentionalLeave){
@@ -3401,7 +3518,8 @@ function createRoomTransport(o,roomKey){
       }
       if(o.onPresence)o.onPresence({from:env.from,state:env.state,ts:ts,
         retained:retained,seats:env.seats,createdAt:env.createdAt,
-        kind:env.kind,hostName:env.hostName,avgRating:env.avgRating});
+        kind:env.kind,tookOver:!!env.tookOver,
+        hostName:env.hostName,avgRating:env.avgRating});
       return;
     }
     var msg=env.msg;
@@ -3602,6 +3720,10 @@ function becomeHostFromSync(o,sync){
   return true;
 }
 function joinFailed(o,message,onFail){
+  /* Prefill the menu so retrying the return is one tap. */
+  if(o.kind==="private"&&o.passphrase)S.passphrase=o.passphrase;
+  if(o.kind==="private"&&o.resumeWanted&&o.myResumeCode)
+    S.resumeInput=o.myResumeCode;
   stopOnlineTimers(o);
   destroyTransport(o);
   if(S.online===o)S.online=null;
@@ -3655,14 +3777,22 @@ function hostOnPresence(o,p){
   }
   o.seenHosts[p.from]={state:p.state,ts:p.ts,createdAt:p.createdAt};
   if(o.role==="guest"){
-    /* a new host for our room (migration): follow it */
+    /* A new host for our room (migration): follow it, but only once
+       our current host has actually gone quiet. If two hosts briefly
+       coexist after a connection drop, flapping between them would
+       split the room further. */
     if(!o.discovery&&p.from!==o.hostSessionId
       &&(p.state==="waiting"||p.state==="playing"||p.state==="full")
       &&(!o.createdAt||!p.createdAt||p.createdAt===o.createdAt)){
-      o.hostSessionId=p.from;
-      o.lastHostSeen=Date.now();
-      o.sync=null;o.isSuccessor=false;
-      sendHello(o);
+      var now=Date.now();
+      var cur=o.seenHosts[o.hostSessionId];
+      var curFresh=cur&&cur.state!=="gone"&&now-cur.ts<3000;
+      if(!curFresh&&now-o.lastHostSeen>3000){
+        o.hostSessionId=p.from;
+        o.lastHostSeen=now;
+        o.sync=null;o.isSuccessor=false;
+        sendHello(o);
+      }
     }else if(p.from===o.hostSessionId){
       o.lastHostSeen=Date.now();
     }
@@ -3672,17 +3802,36 @@ function hostOnPresence(o,p){
   if(p.createdAt&&o.createdAt&&p.createdAt===o.createdAt
     &&p.from!==o.sessionId
     &&(p.state==="waiting"||p.state==="playing"||p.state==="full")){
-    /* Our successor took over while we were away: step down and
-       rejoin our own seat as a guest. */
+    /* Two hosts for the same room (a successor promoted itself while
+       the original was unreachable, then the original came back).
+       Exactly one must step down: the successor's copy is the one
+       the other players are in, so it wins over the original; if
+       both or neither took over, the lower session id stays host.
+       If both stepped down, nobody would host and each side would
+       start its own fresh room — the split this guards against. */
+    var iStepDown=(p.tookOver&&!o.tookOver)
+      ||(!!p.tookOver===!!o.tookOver&&p.from<o.sessionId);
+    if(!iStepDown)return;
     freeSeatBots(o);
     if(o.botTimer){clearTimeout(o.botTimer);o.botTimer=null;}
     o.role="guest";o.hostSessionId=p.from;
     o.state=null;o.seats=[];o.sync=null;o.isSuccessor=false;
     o.phase="connecting";o.connectLabel="部屋に戻っています…";
+    o.welcomed=false;o.resumeWanted=true;o.connectSince=Date.now();
     o.lastHostSeen=Date.now();
     S.notice="ホストが交代しました";
     sendHello(o);
     render();
+    return;
+  }
+  if(o.kind==="private"&&o.phase==="waiting"&&!o.state
+    &&o.seats.length===1&&!p.retained&&p.kind==="private"
+    &&(p.state==="playing"||p.state==="full")){
+    /* A live room with this passphrase is already playing: this
+       waiting copy must not run in parallel. Close it and point the
+       player at rejoining with their code instead. */
+    S.passphrase=o.passphrase;
+    closeRoom(o,"同じあいことばの部屋がすでに対戦中です。対戦に戻る場合は、メニューであいことばと再入室コードを入れて入り直してください");
     return;
   }
   if(o.kind==="private"&&o.phase==="waiting"&&!o.state){
@@ -4247,6 +4396,19 @@ app.addEventListener("click",function(ev){
     case "rematch":doRematch();break;
     case "exit":doExit();break;
     case "dismiss-notice":S.notice=null;render();break;
+    case "open-log":
+      S.logOpen=true;S.logScrollPending=true;render();
+      var closeBtn=document.querySelector(".log-close");
+      if(closeBtn)closeBtn.focus();
+      break;
+    case "close-log":
+      /* Overlay clicks close only when the overlay itself was tapped,
+         not when tapping inside the dialog. */
+      if(btn.classList.contains("log-overlay")&&ev.target!==btn)break;
+      S.logOpen=false;render();
+      var logBtn=document.querySelector(".log-btn");
+      if(logBtn)logBtn.focus();
+      break;
   }
 });
 
@@ -4271,6 +4433,12 @@ app.addEventListener("input",function(ev){
   }
 });
 app.addEventListener("keydown",function(ev){
+  if(ev.key==="Escape"&&S.logOpen){
+    S.logOpen=false;render();
+    var logBtn=document.querySelector(".log-btn");
+    if(logBtn)logBtn.focus();
+    return;
+  }
   if(ev.key!=="Enter")return;
   var field=ev.target.getAttribute&&ev.target.getAttribute("data-field");
   if(field==="takeoverPassword"){ev.preventDefault();takeoverName();}
