@@ -28,13 +28,14 @@
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{
+  overflow-x:hidden;
   background:var(--bg); color:var(--text);
   font-family:"M PLUS Rounded 1c",system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   -webkit-tap-highlight-color:transparent;
 }
 button,input{font:inherit;color:inherit}
-button{cursor:pointer}
+button{cursor:pointer;touch-action:manipulation}
 button:disabled{cursor:default;opacity:.45}
 .wrap{max-width:36rem;margin:0 auto;padding:0 1rem}
 .menu{padding-top:1.5rem;padding-bottom:2rem}
@@ -160,15 +161,21 @@ details.rules li{margin:.375rem 0}
 button.card{transition:transform .08s}
 button.card:active{transform:scale(.95)}
 button.card.selected:active{transform:translateY(-.5rem) scale(.95)}
-@keyframes arugo-flip{from{transform:rotateY(90deg) scale(.92)}to{transform:rotateY(0) scale(1)}}
-.flip{animation:arugo-flip .45s ease-out}
+@keyframes arugo-flip{0%{transform:rotateY(90deg) scale(.92)}55%{transform:rotateY(-14deg) scale(1.1)}100%{transform:rotateY(0) scale(1)}}
+.flip{animation:arugo-flip .7s ease-out}
+@keyframes arugo-declared{0%,100%{transform:scale(1);box-shadow:0 0 0 3px var(--declare)}50%{transform:scale(1.15);box-shadow:0 0 0 8px color-mix(in srgb,var(--declare) 45%,transparent)}}
+.card.declared{animation:arugo-declared 1s ease-in-out infinite;z-index:3}
+@keyframes arugo-land{0%{transform:scale(.82)}55%{transform:scale(1.13)}100%{transform:scale(1)}}
+.land-pop{animation:arugo-land .45s ease-out}
+.fly-card{position:fixed;z-index:60;pointer-events:none;margin:0}
+.fly-card .card{width:100%;height:100%}
 @keyframes arugo-pop{0%{transform:scale(.85);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
 .pop{animation:arugo-pop .35s ease-out}
 @keyframes arugo-pulse{0%,100%{box-shadow:0 0 0 3px var(--declare)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--declare) 45%,transparent)}}
 .pulse{animation:arugo-pulse 1.1s ease-in-out infinite}
 @keyframes arugo-pause{from{width:100%}to{width:0%}}
 .pause-bar{position:absolute;bottom:0;left:0;height:4px;background:var(--declare);animation:arugo-pause 1s linear forwards}
-@media (prefers-reduced-motion:reduce){.flip,.pop,.pulse{animation:none}}
+@media (prefers-reduced-motion:reduce){.flip,.pop,.pulse,.card.declared,.land-pop{animation:none}}
 /* ---- game screen ---- */
 .game{height:100dvh;max-height:100dvh;display:flex;flex-direction:column;max-width:36rem;margin:0 auto;padding:0 .75rem}
 .game-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.75rem 0 .5rem}
@@ -179,7 +186,9 @@ button.card.selected:active{transform:translateY(-.5rem) scale(.95)}
 .resume-line .code{font-size:.875rem;font-weight:800;letter-spacing:.15em;color:var(--text)}
 .notice{margin-bottom:.5rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem;border-radius:1rem;background:color-mix(in srgb,var(--accent) 10%,transparent);padding:.5rem .75rem;font-size:.875rem;font-weight:800;color:var(--accent);line-height:1.6}
 .notice button{flex-shrink:0;border:0;background:transparent;border-radius:.5rem;padding:.25rem .5rem;min-height:2.25rem;min-width:2.25rem;color:inherit;font-weight:800}
-.board{flex:1;min-height:0;display:flex;flex-direction:column;gap:.5rem}
+.board{flex:1;min-height:0;display:flex;flex-direction:column;gap:.5rem;overflow-y:auto;scrollbar-width:thin}
+.board>*{flex:none}
+.board>.log{flex:1 1 auto}
 .hand-box{border-radius:1rem;background:var(--table);padding:.5rem .75rem .75rem}
 .hand-head{margin-bottom:.375rem;display:flex;align-items:center;justify-content:space-between;font-size:.875rem;font-weight:800}
 .hand-head .meta{color:var(--dim)}
@@ -228,7 +237,8 @@ button.card.selected:active{transform:translateY(-.5rem) scale(.95)}
 .log p.last{color:var(--text);font-weight:800}
 .hand-note{margin:.375rem 0 0;text-align:center;font-size:.6875rem;font-weight:800;color:var(--dim);line-height:1.7}
 .hand-note .blue{color:var(--declare)} .hand-note .red{color:var(--added)}
-.game-foot{padding:.5rem 0 calc(.75rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.game-foot{padding:.5rem 0 calc(.75rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));pointer-events:none}
+.game-foot button{pointer-events:auto}
 .end-actions{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
 .resign-wrap{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:2.75rem}
 .resign-link{border:0;background:transparent;padding:.5rem .75rem;font-size:.875rem;font-weight:800;color:var(--dim);text-decoration:underline;text-underline-offset:4px;min-height:2.75rem}
@@ -272,10 +282,14 @@ button.card.selected:active{transform:translateY(-.5rem) scale(.95)}
 .host-controls .big-btn{max-width:none}
 
 .board-4p{gap:.375rem}
-.board-4p .opp-box .card-slot{width:min(44px,calc((100% - (var(--count,4) - 1)*6px)/var(--count,4)))}
-.board-4p .opp-box .card-row{font-size:min(22px,calc((min(100vw,36rem) - 4.5rem)/var(--count,4)/1.45))}
-.board-4p .hand-box:not(.opp-box) .card-slot{width:min(60px,calc((100% - (var(--count,4) - 1)*6px)/var(--count,4)))}
-.board-4p .hand-box:not(.opp-box) .card-row{font-size:min(30px,calc((min(100vw,36rem) - 4.5rem)/var(--count,4)/1.45))}
+.board-4p .opp-box .card-slot{width:min(40px,calc((100% - (var(--count,4) - 1)*6px)/var(--count,4)))}
+.board-4p .opp-box .card-row{font-size:min(20px,calc((min(100vw,36rem) - 4.5rem)/var(--count,4)/1.45))}
+.board-4p .hand-box:not(.opp-box) .card-slot{width:min(54px,calc((100% - (var(--count,4) - 1)*6px)/var(--count,4)))}
+.board-4p .hand-box:not(.opp-box) .card-row{font-size:min(27px,calc((min(100vw,36rem) - 4.5rem)/var(--count,4)/1.45))}
+.board-pad .banner{display:none}
+.board-pad .pad{padding:.5rem .75rem}
+.board-pad .pad p{margin-bottom:.375rem}
+.board-pad .pad-grid button{height:2.5rem}
 .board-4p .hand-note{display:none}
 .board-4p .banner{min-height:3rem}
 .board-4p .banner .bmain{font-size:1.25rem}
@@ -283,13 +297,17 @@ button.card.selected:active{transform:translateY(-.5rem) scale(.95)}
 .board-pad .log{display:none}
 .board-4p .hand-head{margin-bottom:.25rem}
 @media (max-height:760px){
-  .opp-box .card-slot{width:min(42px,calc((100% - (var(--count,4) - 1)*6px)/var(--count,4)))}
-  .opp-box .card-row{font-size:min(22px,calc((min(100vw,36rem) - 4.5rem)/var(--count,4)/1.45))}
+  .opp-box .card-slot{width:min(38px,calc((100% - (var(--count,4) - 1)*6px)/var(--count,4)))}
+  .opp-box .card-row{font-size:min(20px,calc((min(100vw,36rem) - 4.5rem)/var(--count,4)/1.45))}
+  .board-4p .hand-box:not(.opp-box) .card-slot{width:min(48px,calc((100% - (var(--count,4) - 1)*6px)/var(--count,4)))}
+  .board-4p .hand-box:not(.opp-box) .card-row{font-size:min(24px,calc((min(100vw,36rem) - 4.5rem)/var(--count,4)/1.45))}
   .banner{min-height:3rem}
   .banner .bmain{font-size:1.25rem}
   .log{min-height:2.25rem}
   .hand-note{display:none}
   .board{gap:.375rem}
+  .board-pad .pad-grid button{height:2.375rem}
+  .stop-btn{height:2.625rem}
 }
 </style>
 </head>
@@ -1044,8 +1062,26 @@ var S={
   cpu:null,online:null,
   view:null,prevView:null,selected:null,suspense:null,suspenseTimer:null,
   resignConfirm:false,exitConfirm:false,notice:null,actionPending:false,
-  turnDeadlineLocal:null,flipKey:null
+  turnDeadlineLocal:null,
+  revealEndsAt:0,pendingAnim:null,pendingAnimMs:0,pendingFlip:null,
+  animToken:0,padScrollPending:false
 };
+/* Declaration -> reveal pause, computer thinking time, and card-motion
+   durations. Motion may extend the computer's wait so animations are
+   never cut off mid-flight. */
+var REVEAL_MS=2000;
+var COMPUTER_THINK_MS=1000;
+var DRAW_ANIM_MS=650;
+var INSERT_ANIM_MS=650;
+var FLIP_ANIM_MS=700;
+function reducedMotion(){
+  return !!(window.matchMedia
+    &&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+function computerDelayMs(){
+  var reveal=Math.max(0,(S.revealEndsAt||0)-Date.now());
+  return reveal+Math.max(COMPUTER_THINK_MS,S.pendingAnimMs||0);
+}
 var app=document.getElementById("app");
 function esc(s){
   return String(s==null?"":s).replace(/[&<>"']/g,function(ch){
@@ -1069,6 +1105,7 @@ function cardHTML(card,opts){
   else if(blue&&!opts.selected)cls.push("frame-blue");
   else if(opts.newlyAdded)cls.push("frame-red");
   if(opts.dimmed)cls.push("dimmed");
+  if(opts.declared)cls.push("declared");
   var inner=showNum
     ?'<span class="num">'+card.num+'</span>'
     :'<span class="q" aria-hidden="true">?</span>';
@@ -1089,8 +1126,9 @@ function cardRowHTML(cards,opts){
     if(opts.selectedIndex===i)label+="（選択中）";
     else if(opts.highlightIndex===i)label+="（宣言されたカード）";
     if(opts.newIndex===i)label+="（直前に加わったカード）";
-    html+='<div class="card-slot">'+cardHTML(card,{
+    html+='<div class="card-slot" data-player="'+opts.player+'" data-index="'+i+'">'+cardHTML(card,{
       showNum:known,selected:opts.selectedIndex===i,highlighted:opts.highlightIndex===i,
+      declared:opts.declaredIndex===i,
       newlyAdded:opts.newIndex===i,
       dimmed:card.faceUp&&!opts.showNums&&opts.newIndex!==i&&opts.highlightIndex!==i,
       clickable:!!opts.onSelect&&!card.faceUp,index:i,player:opts.player,
@@ -1187,10 +1225,14 @@ function boardHTML(view,busy,opts){
   var revealPending=!!S.suspense;
   var me=display.players[display.you];
   var myTurn=display.turn===display.you&&display.phase!=="finished"&&me.alive;
-  var locked=busy||revealPending;
   var selectedCard=(S.selected&&display.players[S.selected.player])
     ?display.players[S.selected.player].hand[S.selected.index]:undefined;
-  if(!selectedCard)S.selected=null;
+  /* A stale selection (card opened, player eliminated, own card) must
+     never leave a dead number pad on screen. */
+  if(!selectedCard||selectedCard.faceUp||S.selected.player===display.you
+    ||!display.players[S.selected.player].alive){
+    S.selected=null;selectedCard=undefined;
+  }
   /* Every number 0-11 is always declarable, including numbers in your own
      hand, already-open numbers, impossible-by-order numbers, and numbers
      that already missed: no narrowing, so a deliberate miss can bluff. */
@@ -1212,21 +1254,17 @@ function boardHTML(view,busy,opts){
     status=S.selected?"数字を宣言しよう":"攻撃するカードを選ぼう";
   }
   var lastGuess=S.suspense?S.suspense.guess:display.lastGuess;
-  var allowFlip=false;
-  if(!revealPending&&lastGuess){
-    var flipKey=display.gameId+":"+display.log.length+":"+lastGuess.player
-      +":"+lastGuess.target+":"+lastGuess.index;
-    if(S.flipKey!==flipKey){S.flipKey=flipKey;allowFlip=true;}
-  }
   function rowOpts(p){
     var highlight=(lastGuess&&lastGuess.target===p)?lastGuess.index:null;
     var added=(display.lastAdded&&display.lastAdded.player===p)
       ?display.lastAdded.index:null;
-    var flip=null;
-    if(allowFlip&&lastGuess.correct&&highlight!==null)flip=highlight;
-    else if(allowFlip&&!lastGuess.correct&&added!==null
-      &&display.players[p].hand[added]&&display.players[p].hand[added].faceUp)flip=added;
-    return{highlightIndex:highlight,newIndex:added,flipIndex:flip};
+    /* The declared card pulses during the reveal pause; a correctly
+       declared card flips open once, on the reveal render. An inserted
+       face-up card flips after its flight lands (see startPendingAnim). */
+    var flip=(!revealPending&&S.pendingFlip&&S.pendingFlip.player===p)
+      ?S.pendingFlip.index:null;
+    return{highlightIndex:highlight,newIndex:added,flipIndex:flip,
+      declaredIndex:revealPending?highlight:null};
   }
   var padVisible=myTurn&&!revealPending&&!!S.selected&&!!selectedCard;
   var html='<div class="board'+(display.players.length>2?' board-4p':'')
@@ -1245,7 +1283,8 @@ function boardHTML(view,busy,opts){
     html+=cardRowHTML(pl.hand,{showNums:false,player:p,
       selectedIndex:(S.selected&&S.selected.player===p)?S.selected.index:null,
       highlightIndex:o.highlightIndex,newIndex:o.newIndex,flipIndex:o.flipIndex,
-      onSelect:myTurn&&!locked&&pl.alive,rowLabel:pl.name+"のカード"});
+      declaredIndex:o.declaredIndex,
+      onSelect:myTurn&&!revealPending&&pl.alive,rowLabel:pl.name+"のカード"});
     html+='</section>';
   });
   /* center */
@@ -1259,7 +1298,7 @@ function boardHTML(view,busy,opts){
   html+='<p class="status'+(display.phase==="finished"?(me.rank===1?" win":" lose"):"")+'" role="status">'+esc(status)+'</p>';
   html+='<div class="drawn-box">';
   if(display.drawn){
-    html+='<div class="dcard pop">'+cardHTML({color:display.drawn.color,num:display.drawn.num,faceUp:false},
+    html+='<div class="dcard">'+cardHTML({color:display.drawn.color,num:display.drawn.num,faceUp:false},
       {showNum:true,label:"引いたカード "+colorLabel(display.drawn.color)+"の"+display.drawn.num})+'</div>'
       +'<span class="dlabel">引いたカード</span>';
   }else if(display.drawnColor){
@@ -1273,7 +1312,7 @@ function boardHTML(view,busy,opts){
   html+='</div></section>';
   if(display.phase!=="finished"){
     var remainSec=S.turnDeadlineLocal
-      ?Math.max(0,Math.ceil((S.turnDeadlineLocal-Date.now())/1000)):120;
+      ?Math.min(120,Math.max(0,Math.ceil((S.turnDeadlineLocal-Date.now())/1000))):120;
     html+='<p class="turn-timer'+(remainSec<=10?" urgent":"")+'" id="turnTimer" role="timer" aria-label="手番の残り時間">'
       +esc(playerLabel(display,display.turn))+'の手番 · 残り<span id="turnTimerSec">'+remainSec+'</span>秒</p>';
   }
@@ -1281,20 +1320,21 @@ function boardHTML(view,busy,opts){
   html+=bannerHTML(display,(myTurn&&!revealPending)?selectedCard:undefined);
   /* number pad / stop */
   if(myTurn&&!revealPending&&S.selected&&selectedCard){
-    html+='<section class="pad pop" aria-label="数字を宣言"><p>'
+    /* No pop animation and no disabled state on the pad: every number
+       0-11 is always pressable, exactly as shown. */
+    html+='<section class="pad" aria-label="数字を宣言"><p>'
       +esc(playerLabel(display,S.selected.player))+'の'
       +colorLabel(selectedCard.color)+'のカードは…</p><div class="pad-grid">';
     for(var num=0;num<=11;num++){
       html+='<button type="button" class="'+selectedCard.color+'" data-action="guess" data-num="'+num+'" '
-        +'aria-label="'+colorLabel(selectedCard.color)+'の'+num+'と宣言"'
-        +(locked?" disabled":"")+'>'+num+'</button>';
+        +'aria-label="'+colorLabel(selectedCard.color)+'の'+num+'と宣言">'+num+'</button>';
     }
     html+='</div></section>';
   }else if(myTurn&&!revealPending&&display.phase==="decide"){
     html+='<p class="hint-line">続けるなら相手の伏せカードをタップ</p>';
   }
   if(myTurn&&!revealPending&&display.phase==="decide"&&display.drawn){
-    html+='<button type="button" class="stop-btn" data-action="stop"'+(locked?" disabled":"")+'>引いたカードを伏せて終了</button>';
+    html+='<button type="button" class="stop-btn" data-action="stop">引いたカードを伏せて終了</button>';
   }
   if(!revealPending)html+=resultsHTML(display,opts.rated?ratedSnapshotFor(display):null);
   /* log */
@@ -1323,16 +1363,151 @@ function boardHTML(view,busy,opts){
     +'</span><span class="meta">'+seatMetaHTML(display,display.you,opts.showRating)+'</span></div>';
   html+=cardRowHTML(me.hand,{showNums:true,player:display.you,
     highlightIndex:myOpts.highlightIndex,newIndex:myOpts.newIndex,
-    flipIndex:myOpts.flipIndex,rowLabel:"あなたのカード"});
+    flipIndex:myOpts.flipIndex,declaredIndex:myOpts.declaredIndex,
+    rowLabel:"あなたのカード"});
   html+='<p class="hand-note">左から小さい順（同じ数字は黒が左）· 金の点＝開いているカード<br>'
     +'<span class="blue">青枠＝宣言されたカード</span> · <span class="red">赤枠＝直前に加わったカード</span></p>';
   html+='</section></div>';
+  if(!revealPending)S.pendingFlip=null; /* flip plays on this render only */
   return html;
 }
 
-/* Declaration suspense: show the declaration (blue frame + center banner)
-   with the pre-declaration board held back, pause, then reveal the result.
-   Own / online declarations pause 1s; CPU declarations pause 0.5s. */
+/* ---- card motion ----
+   A drawn card flies from the deck to the drawn-card spot; a card that
+   joins a row (miss / stop / timeout) flies from the drawn-card spot
+   into its slot, then flips open if it lands face-up. Clones never
+   block input (pointer-events:none), the real card stays in place at
+   opacity 0 while its clone flies, and any re-render (e.g. selecting a
+   card) cancels the flight so controls are never held hostage. Only
+   public information is animated: flying cards are shown as backs,
+   except your own face-down card joining your own row. */
+function computePendingAnim(prev,view){
+  S.pendingAnim=null;S.pendingAnimMs=0;S.pendingFlip=null;
+  if(!view)return;
+  var newGame=!prev||prev.gameId!==view.gameId;
+  var grew=!!prev&&!newGame&&view.log.length>prev.log.length;
+  if(!newGame&&!grew)return;
+  var entries=newGame?[]:view.log.slice(prev.log.length);
+  var guess=null,insertEvent=false;
+  entries.forEach(function(e){
+    if(e.type==="guess"){guess=e;if(!e.correct)insertEvent=true;}
+    if(e.type==="stop"||e.type==="timeout")insertEvent=true;
+  });
+  var insert=null,draw=null;
+  if(insertEvent&&view.lastAdded){
+    var la=view.lastAdded;
+    var card=view.players[la.player]&&view.players[la.player].hand[la.index];
+    if(card)insert={player:la.player,index:la.index,color:card.color,
+      num:card.num,faceUp:card.faceUp,own:la.player===view.you};
+  }
+  var turnChanged=newGame||prev.turn!==view.turn;
+  if(view.phase!=="finished"&&turnChanged&&(view.drawn||view.drawnColor)){
+    draw={color:view.drawn?view.drawn.color:view.drawnColor,
+      num:view.drawn?view.drawn.num:null,own:!!view.drawn};
+  }
+  if(guess&&guess.correct&&view.lastGuess)
+    S.pendingFlip={player:view.lastGuess.target,index:view.lastGuess.index};
+  if(insert||draw){
+    S.pendingAnim={insert:insert,draw:draw};
+    S.pendingAnimMs=insert
+      ?(draw?INSERT_ANIM_MS+DRAW_ANIM_MS
+        :INSERT_ANIM_MS+(insert.faceUp?FLIP_ANIM_MS:0))
+      :DRAW_ANIM_MS;
+  }else if(S.pendingFlip){
+    S.pendingAnimMs=FLIP_ANIM_MS;
+  }
+  if(reducedMotion())S.pendingAnimMs=0;
+}
+function cancelFlyAnimations(){
+  S.animToken+=1;
+  var clones=document.querySelectorAll(".fly-card");
+  for(var i=0;i<clones.length;i++)clones[i].remove();
+  var hidden=document.querySelectorAll("[data-anim-hidden]");
+  for(var j=0;j<hidden.length;j++){
+    hidden[j].style.opacity="";
+    hidden[j].removeAttribute("data-anim-hidden");
+  }
+}
+function flyCard(fromEl,toEl,card,showNum,duration,token,onLand){
+  if(!fromEl||!toEl||reducedMotion()){onLand();return;}
+  var from=fromEl.getBoundingClientRect(),to=toEl.getBoundingClientRect();
+  if(!from.width||!to.width){onLand();return;}
+  toEl.style.opacity="0";
+  toEl.setAttribute("data-anim-hidden","1");
+  var clone=document.createElement("div");
+  clone.className="fly-card";
+  clone.setAttribute("aria-hidden","true");
+  clone.style.left=from.left+"px";clone.style.top=from.top+"px";
+  clone.style.width=from.width+"px";clone.style.height=from.height+"px";
+  clone.style.fontSize=Math.round(from.width*0.5)+"px";
+  clone.innerHTML=cardHTML({color:card.color,num:card.num,faceUp:false},
+    {showNum:!!showNum&&card.num!==null,label:""});
+  document.body.appendChild(clone);
+  var dx=(to.left+to.width/2)-(from.left+from.width/2);
+  var dy=(to.top+to.height/2)-(from.top+from.height/2);
+  var scale=to.width/from.width;
+  function land(){
+    clone.remove();
+    if(token!==S.animToken)return;
+    toEl.style.opacity="";
+    toEl.removeAttribute("data-anim-hidden");
+    onLand();
+  }
+  if(!clone.animate){land();return;}
+  var anim=clone.animate([
+    {transform:"translate(0,0) scale(1) rotate(-4deg)"},
+    {transform:"translate("+(dx*0.55)+"px,"+(dy*0.55-20)+"px) scale("
+      +((1+scale)/2)+") rotate(2deg)",offset:0.55},
+    {transform:"translate("+dx+"px,"+dy+"px) scale("+scale+") rotate(0deg)"}
+  ],{duration:duration,easing:"cubic-bezier(.22,.8,.3,1)",fill:"forwards"});
+  anim.onfinish=land;
+  anim.oncancel=function(){clone.remove();};
+}
+function slotCardEl(player,index){
+  var slot=document.querySelector('.card-slot[data-player="'+player
+    +'"][data-index="'+index+'"]');
+  return slot?slot.querySelector(".card"):null;
+}
+function startPendingAnim(){
+  var anim=S.pendingAnim;
+  S.pendingAnim=null;
+  if(!anim||reducedMotion())return;
+  var token=S.animToken;
+  function drawFlight(){
+    if(token!==S.animToken||!anim.draw)return;
+    var deckEl=document.querySelector(".deck-card");
+    var drawnEl=document.querySelector(".drawn-box .dcard .card");
+    flyCard(deckEl,drawnEl,anim.draw,false,DRAW_ANIM_MS,token,function(){
+      if(drawnEl&&drawnEl.isConnected)drawnEl.classList.add("land-pop");
+    });
+  }
+  if(anim.insert){
+    var fromEl=document.querySelector(".drawn-box .dcard .card")
+      ||document.querySelector(".drawn-box")
+      ||document.querySelector(".deck-card");
+    /* The next drawn card waits hidden until its own flight, so the
+       drawn spot empties as the inserted card leaves it. */
+    if(anim.draw&&fromEl&&fromEl.classList.contains("card")){
+      fromEl.style.opacity="0";
+      fromEl.setAttribute("data-anim-hidden","1");
+    }
+    var toEl=slotCardEl(anim.insert.player,anim.insert.index);
+    var showNum=anim.insert.own&&!anim.insert.faceUp;
+    flyCard(fromEl,toEl,anim.insert,showNum,INSERT_ANIM_MS,token,function(){
+      if(toEl&&toEl.isConnected){
+        if(anim.insert.faceUp)toEl.classList.add("flip");
+        else toEl.classList.add("land-pop");
+      }
+      drawFlight();
+    });
+  }else{
+    drawFlight();
+  }
+}
+
+/* Declaration suspense: show the declaration (pulsing declared card +
+   center banner) with the pre-declaration board held back for 2s, then
+   reveal the result and play the card motion. */
 function setView(view,suspenseMs){
   var prev=S.view;
   /* Rated games settle as soon as my placement is decided (elimination
@@ -1348,24 +1523,47 @@ function setView(view,suspenseMs){
   S.selected=null;
   if(S.suspenseTimer){clearTimeout(S.suspenseTimer);S.suspenseTimer=null;}
   S.suspense=null;
-  if(prev&&view&&view.gameId!==prev.gameId){
-    S.flipKey=null; /* rematch / new game */
-  }else if(prev&&view&&view.log.length>prev.log.length&&view.lastGuess){
-    var declared=view.log.slice(prev.log.length).some(function(e){return e.type==="guess";});
-    if(declared){
-      var delayMs=suspenseMs||1000;
-      S.suspense={guess:view.lastGuess,heldView:prev,delayMs:delayMs};
-      S.suspenseTimer=setTimeout(function(){
-        S.suspenseTimer=null;S.suspense=null;render();
-      },delayMs);
-    }
+  S.revealEndsAt=0;
+  computePendingAnim(prev,view);
+  var declared=!!(prev&&view&&view.gameId===prev.gameId
+    &&view.log.length>prev.log.length&&view.lastGuess
+    &&view.log.slice(prev.log.length).some(function(e){return e.type==="guess";}));
+  if(declared){
+    S.suspense={guess:view.lastGuess,heldView:prev,delayMs:REVEAL_MS};
+    S.revealEndsAt=Date.now()+REVEAL_MS;
+    S.suspenseTimer=setTimeout(function(){
+      S.suspenseTimer=null;S.suspense=null;S.revealEndsAt=0;
+      render();startPendingAnim();
+    },REVEAL_MS);
+    render();
+  }else{
+    render();startPendingAnim();
   }
-  render();
 }
 
 function scrollLog(){
   var el=document.getElementById("gameLog");
   if(el)el.scrollTop=el.scrollHeight;
+}
+/* On short screens the board scrolls internally; when the number pad
+   opens, bring it (and the stop button, when it fits) fully into view
+   so every number is reachable and pressable. */
+function scrollPadIntoView(){
+  S.padScrollPending=false;
+  var board=document.querySelector(".board");
+  var pad=document.querySelector(".pad");
+  if(!board||!pad)return;
+  var stop=document.querySelector(".stop-btn");
+  var target=(stop&&(stop.getBoundingClientRect().bottom
+    -pad.getBoundingClientRect().top)<=board.clientHeight)?stop:pad;
+  var boardRect=board.getBoundingClientRect();
+  var padRect=pad.getBoundingClientRect();
+  var targetRect=target.getBoundingClientRect();
+  if(targetRect.bottom>boardRect.bottom-4){
+    board.scrollTop+=targetRect.bottom-boardRect.bottom+8;
+  }else if(padRect.top<boardRect.top+4){
+    board.scrollTop-=boardRect.top-padRect.top+8;
+  }
 }
 
 /* ================= menu ================= */
@@ -1647,7 +1845,7 @@ function menuHTML(){
     +'<li>山札が尽きたら、引かずに宣言だけを行います。このときステイはできず、当たれば続けて攻撃し、はずれたら手番が終わります。</li>'
     +'<li>宣言する数字は0〜11のどれでも選べます。自分の手札にある数字や、並び順からありえない数字をあえて宣言して、相手を惑わせることもできます。</li>'
     +'<li>宣言は画面の真ん中に色と数字で表示されます。青枠が宣言されたカード、赤枠が直前に列へ加わったカードです。</li>'
-    +'<li>選んだカードと宣言が表示されて1秒止まってから、当たり・はずれが分かります。ボットとCPUの宣言は0.5秒で結果が分かります（自分の宣言は1秒）。</li>'
+    +'<li>宣言すると、選んだカードと宣言が表示されて2秒後に当たり・はずれが分かります。CPUとボットは手番が来てから約1秒考えて宣言します。山札から引く時や列にカードが入る時、カードが開く時は動きで分かります（動きの分だけ少し長くなることがあります）。</li>'
     +'<li>山札は一番上のカードの裏の色が見えます。次に引くカードが黒か白か分かります。</li>'
     +'<li>CPUとボットは自分の手札も引いたカードの数字も知りません。全員の列の色と並び順、開いたカード、これまでの宣言、山札の枚数と次の色といった、誰にでも見える情報だけで推理します。自分の手札にある数字を宣言してしまうこともあります。</li>'
     +'<li>通常マッチは「対戦」ボタンだけです。空きのある部屋（上限4人）に入るか、新しい部屋の最初の人になります。部屋の最初の人（ホスト）だけがボット追加と対戦開始を操作でき、2人以上で開始できます。ホストが抜けたら次の人がホストになります。</li>'
@@ -1695,19 +1893,20 @@ function gameShellHTML(title,bodyHTML,footHTML,extraTopHTML){
     +'</div>';
 }
 function render(){
+  cancelFlyAnimations();
   if(S.screen==="menu"){app.innerHTML=menuHTML();return;}
-  if(S.screen==="cpu"){renderCpu();scrollLog();return;}
-  if(S.screen==="online"){renderOnline();scrollLog();return;}
+  if(S.screen==="cpu"){renderCpu();scrollLog();scrollPadIntoView();return;}
+  if(S.screen==="online"){renderOnline();scrollLog();scrollPadIntoView();return;}
 }
 
 /* ================= CPU game ================= */
 function startCpu(){
   var label=DIFFICULTIES.filter(function(d){return d.value===S.difficulty;})[0].label;
   S.cpu={mode:"cpu",state:newGame(2,Math.random()<0.5?0:1),wins:[0,0],
-    timer:null,label:label,deadline:Date.now()+120000};
+    timer:null,label:label,deadline:Date.now()+DRAW_ANIM_MS+120000};
   S.screen="cpu";S.resignConfirm=false;S.exitConfirm=false;S.notice=null;
   S.view=null;S.suspense=null;
-  setView(cpuView(),500);
+  setView(cpuView(),0);
   scheduleCpu();
 }
 function cpuView(){
@@ -1722,12 +1921,17 @@ function cpuTransition(next){
     S.cpu.wins[next.winner]+=1;
   }
   S.cpu.state=next;
-  /* 120s per decision; the clock restarts after the declaration
-     suspense so the next player really gets a full two minutes. */
+  /* 120s per decision; the clock restarts after the 2s declaration
+     reveal and the card motion, so the next player really gets a
+     full two minutes. */
   var last=next.log[next.log.length-1];
-  var suspense=(last&&last.type==="guess")?(last.player===0?1000:500):0;
-  S.cpu.deadline=Date.now()+suspense+120000;
-  setView(cpuView(),500);
+  var suspense=(last&&last.type==="guess")?REVEAL_MS:0;
+  var motion=(last&&((last.type==="guess"&&!last.correct)
+    ||last.type==="stop"||last.type==="timeout"))
+    ?INSERT_ANIM_MS+DRAW_ANIM_MS
+    :(last&&last.type==="guess"?FLIP_ANIM_MS:0);
+  S.cpu.deadline=Date.now()+suspense+motion+120000;
+  setView(cpuView(),suspense);
   scheduleCpu();
 }
 function botDecide(state,bot,me){
@@ -1744,8 +1948,8 @@ function scheduleCpu(){
   if(S.cpu.timer){clearTimeout(S.cpu.timer);S.cpu.timer=null;}
   var state=S.cpu.state;
   if(state.turn!==1||state.phase==="finished")return;
-  var last=state.log[state.log.length-1];
-  var delay=last&&last.type==="guess"?(last.player===1?1500:2000):1000;
+  /* Think for 1s once the reveal and card motion have finished. */
+  var delay=computerDelayMs();
   S.cpu.timer=setTimeout(function(){
     if(S.screen!=="cpu"||!S.cpu)return;
     var move=cpuDecide(cpuKnowledge(S.cpu.state),1,S.difficulty);
@@ -2546,8 +2750,14 @@ function hostApplyResult(o,result,suspenseMs){
     o.wins[result.state.winner]=(o.wins[result.state.winner]||0)+1;
   }
   o.state=result.state;o.error=null;
+  /* The 120s clock starts after the 2s reveal and the card motion. */
+  var last=result.state.log[result.state.log.length-1];
+  var motion=(last&&((last.type==="guess"&&!last.correct)
+    ||last.type==="stop"||last.type==="timeout"))
+    ?INSERT_ANIM_MS+DRAW_ANIM_MS
+    :(last&&last.type==="guess"?FLIP_ANIM_MS:0);
   o.turnDeadline=result.state.phase==="finished"?0
-    :Date.now()+(suspenseMs||0)+TURN_LIMIT_MS;
+    :Date.now()+(suspenseMs||0)+motion+TURN_LIMIT_MS;
   broadcastView(o,suspenseMs||0);
   return true;
 }
@@ -2585,7 +2795,7 @@ function startGame(o){
   o.state=newGame(o.seats.length,first);
   o.phase="playing";
   o.wins=o.seats.map(function(_,i){return o.wins[i]||0;});
-  o.turnDeadline=Date.now()+TURN_LIMIT_MS;
+  o.turnDeadline=Date.now()+DRAW_ANIM_MS+TURN_LIMIT_MS;
   o.rated=null;o.error=null;S.notice=null;S.resignConfirm=false;
   S.view=null;S.suspense=null;
   broadcastView(o,0);
@@ -2616,9 +2826,8 @@ function scheduleBot(o){
   if(o.state.phase==="finished")return;
   var seat=o.seats[o.state.turn];
   if(!seat||seat.type!=="bot")return;
-  var last=o.state.log[o.state.log.length-1];
-  var delay=1300+Math.floor(Math.random()*1100);
-  if(last&&last.type==="guess"&&last.player!==o.state.turn)delay+=500;
+  /* Think for 1s once the reveal and card motion have finished. */
+  var delay=computerDelayMs();
   o.botTimer=setTimeout(function(){
     o.botTimer=null;
     if(S.online!==o||o.role!=="host"||!o.state)return;
@@ -2630,7 +2839,7 @@ function scheduleBot(o){
     var move=botDecide(o.state,bot,turn);
     var result=move.type==="stop"?applyStop(o.state,turn)
       :applyGuess(o.state,turn,move.target,move.index,move.num);
-    if(result.ok)hostApplyResult(o,result,500);
+    if(result.ok)hostApplyResult(o,result,REVEAL_MS);
     else scheduleBot(o);
   },delay);
 }
@@ -3017,18 +3226,24 @@ function hostAcceptHello(o,conn,msg,fromSession){
 }
 function hostOnGuestMessage(o,seat,msg){
   var idx=o.seats.indexOf(seat);
+  /* A rejected action must answer the guest, or their pad stays locked
+     waiting for a view that never comes. */
+  function apply(result,suspenseMs){
+    if(!hostApplyResult(o,result,suspenseMs))
+      sendMsg(seat.conn,{t:"error",reason:result.error||"その操作はできません"});
+  }
   switch(msg.t){
     case "ping":sendMsg(seat.conn,{t:"pong"});break;
     case "pong":break;
     case "guess":
-      if(o.state)hostApplyResult(o,
-        applyGuess(o.state,idx,msg.target,msg.index,msg.num),1000);
+      if(o.state)apply(
+        applyGuess(o.state,idx,msg.target,msg.index,msg.num),REVEAL_MS);
       break;
     case "stop":
-      if(o.state)hostApplyResult(o,applyStop(o.state,idx),0);
+      if(o.state)apply(applyStop(o.state,idx),0);
       break;
     case "resign":
-      if(o.state)hostApplyResult(o,applyResign(o.state,idx),0);
+      if(o.state)apply(applyResign(o.state,idx),0);
       break;
     case "leave":handleSeatLeave(o,seat);break;
   }
@@ -3289,11 +3504,11 @@ function guestOnMessage(o,msg){
       if(o.joinTimeout){clearTimeout(o.joinTimeout);o.joinTimeout=null;}
       o.isSuccessor=!!msg.successor;
       if(msg.resumeCode)o.myResumeCode=msg.resumeCode;
-      o.phase="playing";S.actionPending=false;
+      o.phase="playing";S.actionPending=false;o.error=null;
       if(o.pendingTimer){clearTimeout(o.pendingTimer);o.pendingTimer=null;}
       S.connecting=null;S.screen="online";
       startOnlineTimers(o);
-      setView(msg.view,msg.suspenseMs||1000);
+      setView(msg.view,msg.suspenseMs||REVEAL_MS);
       break;
     }
     case "sync":
@@ -3328,7 +3543,9 @@ function guestOnMessage(o,msg){
       if(!o.welcomed)joinFailed(o,msg.reason||"この部屋には入れませんでした",o.onFail);
       break;
     case "error":
-      o.error=msg.reason||null;S.actionPending=false;render();
+      o.error=msg.reason||null;S.actionPending=false;
+      if(o.pendingTimer){clearTimeout(o.pendingTimer);o.pendingTimer=null;}
+      render();
       break;
   }
 }
@@ -3828,57 +4045,75 @@ function renderOnline(){
 }
 
 /* ================= events ================= */
+/* Returns true when the action was applied (host) or sent (guest).
+   Callers keep the card selection when it returns false, so the number
+   pad never sits on screen dead. */
 function onlineAction(action,target,index,num){
   var o=S.online;
-  if(!o)return;
+  if(!o)return false;
   if(o.role==="host"){
     var mine=mySeatIndex(o);
     if(action==="guess"&&o.state)
-      hostApplyResult(o,applyGuess(o.state,mine,target,index,num),1000);
-    else if(action==="stop"&&o.state)
-      hostApplyResult(o,applyStop(o.state,mine),0);
-    else if(action==="resign"&&o.state)
-      hostApplyResult(o,applyResign(o.state,mine),0);
-    else if(action==="rematch")returnToLobby(o);
-    return;
+      return hostApplyResult(o,applyGuess(o.state,mine,target,index,num),REVEAL_MS);
+    if(action==="stop"&&o.state)
+      return hostApplyResult(o,applyStop(o.state,mine),0);
+    if(action==="resign"&&o.state)
+      return hostApplyResult(o,applyResign(o.state,mine),0);
+    if(action==="rematch"){returnToLobby(o);return true;}
+    return false;
   }
-  if(!o.conn||S.actionPending)return;
-  S.actionPending=true;render();
+  if(!o.conn||S.actionPending)return false;
+  S.actionPending=true;o.error=null;render();
   if(o.pendingTimer)clearTimeout(o.pendingTimer);
   o.pendingTimer=setTimeout(function(){
-    o.pendingTimer=null;S.actionPending=false;render();
+    o.pendingTimer=null;S.actionPending=false;
+    o.error="応答がありませんでした。もう一度試してください";
+    render();
   },4000);
   if(action==="guess")sendMsg(o.conn,{t:"guess",target:target,index:index,num:num});
   else if(action==="stop")sendMsg(o.conn,{t:"stop"});
   else if(action==="resign")sendMsg(o.conn,{t:"resign"});
+  return true;
+}
+function guestBlocked(){
+  return S.screen==="online"&&S.online&&S.online.role!=="host"
+    &&(!S.online.conn||S.actionPending);
 }
 function doGuess(num){
-  if(S.suspense||!S.selected)return;
+  if(S.suspense||!S.selected||guestBlocked())return;
   var sel=S.selected;
   S.selected=null;
   if(S.screen==="cpu"){
     var result=applyGuess(S.cpu.state,0,sel.player,sel.index,num);
     if(result.ok)cpuTransition(result.state);
+    else{S.selected=sel;render();}
   }else if(S.screen==="online"){
-    onlineAction("guess",sel.player,sel.index,num);
+    if(!onlineAction("guess",sel.player,sel.index,num)){
+      S.selected=sel;render();
+    }
   }
 }
 function doStop(){
-  if(S.suspense)return;
+  if(S.suspense||guestBlocked())return;
+  var sel=S.selected;
+  S.selected=null;
   if(S.screen==="cpu"){
     var result=applyStop(S.cpu.state,0);
     if(result.ok)cpuTransition(result.state);
+    else{S.selected=sel;render();}
   }else if(S.screen==="online"){
-    onlineAction("stop");
+    if(!onlineAction("stop")){S.selected=sel;render();}
   }
 }
 function doResign(){
   S.resignConfirm=false;
+  S.selected=null;
   if(S.screen==="cpu"){
     var result=applyResign(S.cpu.state,0);
     if(result.ok)cpuTransition(result.state);
+    else render();
   }else if(S.screen==="online"){
-    onlineAction("resign");
+    if(!onlineAction("resign"))render();
   }
 }
 function doRematch(){
@@ -3886,8 +4121,8 @@ function doRematch(){
   if(S.screen==="cpu"){
     var first=S.cpu.state.firstPlayer===0?1:0;
     S.cpu.state=newGame(2,first);
-    S.cpu.deadline=Date.now()+TURN_LIMIT_MS;
-    setView(cpuView(),500);
+    S.cpu.deadline=Date.now()+DRAW_ANIM_MS+TURN_LIMIT_MS;
+    setView(cpuView(),0);
     scheduleCpu();
   }else if(S.screen==="online"&&S.online&&S.online.role==="host"){
     returnToLobby(S.online);
@@ -3938,7 +4173,7 @@ function startOnlineFlow(kind){
 setInterval(function(){
   var secEl=document.getElementById("turnTimerSec");
   if(secEl&&S.turnDeadlineLocal){
-    var remain=Math.max(0,Math.ceil((S.turnDeadlineLocal-Date.now())/1000));
+    var remain=Math.min(120,Math.max(0,Math.ceil((S.turnDeadlineLocal-Date.now())/1000)));
     secEl.textContent=remain;
     var pill=document.getElementById("turnTimer");
     if(pill)pill.classList.toggle("urgent",remain<=10);
@@ -4000,6 +4235,7 @@ app.addEventListener("click",function(ev){
         index:Number(btn.getAttribute("data-index"))};
       S.selected=(S.selected&&S.selected.player===sel.player
         &&S.selected.index===sel.index)?null:sel;
+      S.padScrollPending=!!S.selected;
       render();
       break;
     }
