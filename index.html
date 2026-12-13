@@ -1324,24 +1324,21 @@ function menuHTML(){
   html+='</div><button type="button" class="big-btn btn-accent mt" data-action="start-cpu">CPU戦をはじめる</button></section>';
   /* online */
   html+='<section class="panel" aria-label="オンライン対戦"><h2>オンライン対戦</h2>'
-    +'<p class="sub">別の端末の相手と、ブラウザ同士を直接つないで対戦できます（両方が開いている必要があります）</p>';
+    +'<p class="sub">別の端末の相手と対戦できます（両方が開いている必要があります）</p>';
   if(S.menuError)html+='<p class="alert" role="alert">'+esc(S.menuError)+'</p>';
   html+=nameFieldHTML("12文字以内。日本語・英数字・スペース・_・-・ー・・が使えます。名前を登録するとランキングに表示され、レート戦にも参加できます（初期名のままではレート戦に参加できません）");
   html+='<div class="rated-box" id="ratedBox">'+ratedHTML()+'</div>';
   html+='<div class="lobby-box" id="lobbyBox">'+lobbyHTML()+'</div>';
   /* private */
   html+='<label class="field" for="passphrase">あいことばで友達と対戦</label>'
-    +'<p class="field-note">同じあいことばを入れた相手とだけ対戦できます。あいことばは2〜24文字で、日本語・英数字・_・-・ー・・が使えます（例：さくら7）。'
-    +'部屋に入った側は、画面を閉じてしまっても30秒以内なら、あいことばと自分の再入室コードで入り直して対戦に戻れます（コードは対戦画面に表示されます）。'
-    +'どちらかが30秒以上離れた部屋は閉じられます。部屋を作った側が画面を閉じると対戦を続けられないので、作った側は開いたままにしてください</p>'
+    +'<p class="field-note">同じあいことばを入れた相手とだけ対戦できます。ボタンを押すと、そのあいことばの部屋があれば入室し、なければ部屋を作って相手を待ちます。既に対戦中の部屋には入れません。あいことばは2〜24文字で、日本語・英数字・_・-・ー・・が使えます（例：さくら7）。'
+    +'後から入った側は、画面を閉じてしまっても30秒以内なら、あいことばと自分の再入室コードで入り直して対戦に戻れます（コードは対戦画面に表示されます）。'
+    +'どちらかが30秒以上離れた部屋は閉じられます。先に待っていた側が画面を閉じると対戦を続けられないので、先に押した側は開いたままにしてください</p>'
     +'<input class="field" id="passphrase" data-field="passphrase" value="'+esc(S.passphrase)+'" placeholder="例：さくらねこ" autocomplete="off">';
   html+='<label class="field" for="resume-code">再入室コード（対戦に戻るときだけ）</label>'
     +'<input class="field upper" id="resume-code" data-field="resumeInput" value="'+esc(S.resumeInput)+'" placeholder="例：ABCD-EFGH（初めてのときは空でOK）" autocomplete="off" autocapitalize="characters">';
-  html+='<div class="two-col">'
-    +'<button type="button" class="big-btn btn-ink" id="createPrivateBtn" data-action="create-private"'+((S.connecting||!passReady)?" disabled":"")+'>'
-    +(S.connecting==="create-private"?"部屋を作っています…":"部屋を作る")+'</button>'
-    +'<button type="button" class="big-btn btn-outline" id="joinPrivateBtn" data-action="join-private"'+((S.connecting||!passReady)?" disabled":"")+'>'
-    +(S.connecting==="join-private"?"部屋に入っています…":"部屋に入る")+'</button></div>';
+  html+='<button type="button" class="big-btn btn-ink mt" id="privateBtn" data-action="private-match"'+((S.connecting||!passReady)?" disabled":"")+'>'
+    +(S.connecting==="private"?"部屋を探しています…":"あいことばで対戦")+'</button>';
   html+='<p class="field-note" id="passHint" style="color:var(--accent);margin-top:.375rem;display:'
     +((!passReady&&S.passphrase.length>0)?"":"none")+'">あいことばは2文字以上にしてください</p>';
   html+='</section>';
@@ -1358,8 +1355,9 @@ function menuHTML(){
     +'<li>選んだカードと宣言が表示されて1秒止まってから、当たり・はずれが分かります。CPU戦ではCPUの宣言だけ0.5秒で結果が分かります（自分の宣言は1秒）。CPUの手番の間隔は1秒です。</li>'
     +'<li>山札は一番上のカードの裏の色が見えます。次に引くカードが黒か白か分かります。</li>'
     +'<li>CPUは自分の手札も引いたカードの数字も知りません。両方の列の色と並び順、開いたカード、これまでの宣言、山札の枚数と次の色といった、誰にでも見える情報だけで推理します。自分の手札にある数字を宣言してしまうこともあります。</li>'
-    +'<li>オンライン対戦はブラウザ同士の直接接続です。両方がページを開いている必要があります。相手待ちでも対戦中でも、どちらかが30秒以上離れると部屋が閉じられます。</li>'
-    +'<li>部屋に入った側は、閉じてしまっても30秒以内なら、あいことばと再入室コードで入り直して対戦に戻れます。部屋を作った側が画面を閉じると対戦を続けられません。</li>'
+    +'<li>オンライン対戦は両方がページを開いている必要があります。相手待ちでも対戦中でも、どちらかが30秒以上離れると部屋が閉じられます。</li>'
+    +'<li>あいことば対戦は、ボタンを押した時にそのあいことばの部屋があれば入室し、なければ部屋を作って待機します。2人そろったら対戦が始まり、対戦中に3人目が同じあいことばで押しても入れません。</li>'
+    +'<li>後から入った側は、閉じてしまっても30秒以内なら、あいことばと再入室コードで入り直して対戦に戻れます。先に待っていた側が画面を閉じると対戦を続けられません。</li>'
     +'<li>レート戦は専用のレートマッチだけが対象です。初期レートは1500で、イロレーティング方式（最初の10戦はK=40、それ以降はK=24）で勝敗に応じて増減します。格上に勝つと大きく増え、格下に負けると大きく減ります。あいことば部屋・公開部屋・通常のランダムマッチ・CPU戦ではレートは変動しません。</li>'
     +'<li>レートマッチでは近いレート同士が優先され、待つほど許容範囲が広がります。10秒待っても相手が見つからなければレートの近いボットと、通常のランダムマッチでは5秒待っても見つからなければ手の空いているボットからランダムに選ばれた相手と対戦が始まります。ボット戦もレートマッチならあなたのレートが変動します。ボットのレートは固定で、勝っても負けても変動しません。ボットは表示レートの人間より手強く作られています。</li>'
     +'<li>投了は負けです。30秒以上離れて部屋が閉じた場合は、離れた側の負けとしてレートが計算されます。再戦も1戦ずつ計算されます。</li>'
@@ -2084,7 +2082,7 @@ function randomToken(len){
 }
 function makeResumeCode(){return randomToken(4)+"-"+randomToken(4);}
 function hashPassphrase(passphrase){
-  var text="arugo-url-v1:"+passphrase;
+  var text="arugo-url-v1:"+String(passphrase).trim().normalize("NFC");
   if(window.crypto&&crypto.subtle&&window.TextEncoder){
     return crypto.subtle.digest("SHA-256",new TextEncoder().encode(text)).then(function(buf){
       var hex="";
@@ -2121,7 +2119,10 @@ function newOnlineBase(role,kind){
     guestResumeCode:null,myResumeCode:null,lastSeen:0,disconnectAt:0,
     heartbeatTimer:null,checkTimer:null,presenceTimer:null,reconnectTimer:null,
     intentionalLeave:false,error:null,hiddenSince:0,joinTimeout:null,
-    waitingSince:0,rated:null,autoBot:false};
+    waitingSince:0,rated:null,autoBot:false,
+    transport:null,sessionId:randomToken(12),connectLabel:"",
+    discoveryTimer:null,helloTimer:null,onPresence:null,hostSessionId:null,
+    seenHosts:{},discovery:false,connOpened:false,joinFailType:null};
 }
 function sendMsg(conn,msg){
   if(conn&&conn.open){try{conn.send(msg);}catch(e){}}
@@ -2134,10 +2135,12 @@ function startOnlineTimers(o){
   o.checkTimer=setInterval(function(){checkIdle(o);},500);
   if(o.role==="host"&&o.kind!=="private"){
     o.presenceTimer=setInterval(publishPresence,4000);
+  }else if(o.role==="host"&&o.transport){
+    o.presenceTimer=setInterval(function(){publishRoomPresence(o);},1200);
   }
 }
 function stopOnlineTimers(o){
-  ["heartbeatTimer","checkTimer","presenceTimer","reconnectTimer","joinTimeout"].forEach(function(k){
+  ["heartbeatTimer","checkTimer","presenceTimer","reconnectTimer","joinTimeout","discoveryTimer","helloTimer"].forEach(function(k){
     if(o[k]){clearTimeout(o[k]);clearInterval(o[k]);o[k]=null;}
   });
 }
@@ -2255,6 +2258,7 @@ function closeRoom(o,reason,notifyPeer,ratedOutcomeForPeer){
   if(o.phase==="closed")return;
   if(notifyPeer&&o.conn&&o.conn.open)sendMsg(o.conn,{t:"closed",reason:reason,ratedOutcome:ratedOutcomeForPeer||null});
   o.phase="closed";o.closedReason=reason;
+  destroyTransportDelayed(o);
   publishGone(o.peerId);
   stopOnlineTimers(o);
   if(o.conn){try{o.conn.close();}catch(e){}o.conn=null;}
@@ -2268,6 +2272,7 @@ function leaveOnline(toMenu){
     /* leaving a rated game mid-match counts as a loss */
     if(o.phase==="playing"&&S.view&&S.view.phase!=="finished")settleRatedOnline(o,false);
     if(o.phase==="playing"&&o.conn&&o.conn.open)sendMsg(o.conn,{t:"leave"});
+    destroyTransportDelayed(o);
     publishGone(o.peerId);
     stopOnlineTimers(o);
     if(o.conn){try{o.conn.close();}catch(e){}}
@@ -2327,10 +2332,10 @@ function createRoom(kind,passphrase,waitingLabel,waitingSince,autoBot){
           return;
         }
         hostCreateFailed(o,kind==="private"
-          ?"そのあいことばの部屋は既にあります。相手が待っている場合は「部屋に入る」を押してください"
+          ?"そのあいことばの部屋は対戦中です。別のあいことばを使ってください"
           :"部屋を作れませんでした。もう一度試してください");
       }else if(o.phase==="connecting"){
-        hostCreateFailed(o,"接続に失敗しました。通信環境を確認して、もう一度試してください");
+        hostCreateFailed(o,"接続仲介サーバーに繋がりませんでした。通信環境を確認して、もう一度試してください");
       }
     });
   };
@@ -2344,6 +2349,7 @@ function createRoom(kind,passphrase,waitingLabel,waitingSince,autoBot){
 }
 function hostCreateFailed(o,message){
   stopOnlineTimers(o);
+  destroyTransport(o);
   if(o.peer){try{o.peer.destroy();}catch(e){}}
   if(S.online===o)S.online=null;
   S.connecting=null;S.menuError=message;S.screen="menu";render();
@@ -2382,12 +2388,15 @@ function hostAcceptGuest(o,conn,msg){
   if(o.state){
     /* game in progress (or finished): only the seat owner may come back */
     if(!o.guestResumeCode||resumeCode!==o.guestResumeCode){
-      sendMsg(conn,{t:"reject",reason:"この部屋は対戦中です。対戦に戻る場合は、自分の再入室コードを入力して入ってください"});
+      sendMsg(conn,{t:"reject",reason:o.kind==="private"
+        ?(resumeCode?"再入室コードが違うか、そのあいことばの部屋は対戦中です":"そのあいことばの部屋は対戦中です。別のあいことばを使ってください")
+        :"この部屋は対戦中です。対戦に戻る場合は、自分の再入室コードを入力して入ってください"});
       setTimeout(function(){try{conn.close();}catch(e){}},300);
       return;
     }
     if(o.conn&&o.conn!==conn){try{o.conn.close();}catch(e){}}
     o.conn=conn;o.lastSeen=Date.now();o.disconnectAt=0;
+    publishRoomPresence(o);
     sendMsg(conn,{t:"welcome",resumeCode:o.guestResumeCode,
       rating:ratingStore.rating,games:ratingStore.games,
       view:makeView(o.state,1,o.wins,o.names)});
@@ -2402,6 +2411,7 @@ function hostAcceptGuest(o,conn,msg){
   if(o.kind==="rated")beginRatedSnapshot(o,msg.rating,msg.games);
   o.state=newGame(Math.random()<0.5?0:1);
   o.phase="playing";o.lastSeen=Date.now();o.disconnectAt=0;
+  publishRoomPresence(o);
   publishGone(o.peerId);
   sendMsg(conn,{t:"welcome",resumeCode:o.guestResumeCode,
     rating:ratingStore.rating,games:ratingStore.games,
@@ -2452,6 +2462,369 @@ function hostAction(action,index,num){
   else if(action==="rematch"&&o.state.phase==="finished")hostRematch(o);
 }
 
+/* ---- private (passphrase) rooms over MQTT relay ----
+   The passphrase hash names a topic set on the public brokers. The host
+   announces its presence there; a guest who sees a waiting host joins it,
+   and if nobody is waiting the presser becomes the host. Game messages
+   (the guest's masked view and the guest's actions only; the host's
+   face-down numbers are never sent) are relayed through every broker we
+   can reach, deduplicated by message id, so the two sides meet even if
+   one broker is unreachable from one network. This avoids depending on
+   a direct WebRTC connection, which fails between some networks.
+   PeerJS remains as a fallback when no broker can be reached at all. */
+function destroyTransport(o){
+  if(o&&o.transport){var t=o.transport;o.transport=null;t.destroy();}
+}
+function destroyTransportDelayed(o){
+  if(o&&o.transport){
+    var t=o.transport;o.transport=null;
+    setTimeout(function(){t.destroy();},700);
+  }
+}
+function publishRoomPresence(o){
+  if(o&&o.transport&&o.role==="host"&&o.phase!=="closed"){
+    o.transport.publishPresence(o.state?"playing":"waiting");
+  }
+}
+function makeMqttConn(o,targetSessionId,topic){
+  var conn={open:true,_handlers:{},_closed:false,
+    on:function(ev,fn){
+      (conn._handlers[ev]=conn._handlers[ev]||[]).push(fn);
+    },
+    emit:function(ev,arg){
+      (conn._handlers[ev]||[]).slice().forEach(function(fn){
+        try{fn(arg);}catch(e){}
+      });
+    },
+    send:function(msg){
+      if(conn._closed||!o.transport)return;
+      o.transport.publishGame(topic,targetSessionId,msg);
+    },
+    close:function(){
+      if(conn._closed)return;
+      conn._closed=true;conn.open=false;
+      conn.emit("close");
+    }};
+  return conn;
+}
+function createRoomTransport(o,peerId){
+  var base="arugo-url-v1/room/"+peerId.replace(/^arugo-url-/,"");
+  var topics={presence:base+"/presence",toHost:base+"/to-host",toGuest:base+"/to-guest"};
+  var counter=0,seen={},seenCount=0;
+  var transport={clients:[],connectedCount:0,onConnect:null,destroyed:false,
+    publishRaw:function(topic,payload,qos){
+      var text=JSON.stringify(payload);
+      transport.clients.forEach(function(c){
+        if(c._arugoConnected){try{c.publish(topic,text,{qos:qos});}catch(e){}}
+      });
+    },
+    publishPresence:function(state){
+      transport.publishRaw(topics.presence,
+        {mid:o.sessionId+"-p"+(++counter),from:o.sessionId,state:state,ts:Date.now()},1);
+    },
+    publishGame:function(topic,to,msg){
+      transport.publishRaw(topic,
+        {mid:o.sessionId+"-"+(++counter),from:o.sessionId,to:to||null,msg:msg},1);
+    },
+    destroy:function(){
+      if(transport.destroyed)return;
+      transport.destroyed=true;
+      transport.clients.forEach(function(c){
+        c._arugoConnected=false;
+        try{c.end(true);}catch(e){}
+      });
+      transport.clients=[];transport.connectedCount=0;
+    }};
+  function recount(){
+    var n=transport.clients.filter(function(c){return c._arugoConnected;}).length;
+    var was=transport.connectedCount;
+    transport.connectedCount=n;
+    if(n>0&&was===0&&transport.onConnect)transport.onConnect();
+    if(n===0&&was>0&&o.role==="guest"&&o.phase==="playing"&&o.conn&&!o.intentionalLeave){
+      /* every broker dropped: treat like a connection loss; the guest
+         reconnect loop re-hellos once a broker is back */
+      if(!o.disconnectAt)o.disconnectAt=Date.now();
+      render();
+      guestScheduleReconnect(o);
+    }
+  }
+  function route(topic,text){
+    if(transport.destroyed||o.phase==="closed"||o.intentionalLeave)return;
+    if(text.length>65536)return;
+    var env;
+    try{env=JSON.parse(text);}catch(e){return;}
+    if(!env||typeof env.from!=="string"||env.from===o.sessionId)return;
+    if(typeof env.mid!=="string"||seen[env.mid])return;
+    seen[env.mid]=Date.now();seenCount+=1;
+    if(seenCount>400){
+      var cutoff=Date.now()-120000;
+      Object.keys(seen).forEach(function(k){if(seen[k]<cutoff)delete seen[k];});
+      seenCount=Object.keys(seen).length;
+    }
+    if(topic===topics.presence){
+      if(["seeking","waiting","playing","gone"].indexOf(env.state)<0)return;
+      if(o.onPresence)o.onPresence({from:env.from,state:env.state,ts:Date.now()});
+      return;
+    }
+    var msg=env.msg;
+    if(!msg||typeof msg!=="object"||typeof msg.t!=="string")return;
+    if(topic===topics.toHost){
+      if(o.role!=="host")return;
+      if(env.to&&env.to!==o.sessionId)return;
+      o.hostConns=o.hostConns||{};
+      var conn=o.hostConns[env.from];
+      if(!conn||conn._closed){
+        if(msg.t!=="hello")return;
+        conn=makeMqttConn(o,env.from,topics.toGuest);
+        o.hostConns[env.from]=conn;
+        hostOnConnection(o,conn);
+      }
+      conn.emit("data",msg);
+    }else if(topic===topics.toGuest){
+      if(o.role!=="guest"||o.discovery)return;
+      if(env.to&&env.to!==o.sessionId)return;
+      if(o.conn&&!o.conn._closed)o.conn.emit("data",msg);
+    }
+  }
+  BROKERS.forEach(function(url,index){
+    var client;
+    try{
+      client=mqtt.connect(url,{
+        clientId:"arugo-room-"+o.sessionId+"-"+index+"-"+Math.random().toString(36).slice(2,8),
+        connectTimeout:8000,reconnectPeriod:3000,clean:true,keepalive:20
+      });
+    }catch(e){return;}
+    client._arugoConnected=false;
+    transport.clients.push(client);
+    client.on("connect",function(){
+      client._arugoConnected=true;
+      [topics.presence,topics.toHost,topics.toGuest].forEach(function(t){
+        try{client.subscribe(t,{qos:1});}catch(e){}
+      });
+      recount();
+      /* announce ourselves on the newly connected broker right away */
+      if(o.discovery)transport.publishPresence("seeking");
+      else if(o.role==="host")publishRoomPresence(o);
+      else if(o.role==="guest"&&o.phase==="connecting")sendPrivateHello(o);
+    });
+    client.on("message",function(topic,payload){route(topic,payload.toString());});
+    client.on("close",function(){client._arugoConnected=false;recount();});
+    client.on("offline",function(){client._arugoConnected=false;recount();});
+    client.on("error",function(){});
+  });
+  transport.topics=topics;
+  return transport;
+}
+function sendPrivateHello(o){
+  if(o.conn&&!o.conn._closed){
+    sendMsg(o.conn,{t:"hello",name:o.myName,resumeCode:o.myResumeCode||"",kind:o.kind,
+      rating:ratingStore.rating,games:ratingStore.games});
+  }
+}
+function becomePrivateHost(o){
+  o.discovery=false;o.role="host";o.names=[o.myName,""];
+  o.phase="waiting";o.waitingSince=Date.now();
+  o.waitingLabel="あいことば「"+o.passphrase+"」で相手を待っています。相手に同じあいことばを伝えてね";
+  if(o.discoveryTimer){clearInterval(o.discoveryTimer);o.discoveryTimer=null;}
+  S.connecting=null;S.screen="online";
+  S.view=null;S.suspense=null;S.resignConfirm=false;S.exitConfirm=false;
+  startOnlineTimers(o);
+  publishRoomPresence(o);
+  render();
+}
+function becomePrivateGuest(o,hostSessionId){
+  o.discovery=false;o.role="guest";o.hostSessionId=hostSessionId;
+  o.phase="connecting";o.connectLabel="部屋に入っています…";
+  if(o.discoveryTimer){clearInterval(o.discoveryTimer);o.discoveryTimer=null;}
+  if(o.presenceTimer){clearInterval(o.presenceTimer);o.presenceTimer=null;}
+  var conn=makeMqttConn(o,hostSessionId,o.transport.topics.toHost);
+  o.conn=conn;
+  var guestSince=Date.now();
+  guestWireConn(o,conn,function(){
+    if(o.helloTimer){clearInterval(o.helloTimer);o.helloTimer=null;}
+    if(o.joinTimeout){clearTimeout(o.joinTimeout);o.joinTimeout=null;}
+  },null);
+  sendPrivateHello(o);
+  if(o.helloTimer)clearInterval(o.helloTimer);
+  o.helloTimer=setInterval(function(){
+    if(S.online!==o||o.phase!=="connecting"){
+      clearInterval(o.helloTimer);o.helloTimer=null;return;
+    }
+    var seen=o.seenHosts[o.hostSessionId];
+    var lastSeen=seen?seen.ts:guestSince;
+    if(o.transport&&o.transport.connectedCount>0
+      &&Date.now()-guestSince>7000&&Date.now()-lastSeen>5000){
+      /* the host stopped announcing itself: it left before we got in */
+      joinFailed(o,"そのあいことばの部屋が見つかりません。相手が離れたのかもしれません。もう一度試してください",null);
+      return;
+    }
+    sendPrivateHello(o);
+  },1500);
+  if(o.joinTimeout)clearTimeout(o.joinTimeout);
+  o.joinTimeout=setTimeout(function(){
+    if(S.online!==o||o.phase!=="connecting")return;
+    var seen=o.seenHosts[o.hostSessionId];
+    if(!o.transport||o.transport.connectedCount===0){
+      joinFailed(o,"接続仲介サーバーに繋がりませんでした。通信環境を確認して、もう一度試してください",null);
+    }else if(seen&&Date.now()-seen.ts<4000){
+      joinFailed(o,"部屋は見つかりましたが、相手とつながりませんでした。もう一度試してください",null);
+    }else{
+      joinFailed(o,"そのあいことばの部屋が見つかりません。あいことばを確認して、もう一度試してください",null);
+    }
+  },25000);
+  S.screen="online";render();
+}
+function privateMatch(passphrase,resumeCode){
+  if(typeof mqtt==="undefined"){
+    peerPrivateMatch(passphrase,resumeCode);
+    return;
+  }
+  var o=newOnlineBase("guest","private");
+  o.passphrase=passphrase;o.myResumeCode=resumeCode||null;
+  o.discovery=true;o.connectLabel="あいことばの部屋を探しています…";
+  o.names=[o.myName,""];
+  S.online=o;S.screen="online";render();
+  hashPassphrase(passphrase).then(function(peerId){
+    if(S.online!==o)return;
+    o.peerId=peerId;o.hostPeerId=peerId;
+    var transport=createRoomTransport(o,peerId);
+    o.transport=transport;
+    var startedAt=Date.now(),firstConnectAt=0,decided=false,collectUntil=0;
+    transport.onConnect=function(){
+      if(!firstConnectAt)firstConnectAt=Date.now();
+    };
+    function freshHosts(state){
+      var now=Date.now();
+      return Object.keys(o.seenHosts).filter(function(id){
+        var h=o.seenHosts[id];
+        return h.state===state&&now-h.ts<4500;
+      }).sort();
+    }
+    function fail(message){
+      if(decided)return;decided=true;
+      joinFailed(o,message,null);
+    }
+    o.onPresence=function(p){
+      if(S.online!==o)return;
+      if(p.state==="gone"){
+        if(o.seenHosts[p.from])o.seenHosts[p.from].state="gone";
+        return;
+      }
+      o.seenHosts[p.from]={state:p.state,ts:p.ts};
+      if(o.phase==="playing"){
+        /* answer a seeker at once so a third person is told quickly */
+        if(o.role==="host"&&p.state==="seeking"
+          &&Date.now()-(o.lastPresenceReply||0)>400){
+          o.lastPresenceReply=Date.now();publishRoomPresence(o);
+        }
+        return;
+      }
+      if(!o.discovery&&o.role==="host"&&o.phase==="waiting"&&!o.state){
+        /* another host for the same passphrase: a game already running
+           means we are the third person; a waiting host with a smaller
+           id wins the tie and we join it instead */
+        if(p.state==="playing"){
+          fail("そのあいことばの部屋は対戦中です。別のあいことばを使ってください");
+        }else if(p.state==="waiting"&&p.from<o.sessionId){
+          decided=true;
+          becomePrivateGuest(o,p.from);
+        }else if(p.state==="seeking"
+          &&Date.now()-(o.lastPresenceReply||0)>400){
+          o.lastPresenceReply=Date.now();publishRoomPresence(o);
+        }
+        return;
+      }
+      if(!o.discovery&&o.role==="guest"&&o.phase==="connecting"){
+        /* we picked a host that stepped down for a smaller one: follow */
+        if(p.state==="waiting"&&p.from!==o.hostSessionId&&p.from<o.hostSessionId){
+          o.hostSessionId=p.from;
+          if(o.conn)o.conn=makeMqttConn(o,p.from,o.transport.topics.toHost);
+          var conn=o.conn;
+          guestWireConn(o,conn,function(){
+            if(o.helloTimer){clearInterval(o.helloTimer);o.helloTimer=null;}
+            if(o.joinTimeout){clearTimeout(o.joinTimeout);o.joinTimeout=null;}
+          },null);
+          sendPrivateHello(o);
+        }
+        return;
+      }
+      if(!o.discovery||decided)return;
+      if(p.state==="playing"&&!resumeCode){
+        fail("そのあいことばの部屋は対戦中です。別のあいことばを使ってください");
+      }else if(p.state==="playing"&&resumeCode){
+        decided=true;
+        becomePrivateGuest(o,p.from);
+      }else if(p.state==="waiting"){
+        /* collect briefly so simultaneous hosts resolve to one */
+        if(!collectUntil)collectUntil=Date.now()+500;
+      }
+    };
+    transport.publishPresence("seeking");
+    o.presenceTimer=setInterval(function(){
+      if(o.discovery&&S.online===o)transport.publishPresence("seeking");
+    },600);
+    o.discoveryTimer=setInterval(function(){
+      if(S.online!==o||decided||!o.discovery){
+        clearInterval(o.discoveryTimer);o.discoveryTimer=null;return;
+      }
+      var now=Date.now();
+      if(transport.connectedCount>0&&!firstConnectAt)firstConnectAt=now;
+      if(!firstConnectAt){
+        if(now-startedAt>10000){
+          /* no broker reachable at all: fall back to PeerJS */
+          decided=true;
+          leaveOnline(false);
+          S.connecting="private";S.screen="online";render();
+          peerPrivateMatch(passphrase,resumeCode);
+        }
+        return;
+      }
+      var waiting=freshHosts("waiting");
+      if(waiting.length>0&&collectUntil&&now>=collectUntil){
+        decided=true;
+        becomePrivateGuest(o,waiting[0]);
+        return;
+      }
+      var decideAt=Math.max(startedAt+3500,firstConnectAt+2500);
+      if(now<decideAt)return;
+      if(waiting.length>0){
+        decided=true;
+        becomePrivateGuest(o,waiting[0]);
+        return;
+      }
+      if(resumeCode){
+        if(now-startedAt>15000){
+          fail("そのあいことばの部屋が見つかりません。再入室コードとあいことばを確認してください");
+        }
+        return;
+      }
+      var seekers=freshHosts("seeking");
+      decided=true;
+      if(seekers.length>0&&seekers[0]<o.sessionId){
+        /* pressed at the same time: the smaller id hosts, we join */
+        becomePrivateGuest(o,seekers[0]);
+      }else{
+        becomePrivateHost(o);
+      }
+    },250);
+  });
+}
+/* PeerJS fallback for passphrase rooms, used only when no MQTT broker
+   can be reached: join if the room exists, otherwise host it. */
+function peerPrivateMatch(passphrase,resumeCode){
+  if(!peerAvailable())return;
+  S.connecting="private";S.screen="online";render();
+  joinRoom("private",passphrase,resumeCode,null,function(message,failType){
+    if(!resumeCode&&failType==="not-found"){
+      S.connecting="private";S.screen="online";render();
+      createRoom("private",passphrase,
+        "あいことば「"+passphrase+"」で相手を待っています。相手に同じあいことばを伝えてね");
+      return;
+    }
+    S.connecting=null;S.menuError=message;S.screen="menu";render();
+  });
+}
+
 /* ---- guest ---- */
 function joinRoom(kind,passphrase,resumeCode,hostPeerId,onFail){
   if(!peerAvailable()){if(onFail)onFail();return;}
@@ -2467,10 +2840,14 @@ function joinRoom(kind,passphrase,resumeCode,hostPeerId,onFail){
     o.peer=peer;
     var opened=false;
     o.joinTimeout=setTimeout(function(){
-      if(!opened)joinFailed(o,kind==="private"
-        ?"そのあいことばの部屋が見つかりません。あいことばを確認するか、「部屋を作る」で作ってください"
+      if(opened)return;
+      o.joinFailType=o.connOpened?"direct":"timeout";
+      joinFailed(o,kind==="private"
+        ?(o.connOpened
+          ?"部屋は見つかりましたが、相手と直接つながりませんでした。もう一度試してください"
+          :"そのあいことばの部屋が見つかりません。あいことばを確認して、もう一度試してください")
         :"その部屋に入れませんでした。相手が待機をやめたのかもしれません",onFail);
-    },15000);
+    },20000);
     peer.on("open",function(){
       if(S.online!==o)return;
       var conn=peer.connect(targetId,{reliable:true});
@@ -2481,11 +2858,13 @@ function joinRoom(kind,passphrase,resumeCode,hostPeerId,onFail){
     peer.on("error",function(err){
       if(S.online!==o)return;
       if(err&&err.type==="peer-unavailable"&&!opened){
+        o.joinFailType="not-found";
         joinFailed(o,kind==="private"
-          ?"そのあいことばの部屋が見つかりません。あいことばを確認するか、「部屋を作る」で作ってください"
+          ?"そのあいことばの部屋が見つかりません。あいことばを確認して、もう一度試してください"
           :"その部屋に入れませんでした。相手が待機をやめたのかもしれません",onFail);
       }else if(!opened&&o.phase==="connecting"){
-        joinFailed(o,"接続に失敗しました。通信環境を確認して、もう一度試してください",onFail);
+        o.joinFailType="broker";
+        joinFailed(o,"接続仲介サーバーに繋がりませんでした。通信環境を確認して、もう一度試してください",onFail);
       }
     });
   };
@@ -2496,6 +2875,7 @@ function guestWireConn(o,conn,onWelcome,onFail){
   var welcomed=false;
   conn.on("open",function(){
     if(S.online!==o)return;
+    o.connOpened=true;
     sendMsg(conn,{t:"hello",name:o.myName,resumeCode:o.myResumeCode||"",kind:o.kind,
       rating:ratingStore.rating,games:ratingStore.games});
   });
@@ -2522,7 +2902,7 @@ function guestWireConn(o,conn,onWelcome,onFail){
     }else if(msg.t==="pong"){
       o.disconnectAt=0;updateIdleBanner(o);
     }else if(msg.t==="reject"){
-      if(!welcomed)joinFailed(o,msg.reason||"この部屋には入れませんでした",onFail);
+      if(!welcomed){o.joinFailType="reject";joinFailed(o,msg.reason||"この部屋には入れませんでした",onFail);}
     }else if(msg.t==="closed"){
       if(msg.ratedOutcome==="win")settleRatedOnline(o,true);
       else if(msg.ratedOutcome==="lose")settleRatedOnline(o,false);
@@ -2548,6 +2928,13 @@ function guestScheduleReconnect(o){
     o.reconnectTimer=null;
     if(S.online!==o||o.phase!=="playing"||o.intentionalLeave)return;
     if(o.disconnectAt&&Date.now()-o.disconnectAt>=IDLE_CLOSE_MS){checkIdle(o);return;}
+    if(o.transport){
+      if(!o.disconnectAt)return;
+      sendMsg(o.conn,{t:"hello",name:o.myName,resumeCode:o.myResumeCode||"",kind:o.kind,
+        rating:ratingStore.rating,games:ratingStore.games});
+      o.reconnectTimer=setTimeout(attempt,3000);
+      return;
+    }
     if(o.conn&&o.conn.open)return;
     if(!o.peer||o.peer.destroyed)return;
     try{
@@ -2561,10 +2948,11 @@ function guestScheduleReconnect(o){
 }
 function joinFailed(o,message,onFail){
   stopOnlineTimers(o);
+  destroyTransport(o);
   if(o.peer){try{o.peer.destroy();}catch(e){}}
   if(S.online===o)S.online=null;
   S.connecting=null;
-  if(onFail){onFail(message);return;}
+  if(onFail){onFail(message,o.joinFailType);return;}
   S.menuError=message;S.screen="menu";render();
 }
 function guestAction(action,index,num){
@@ -2637,7 +3025,8 @@ function renderOnline(){
   }
   if(o.phase==="connecting"){
     app.innerHTML=gameShellHTML("オンライン対戦",
-      '<div class="center-screen"><p class="big-status" role="status">部屋に接続中…</p></div>',"","");
+      '<div class="center-screen"><p class="big-status" role="status">'+esc(o.connectLabel||"部屋に接続中…")+'</p>'
+      +'<button type="button" class="big-btn btn-outline" data-action="exit" style="max-width:20rem">やめる</button></div>',"","");
     return;
   }
   var extra="";
@@ -2780,12 +3169,12 @@ function startOnlineFlow(kind){
     return;
   }
   if(kind==="rated")checkSeason();
-  if(kind==="create-private"||kind==="join-private"){
+  if(kind==="private"||kind==="create-private"||kind==="join-private"){
     err=validatePassphrase()||validateResume();
     if(err){S.menuError=err;render();return;}
   }
   S.menuError=null;
-  var pass=S.passphrase.trim();
+  var pass=S.passphrase.trim().normalize("NFC");
   var resume=S.resumeInput.trim().toUpperCase();
   if(kind==="random"){
     S.connecting="random";render();randomMatch();
@@ -2794,12 +3183,9 @@ function startOnlineFlow(kind){
   }else if(kind==="create-public"){
     S.connecting="public";render();
     createRoom("public","","公開部屋で相手を待っています");
-  }else if(kind==="create-private"){
-    S.connecting="create-private";render();
-    createRoom("private",pass,"あいことば「"+pass+"」で相手を待っています。相手に同じあいことばを伝えてね");
-  }else if(kind==="join-private"){
-    S.connecting="join-private";render();
-    joinRoom("private",pass,resume,null);
+  }else if(kind==="private"||kind==="create-private"||kind==="join-private"){
+    S.connecting="private";render();
+    privateMatch(pass,resume);
   }
 }
 app.addEventListener("click",function(ev){
@@ -2826,8 +3212,9 @@ app.addEventListener("click",function(ev){
       if(S.online&&S.online.kind==="rated"&&S.online.phase==="waiting")startBotFromWaiting(S.online);
       break;
     case "create-public":startOnlineFlow("create-public");break;
-    case "create-private":startOnlineFlow("create-private");break;
-    case "join-private":startOnlineFlow("join-private");break;
+    case "private-match":startOnlineFlow("private");break;
+    case "create-private":startOnlineFlow("private");break;
+    case "join-private":startOnlineFlow("private");break;
     case "join-public": {
       var err=validateName();
       if(err){S.menuError=err;render();break;}
@@ -2865,10 +3252,8 @@ app.addEventListener("input",function(ev){
   }
   if(field==="passphrase"){
     var ready=S.passphrase.trim().length>=2&&!S.connecting;
-    var c=document.getElementById("createPrivateBtn");
-    var j=document.getElementById("joinPrivateBtn");
+    var c=document.getElementById("privateBtn");
     if(c)c.disabled=!ready;
-    if(j)j.disabled=!ready;
     var hint=document.getElementById("passHint");
     if(hint)hint.style.display=(S.passphrase.trim().length<2&&S.passphrase.length>0)?"":"none";
   }
