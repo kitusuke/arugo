@@ -43,6 +43,15 @@ button:disabled{cursor:default;opacity:.45}
 .hero-cards{display:flex;align-items:flex-end;justify-content:center;margin-bottom:.75rem}
 .hero h1{font-size:3rem;font-weight:800;letter-spacing:.04em;margin:0;line-height:1.1}
 .hero p{margin:.5rem 0 0;font-size:.875rem;font-weight:700;color:var(--dim)}
+.hero .version{margin-top:.375rem;font-size:.8125rem;font-weight:800;color:var(--gold);letter-spacing:.06em}
+details.updates{margin-top:.875rem;width:100%;text-align:left;background:var(--surface);border-radius:1.25rem;padding:.625rem 1rem;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+details.updates summary{cursor:pointer;font-size:.9375rem;font-weight:800;min-height:2rem;display:flex;align-items:center;gap:.5rem}
+details.updates summary .ver{color:var(--gold)}
+.update-entry{padding:.625rem 0;border-top:1px solid var(--border)}
+.update-entry:first-of-type{margin-top:.375rem}
+.update-entry h3{margin:0;font-size:.9375rem;font-weight:800}
+.update-entry ul{margin:.375rem 0 0;padding-left:1.25rem;font-size:.875rem;font-weight:500;line-height:1.7}
+.update-entry li{margin:.25rem 0}
 .panel{margin-top:1rem;background:var(--surface);border-radius:1.5rem;padding:1rem;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .panel h2{font-size:1.125rem;font-weight:800;margin:0}
 .panel .sub{margin:.25rem 0 0;font-size:.875rem;font-weight:700;color:var(--dim)}
@@ -486,6 +495,7 @@ function makeView(state,you,playersMeta,turnRemainMs){
       var meta=playersMeta[p]||{};
       var reveal=p===you||finished||!state.alive[p];
       return{name:meta.name||"相手",rating:meta.rating==null?null:meta.rating,
+        playerId:meta.playerId||null,
         games:meta.games||0,wins:meta.wins||0,away:!!meta.away,host:!!meta.host,
         alive:state.alive[p],rank:state.placements[p],
         hand:hand.map(function(c){
@@ -838,6 +848,40 @@ var DIFFICULTIES=[
   {value:"hard",label:"つよい",hint:"宣言の裏まで読む"}
 ];
 var IDLE_CLOSE_MS=30000;
+/* Version numbering: β + 2-digit year . month . nth update that month.
+   The update log keeps the current version plus the previous three. */
+var APP_VERSION="β26.12.1";
+var UPDATE_LOG=[
+  {version:APP_VERSION,items:[
+    "アプデに番号を付けるようにしました（β＋年.月.その月の回数）。アプデ情報で直近4件分が見られます。",
+    "オリハルコンは、レート2201以上で、かつ名前を登録しているプレイヤー全体の上位0.1%（繰り上げ・最低1人）だけになりました。バッジには「オリハルコン 1位」のように順位が表示されます。2201以上でも上位0.1%に入らなければダイヤモンドⅠです。",
+    "名前を登録している人は、再入室コードなしで、あいことばだけで対戦に戻れるようになりました（登録したブラウザ、または引き継ぎ済みのブラウザから）。"
+  ]},
+  {version:"直前のアプデ（番号付け前）",items:[
+    "レートの基本変動を全体的に-6し、宣言を当てて開けたカード1枚につき+1されるようにしました（同レート同士なら基本は1位+20、2位+3、3位-14、4位-30）。結果に内訳が表示されます。",
+    "対戦中の狭いログは直近2行だけ表示し、「ログ」ボタンで直近20行分を見られるようにしました。",
+    "引いたカードがない手番では、カードの動きを表示しないようにしました。"
+  ]},
+  {version:"その前のアプデ（番号付け前）",items:[
+    "回線が途切れた時に部屋が2つに分かれてしまい、対戦に復帰できない不具合を修正しました。再接続すると元の部屋に戻れます。"
+  ]},
+  {version:"さらに前のアプデ（番号付け前）",items:[
+    "オンライン対戦が最大4人になりました。レート戦も4人対戦で、通常マッチ・あいことば対戦は部屋の上限が4人、最初の人（ホスト）がボット追加と対戦開始を操作します。",
+    "1手番の制限時間が120秒（2分）になりました。宣言が当たると数え直します。",
+    "レートの近い相手として入るボットが36体になりました。"
+  ]}
+];
+function updatesHTML(){
+  var html='<details class="updates"><summary>アプデ情報'
+    +'<span class="ver">'+APP_VERSION+'</span></summary>';
+  UPDATE_LOG.forEach(function(entry){
+    html+='<div class="update-entry"><h3>'+esc(entry.version)+'</h3><ul>';
+    entry.items.forEach(function(item){html+='<li>'+esc(item)+'</li>';});
+    html+='</ul></div>';
+  });
+  html+='</details>';
+  return html;
+}
 /* ================= rating (saved in this browser only) & fixed-rating bots ================= */
 var RATING_KEY="arugo-url-rating-v1",BOTS_KEY="arugo-url-bots-v1";
 function storageGet(key){
@@ -859,11 +903,18 @@ function clampGames(g){
 /* Rank tiers by rating (material names): プラスチック <=1000,
    アイアン 1001-1200, ブロンズ 1201-1400, シルバー 1401-1600
    (the 1500 starting rating lands here), ゴールド 1601-1800,
-   プラチナ 1801-2000, ダイヤモンド 2001-2200, オリハルコン 2201+.
+   プラチナ 1801-2000, ダイヤモンド 2001-2200. オリハルコン is not
+   rating-only: it also requires a place in the top 0.1% (rounded up,
+   at least 1 person) of all registered players in the current
+   ranking, and its badge carries that place ("オリハルコン 1位").
+   A rating of 2201+ outside the top 0.1% stays ダイヤモンドⅠ.
    アイアン through ダイヤモンド are split into 50-point divisions
    Ⅳ -> Ⅲ -> Ⅱ -> Ⅰ; プラスチック and オリハルコン have none. */
+var ORICHALCUM_MIN_RATING=2201;
+function orichalcumQuota(population){
+  return Math.max(1,Math.ceil((population||0)*0.001));
+}
 var RANK_TIERS=[
-  {min:2201,label:"オリハルコン",cls:"orichalcum",icon:"✦",div:false},
   {min:2001,label:"ダイヤモンド",cls:"diamond",icon:"✦",div:true},
   {min:1801,label:"プラチナ",cls:"platinum",icon:"◆",div:true},
   {min:1601,label:"ゴールド",cls:"gold",icon:"◆",div:true},
@@ -873,7 +924,35 @@ var RANK_TIERS=[
   {min:-Infinity,label:"プラスチック",cls:"plastic",icon:"○",div:false}
 ];
 var RANK_DIVISIONS=["Ⅳ","Ⅲ","Ⅱ","Ⅰ"];
-function rankTier(rating){
+/* opts may carry {rank,population} when the caller already knows the
+   player's place (the ranking list), or {playerId,name,self} to look
+   the place up in the current season's registered ranking. Until the
+   retained ranking records have arrived the place is unknown, so a
+   2201+ rating shows as ダイヤモンドⅠ rather than claiming a place. */
+function orichalcumPlace(opts){
+  opts=opts||{};
+  if(opts.rank!=null&&opts.population)
+    return opts.rank<=orichalcumQuota(opts.population)?opts.rank:null;
+  if(typeof S==="undefined"||!S.lobby||!S.lobby.connected
+    ||Date.now()<S.lobby.rankingReadyAt)return null;
+  var entries=rankingEntriesFor(0);
+  var myId=opts.playerId||(opts.self?identityStore.playerId:null);
+  var found=null;
+  entries.forEach(function(e){
+    if(found)return;
+    if(myId&&e.id===myId)found=e;
+    else if(!myId&&opts.name&&e.name===opts.name)found=e;
+  });
+  if(!found)return null;
+  return found.rank<=orichalcumQuota(entries.length)?found.rank:null;
+}
+function rankTier(rating,opts){
+  if(rating>=ORICHALCUM_MIN_RATING){
+    var place=orichalcumPlace(opts);
+    if(place!=null)
+      return{label:"オリハルコン "+place+"位",cls:"orichalcum",icon:"✦"};
+    return{label:"ダイヤモンドⅠ",cls:"diamond",icon:"✦"};
+  }
   for(var i=0;i<RANK_TIERS.length;i++){
     var t=RANK_TIERS[i];
     if(rating>=t.min){
@@ -889,8 +968,8 @@ function rankTier(rating){
   var last=RANK_TIERS[RANK_TIERS.length-1];
   return {label:last.label,cls:last.cls,icon:last.icon};
 }
-function rankBadgeHTML(rating){
-  var t=rankTier(rating);
+function rankBadgeHTML(rating,opts){
+  var t=rankTier(rating,opts);
   return '<span class="rank-badge tier-'+t.cls+'"><span aria-hidden="true">'
     +t.icon+'</span>'+t.label+'</span>';
 }
@@ -1224,7 +1303,8 @@ function seatMetaHTML(view,p,showRating){
   var down=pl.hand.filter(function(c){return !c.faceUp;}).length;
   var parts=[];
   if(showRating&&pl.rating!=null)
-    parts.push(pl.rating+" "+rankBadgeHTML(pl.rating));
+    parts.push(pl.rating+" "+rankBadgeHTML(pl.rating,
+      {playerId:pl.playerId,name:pl.name,self:p===view.you}));
   if(pl.wins>0)parts.push(pl.wins+"勝");
   if(pl.rank!=null&&!pl.alive)parts.push("脱落 · "+pl.rank+"位");
   else if(pl.rank===1)parts.push("1位");
@@ -1257,7 +1337,8 @@ function resultsHTML(view,rated){
     html+='<li'+(p===view.you?' class="self"':"")+'>'
       +'<span class="rank-num'+(pl.rank<=3?" rank-"+pl.rank:"")+'">'+pl.rank+'</span>'
       +'<span class="r-name">'+esc(playerLabel(view,p))
-      +(pl.rating!=null?" "+rankBadgeHTML(pl.rating):"")+'</span>'
+      +(pl.rating!=null?" "+rankBadgeHTML(pl.rating,
+        {playerId:pl.playerId,name:pl.name,self:p===view.you}):"")+'</span>'
       +deltaHtml+'</li>';
   });
   html+='</ol></section>';
@@ -1655,7 +1736,7 @@ function ratedHTML(){
   var html='<h3 class="box-title">レート戦（4人対戦）</h3>';
   html+='<div class="rating-row"><span class="rating-label">あなたのレート</span>'
     +'<span class="rating-num">'+ratingStore.rating+'</span>'
-    +rankBadgeHTML(ratingStore.rating)
+    +rankBadgeHTML(ratingStore.rating,{self:true})
     +'<span class="rating-record">'+ratingStore.wins+'勝 '+ratingStore.losses+'敗（'+ratingStore.games+'戦）</span></div>';
   html+='<p class="field-note">今週のシーズン（'+seasonLabel(ratingStore.season)+'）。'
     +'毎週月曜9:00（日本時間）に新しいシーズンになり、レートは1500、勝敗数は0にリセットされます。</p>';
@@ -1690,15 +1771,17 @@ function ratedHTML(){
 function rankingSeasonId(){
   return S.rankingSeasonOffset?prevSeasonId():currentSeasonId();
 }
-function rankingEntries(){
-  var map=S.lobby.ranking[rankingSeasonId()]||{};
+function rankingEntries(){return rankingEntriesFor(S.rankingSeasonOffset);}
+function rankingEntriesFor(seasonOffset){
+  var seasonId=seasonOffset?prevSeasonId():currentSeasonId();
+  var map=S.lobby.ranking[seasonId]||{};
   var list=[];
   Object.keys(map).forEach(function(id){
     var e=map[id];
     list.push({id:id,name:e.name,rating:e.rating,wins:e.wins,losses:e.losses,
       self:id===identityStore.playerId});
   });
-  if(!S.rankingSeasonOffset&&identityStore.name){
+  if(!seasonOffset&&identityStore.name){
     var mine=null;
     list.forEach(function(e){if(e.self)mine=e;});
     if(mine){
@@ -1739,12 +1822,13 @@ function rankingHTML(){
   html+='<div class="ranking-head" aria-hidden="true"><span>順位</span><span>名前・勝敗</span><span class="rh-rating">レート</span></div>';
   html+='<ol class="ranking-list" aria-label="ランキング">';
   entries.forEach(function(e){
-    html+='<li'+(e.self?' class="self" aria-label="'+e.rank+'位 あなた '+esc(e.name)+' レート'+e.rating+' '+rankTier(e.rating).label+' '+e.wins+'勝'+e.losses+'敗"'
-      :' aria-label="'+e.rank+'位 '+esc(e.name)+' レート'+e.rating+' '+rankTier(e.rating).label+' '+e.wins+'勝'+e.losses+'敗"')+'>'
+    var badgeOpts={rank:e.rank,population:entries.length};
+    html+='<li'+(e.self?' class="self" aria-label="'+e.rank+'位 あなた '+esc(e.name)+' レート'+e.rating+' '+rankTier(e.rating,badgeOpts).label+' '+e.wins+'勝'+e.losses+'敗"'
+      :' aria-label="'+e.rank+'位 '+esc(e.name)+' レート'+e.rating+' '+rankTier(e.rating,badgeOpts).label+' '+e.wins+'勝'+e.losses+'敗"')+'>'
       +'<span class="rank-num'+(e.rank<=3?" rank-"+e.rank:"")+'" aria-hidden="true">'+e.rank+'</span>'
       +'<span class="rk-main"><span class="rk-name"><span class="rk-nametext">'+esc(e.name)+'</span>'
       +(e.self?'<span class="you-badge">あなた</span>':"")+'</span>'
-      +'<span class="rk-record">'+rankBadgeHTML(e.rating)+'<span>'+e.wins+'勝 '+e.losses+'敗</span></span></span>'
+      +'<span class="rk-record">'+rankBadgeHTML(e.rating,badgeOpts)+'<span>'+e.wins+'勝 '+e.losses+'敗</span></span></span>'
       +'<span class="rk-rating">'+e.rating+'</span></li>';
   });
   html+='</ol>';
@@ -1818,7 +1902,7 @@ function nameFieldHTML(note){
 function rankingPanelHTML(){
   if(checkSeason()){ensureRankingSubscriptions();publishRecords();}
   var html='<section class="panel" aria-label="ランキング"><h2>ランキング</h2>'
-    +'<p class="sub">登録済みプレイヤーをレート順に表示しています。オフラインの人も表示されます</p>';
+    +'<p class="sub">登録済みプレイヤーをレート順に表示しています。オフラインの人も表示されます。オリハルコンはレート2201以上かつ全体の上位0.1%（繰り上げ・最低1人）だけです</p>';
   if(S.menuError)html+='<p class="alert" role="alert">'+esc(S.menuError)+'</p>';
   html+=nameFieldHTML("名前を登録するとランキングに表示されます。ボットと名前未設定の人は表示されません。12文字以内で、日本語・英数字・スペース・_・-・ー・・が使えます");
   html+='<div class="season-tabs" role="tablist" aria-label="シーズン">'
@@ -1865,7 +1949,10 @@ function menuHTML(){
     +heroCard("white",null,0,72,42,true)
     +heroCard("black",11,12,62,36,false)
     +'</div><h1>アルゴ</h1>'
-    +'<p>相手の伏せカードを推理して開け合う、2〜4人対戦</p></header>';
+    +'<p>相手の伏せカードを推理して開け合う、2〜4人対戦</p>'
+    +'<p class="version">'+APP_VERSION+'</p>'
+    +updatesHTML()
+    +'</header>';
   html+='<div class="menu-tabs" role="tablist" aria-label="メニュー">'
     +'<button type="button" class="menu-tab" role="tab" data-action="menu-tab" data-value="play" aria-selected="'+(S.menuTab==="play"?"true":"false")+'">対戦</button>'
     +'<button type="button" class="menu-tab" role="tab" data-action="menu-tab" data-value="ranking" aria-selected="'+(S.menuTab==="ranking"?"true":"false")+'">ランキング</button>'
@@ -1894,11 +1981,11 @@ function menuHTML(){
   /* private */
   html+='<label class="field" for="passphrase">あいことばで友達と対戦</label>'
     +'<p class="field-note">同じあいことばを入れた相手とだけ対戦できます。ボタンを押すと、そのあいことばの部屋があれば入室し、なければ部屋を作って相手を待ちます。部屋の上限は4人で、最初の人だけがボット追加と対戦開始を操作できます（2人以上で開始）。満員の部屋や対戦中の部屋には入れません。あいことばは2〜24文字で、日本語・英数字・_・-・ー・・が使えます（例：さくら7）。'
-    +'回線が途切れたり画面を閉じてしまっても、30秒以内なら、あいことばと自分の再入室コードで入り直して対戦に戻れます（コードは対戦画面に表示されます）。'
+    +'回線が途切れたり画面を閉じてしまっても、30秒以内なら対戦に戻れます。名前を登録している人はあいことばだけで戻れます（登録したブラウザ、または引き継ぎ済みのブラウザから）。登録していない人は、あいことばと自分の再入室コードで入り直してください（コードは対戦画面に表示されます）。'
     +'30秒以上離れた人は脱落扱いになります。部屋の最初の人が抜けたら、次の人がホストになります</p>'
     +'<input class="field" id="passphrase" data-field="passphrase" value="'+esc(S.passphrase)+'" placeholder="例：さくらねこ" autocomplete="off">';
-  html+='<label class="field" for="resume-code">再入室コード（対戦に戻るときだけ）</label>'
-    +'<input class="field upper" id="resume-code" data-field="resumeInput" value="'+esc(S.resumeInput)+'" placeholder="例：ABCD-EFGH（初めてのときは空でOK）" autocomplete="off" autocapitalize="characters">';
+  html+='<label class="field" for="resume-code">再入室コード（名前未登録の人が対戦に戻るときだけ）</label>'
+    +'<input class="field upper" id="resume-code" data-field="resumeInput" value="'+esc(S.resumeInput)+'" placeholder="例：ABCD-EFGH（名前登録済みの人・初めての人は空でOK）" autocomplete="off" autocapitalize="characters">';
   html+='<button type="button" class="big-btn btn-ink mt" id="privateBtn" data-action="private-match"'+((S.connecting||!passReady)?" disabled":"")+'>'
     +(S.connecting==="private"?"部屋を探しています…":"あいことばで対戦")+'</button>';
   html+='<p class="field-note" id="passHint" style="color:var(--accent);margin-top:.375rem;display:'
@@ -1920,20 +2007,20 @@ function menuHTML(){
     +'<li>山札は一番上のカードの裏の色が見えます。次に引くカードが黒か白か分かります。</li>'
     +'<li>CPUとボットは自分の手札も引いたカードの数字も知りません。全員の列の色と並び順、開いたカード、これまでの宣言、山札の枚数と次の色といった、誰にでも見える情報だけで推理します。自分の手札にある数字を宣言してしまうこともあります。</li>'
     +'<li>通常マッチは「対戦」ボタンだけです。空きのある部屋（上限4人）に入るか、新しい部屋の最初の人になります。部屋の最初の人（ホスト）だけがボット追加と対戦開始を操作でき、2人以上で開始できます。ホストが抜けたら次の人がホストになります。</li>'
-    +'<li>あいことば対戦も上限4人で、ホスト操作は同じです。満員の部屋や対戦中の部屋には入れません。回線が途切れたり閉じてしまっても、30秒以内ならあいことばと再入室コードで入り直して対戦に戻れます。</li>'
+    +'<li>あいことば対戦も上限4人で、ホスト操作は同じです。満員の部屋や対戦中の部屋には新たに入れません。回線が途切れたり閉じてしまっても、30秒以内なら対戦に戻れます。名前を登録している人はあいことばだけで戻れ、登録していない人はあいことばと再入室コードで入り直します。</li>'
     +'<li>オンライン対戦は全員がページを開いている必要があります。対戦中に30秒以上離れた人や投了した人は、その時点で残っている中で最下位として脱落します。待機中に30秒以上離れた人は部屋から外れます。</li>'
     +'<li>レート戦は4人対戦です。4人そろうまで待ち、30秒経ったら不足分をレートの近いボットで埋めて開始します（待機中にすぐ開始することもできます）。初期レートは1500です。</li>'
     +'<li>レートは順位で変動します。同レート同士なら基本は1位+20、2位+3、3位-14、4位-30が目安で、それに加えてその試合で宣言を当てて開けたカード1枚につき+1されます。相手3人のレートが高いほど勝った時の増加が大きく、負けた時の減少が小さくなります（逆も同じです）。最初の10戦は基本の変動が少し大きくなります。1位・2位が勝ち、3位・4位が負けとして記録されます。投了や30秒以上の放置は最下位扱いで計算されます。再戦も1戦ずつ計算されます。</li>'
     +'<li>ボットのレートは固定で、勝っても負けても変動しません。ボットは表示レートの人間より少し手強く作られています。通常マッチ・あいことば・CPU戦ではレートは変動しません。</li>'
     +'<li>あなたのレートと勝敗数はこのブラウザに保存されます。端末やブラウザを変えると引き継げません。毎週月曜9:00（日本時間）に新しいシーズンになり、レートは1500、勝敗数は0にリセットされます。ボットのレートは固定で、シーズンが変わっても変わりません。</li>'
     +'<li>ランキングタブには、名前を登録したプレイヤーがレート順に表示されます（オフラインの人も含みます。ボットと名前未設定の人は表示されません）。先週のランキングも見られます。</li>'
-    +'<li>名前を登録すると引き継ぎ用パスワード（英数字8文字）が自動で作られ、名前の欄の下にいつでも表示されます。他の端末・ブラウザで同じ名前を設定する時にそのパスワードを入力すると、その名前の記録（レート・勝敗数）を引き継げます。パスワード自体は送信されず、記録にはハッシュだけが含まれます。</li>'
+    +'<li>名前を登録すると引き継ぎ用パスワード（英数字8文字）が自動で作られ、名前の欄の下にいつでも表示されます。他の端末・ブラウザで同じ名前を設定する時にそのパスワードを入力すると、その名前の記録（レート・勝敗数）を引き継げます。パスワード自体は送信されず、記録にはハッシュだけが含まれます。名前を登録していると、あいことば対戦に再入室コードなしで戻れます（登録したブラウザ、または引き継ぎ済みのブラウザから。本人確認は保存済みの登録情報で行うため、名前を真似ただけでは他の人の席には戻れません）。</li>'
     +'<li>ランキングの記録は公開ブローカーに保存されるため、改ざん・なりすましは防げません。目安として見てください。</li>'
     +'<li>ランクはレートで決まります：'+rankBadgeHTML(1000)+' 1000以下、'
     +rankBadgeHTML(1200)+' 1001〜1200、'+rankBadgeHTML(1400)+' 1201〜1400、'
     +rankBadgeHTML(1600)+' 1401〜1600、'+rankBadgeHTML(1800)+' 1601〜1800、'
-    +rankBadgeHTML(2000)+' 1801〜2000、'+rankBadgeHTML(2200)+' 2001〜2200、'
-    +rankBadgeHTML(2201)+' 2201以上。アイアン〜ダイヤモンドは各ランク内が50刻みでⅣ→Ⅲ→Ⅱ→Ⅰに分かれます（例：シルバーは1401〜1450がⅣ、1451〜1500がⅢ、1501〜1550がⅡ、1551〜1600がⅠ）。初期レート1500はシルバーⅢです。自分のレート表示・対戦相手の表示・ランキングにランク名が表示されます。</li>'
+    +rankBadgeHTML(2000)+' 1801〜2000、'+rankBadgeHTML(2200)+' 2001〜2200。'
+    +rankBadgeHTML(2201,{rank:1,population:1})+' はレート2201以上で、かつ名前を登録しているプレイヤー全体の上位0.1%（繰り上げ・最低1人）だけです。バッジには「オリハルコン 1位」のように順位が表示されます。2201以上でも上位0.1%に入らなければダイヤモンドⅠです。アイアン〜ダイヤモンドは各ランク内が50刻みでⅣ→Ⅲ→Ⅱ→Ⅰに分かれます（例：シルバーは1401〜1450がⅣ、1451〜1500がⅢ、1501〜1550がⅡ、1551〜1600がⅠ）。初期レート1500はシルバーⅢです。自分のレート表示・対戦相手の表示・ランキングにランク名が表示されます。</li>'
     +'</ul></details>';
   html+='</main>';
   return html;
@@ -2032,7 +2119,7 @@ function rateResultHTML(rated){
   var opened=rated.openedCount||0;
   var base=rated.baseDelta!=null?rated.baseDelta:delta-opened;
   return '<p class="rate-result" role="status">レート '+rated.myStart+' → '+(rated.myStart+delta)
-    +' <span class="'+cls+'">（'+signedDelta(delta)+'）</span> '+rankBadgeHTML(rated.myStart+delta)
+    +' <span class="'+cls+'">（'+signedDelta(delta)+'）</span> '+rankBadgeHTML(rated.myStart+delta,{self:true})
     +(rated.rank?' · '+rated.rank+'位':"")
     +'<span class="rate-break">内訳：基本'+signedDelta(base)
     +"＋開けた"+opened+"枚で+"+opened+"＝"+signedDelta(delta)+"</span></p>";
@@ -2153,6 +2240,84 @@ function hashPassword(password,saltHex,alg){
 function nameTopicKey(name){
   return sha256Hex("arugo-url-v1:name:"+normalizeName(name))
     .then(function(hex){return hex.slice(0,32);});
+}
+/* ---- registered-identity resume (no re-entry code needed) ----
+   A registered player proves who they are from the saved registration
+   (name + takeover password in this browser) instead of typing a
+   re-entry code. The password itself is never sent: a resume secret
+   is derived from it with PBKDF2 (the same cost as the published
+   password hash, so a leaked verifier does not make the password
+   cheaper to brute-force), and each seat stores only the hash of a
+   one-time, room-bound resume key. Returning works as a challenge:
+   the host names the seat's key index, the guest answers with that
+   key plus the verifier for the next index, and the host checks the
+   hash and rotates the verifier, so a sniffed key cannot be reused.
+   Someone who merely copies the registered name knows neither the
+   password nor the derived key, so they cannot take the seat. */
+var identitySecretCache=null;
+function hasRegisteredIdentity(){
+  return !!(identityStore.name&&identityStore.password);
+}
+function identityResumeSecret(){
+  if(!hasRegisteredIdentity())return Promise.resolve(null);
+  var key=identityStore.playerId+":"+identityStore.name;
+  if(identitySecretCache&&identitySecretCache.key===key)
+    return identitySecretCache.promise;
+  var name=identityStore.name,password=identityStore.password;
+  var promise=sha256Hex("arugo-url-v1:resume-salt:"+normalizeName(name))
+    .then(function(hex){
+      return hashPassword(password,hex.slice(0,32),passwordAlg());
+    });
+  identitySecretCache={key:key,promise:promise};
+  return promise;
+}
+function identityResumeKey(roomId,index){
+  return identityResumeSecret().then(function(secret){
+    if(!secret)return null;
+    return sha256Hex("arugo-url-v1:resume-key:"+secret+":"+roomId+":"+index);
+  });
+}
+function identityResumeVerifier(roomId,index){
+  return identityResumeKey(roomId,index).then(function(key){
+    return key?sha256Hex("arugo-url-v1:resume-verify:"+key):null;
+  });
+}
+function validIdentityVerifier(v){
+  return typeof v==="string"&&/^[0-9a-f]{32,128}$/.test(v);
+}
+function validPlayerId(v){
+  return typeof v==="string"&&/^[a-z0-9]{8,64}$/.test(v);
+}
+/* Compute this browser's index-0 seat verifier for the room once, so
+   the first hello (or the host's own seat) can carry it. */
+function prepareIdentityAuth(o){
+  if(o.identityAuthPromise||!hasRegisteredIdentity()||!o.roomId)
+    return o.identityAuthPromise||null;
+  o.identityAuthPromise=identityResumeVerifier(o.roomId,0)
+    .then(function(verifier){
+      if(verifier)
+        o.identityAuth={playerId:identityStore.playerId,verifier:verifier};
+      else o.identityAuthFailed=true;
+      return o.identityAuth||null;
+    }).catch(function(){
+      o.identityAuthFailed=true;
+      return null;
+    });
+  return o.identityAuthPromise;
+}
+function attachHostIdentityAuth(o){
+  var p=prepareIdentityAuth(o);
+  if(!p)return;
+  p.then(function(auth){
+    if(!auth||S.online!==o||o.role!=="host")return;
+    var mine=o.seats[mySeatIndex(o)];
+    if(mine&&!mine.identityVerifier){
+      mine.playerId=auth.playerId;
+      mine.identityVerifier=auth.verifier;
+      mine.identityIndex=0;
+      sendSync(o);
+    }
+  });
 }
 
 /* ================= public lobby presence (MQTT public broker) =================
@@ -2516,7 +2681,7 @@ function registerName(){
   S.nameBusy=true;refreshNameUI();
   var oldName=identityStore.name;
   ensurePasswordHash().then(function(){
-    identityStore.name=draft;saveIdentity();
+    identityStore.name=draft;saveIdentity();identitySecretCache=null;
     S.name=draft;S.nameBusy=false;S.unregisterConfirm=false;S.copyMsg=null;
     S.nameCheck={status:"mine",name:draft};
     S.nameNotice=(oldName&&normalizeName(oldName)!==normalizeName(draft))
@@ -2577,6 +2742,7 @@ function takeoverName(){
     }
     ratingStore.season=seasonId;saveRating();
     identityStore.playerId=record.id;identityStore.name=record.name;
+    identitySecretCache=null;
     identityStore.password=pw;identityStore.salt=record.salt;
     identityStore.hash=record.hash;identityStore.alg=record.alg;
     saveIdentity();
@@ -2618,7 +2784,7 @@ function unregisterName(){
   delete S.lobby.identities[normalizeName(oldName)];
   var map=S.lobby.ranking[currentSeasonId()];
   if(map)delete map[identityStore.playerId];
-  identityStore.name="";identityStore.password="";
+  identityStore.name="";identityStore.password="";identitySecretCache=null;
   identityStore.salt="";identityStore.hash="";identityStore.alg="";
   saveIdentity();
   S.name="";S.unregisterConfirm=false;S.copyMsg=null;
@@ -2711,6 +2877,8 @@ function newOnlineBase(role,kind){
     checkTimer:null,botTimer:null,pendingTimer:null,
     intentionalLeave:false,error:null,hiddenSince:0,rated:null,
     connectLabel:"",onFail:null,lastPresenceReply:0,
+    identityAuth:null,identityAuthPromise:null,identityAuthFailed:false,
+    identityAuthWaiting:false,pendingHelloExtra:null,
     everConnected:false,offlineSince:0};
 }
 function sendMsg(conn,msg){
@@ -2724,6 +2892,7 @@ function mySeatIndex(o){
 function seatMeta(o){
   return o.seats.map(function(seat,i){
     return{name:seat.name,rating:seat.rating,games:seat.games||0,
+      playerId:seat.playerId||null,
       wins:o.wins[i]||0,away:!!seat.awaySince,
       host:seat.sessionId===o.hostSessionId};
   });
@@ -2731,6 +2900,7 @@ function seatMeta(o){
 function sanitizeSeats(o){
   return o.seats.map(function(seat){
     return{sessionId:seat.sessionId,name:seat.name,rating:seat.rating,
+      playerId:seat.playerId||null,
       games:seat.games||0,away:!!seat.awaySince,
       host:seat.sessionId===o.hostSessionId,left:!!seat.left};
   });
@@ -2757,6 +2927,9 @@ function buildSync(o,seatsOverride,winsOverride){
     seats:(seatsOverride||o.seats).map(function(seat){
       return{sessionId:seat.sessionId,type:seat.type,name:seat.name,
         rating:seat.rating,games:seat.games||0,resumeCode:seat.resumeCode,
+        playerId:seat.playerId||null,
+        identityVerifier:seat.identityVerifier||null,
+        identityIndex:seat.identityIndex||0,
         botId:seat.botId||null,joinedAt:seat.joinedAt||0,
         awaySince:seat.awaySince||0,lastSeen:seat.lastSeen||0,
         left:!!seat.left};
@@ -2835,6 +3008,7 @@ function fillBots(o,count){
     bot.busy=true;
     o.seats.push({sessionId:null,type:"bot",name:bot.name,
       rating:bot.rating,games:999,resumeCode:null,botId:bot.id,
+      playerId:null,identityVerifier:null,identityIndex:0,
       conn:null,connected:true,awaySince:0,lastSeen:Date.now(),
       joinedAt:Date.now(),left:false});
     o.wins.push(0);
@@ -3065,9 +3239,9 @@ function guestTick(o){
     var hostGone=seen&&now-seen.ts>5000;
     /* A returning player may be knocking on the old host's door while
        the successor is still taking over (8s): give that time. */
-    var giveUpMs=(o.myResumeCode&&o.resumeWanted)?12000:7000;
+    var giveUpMs=o.resumeWanted?12000:7000;
     if(o.kind==="private"&&hostGone&&now-o.connectSince>giveUpMs){
-      if(o.myResumeCode&&o.resumeWanted){
+      if(o.resumeWanted){
         joinFailed(o,"そのあいことばの部屋が見つかりません。相手が離れたのかもしれません。もう一度試してください",o.onFail);
       }else{
         becomePrivateHost(o);
@@ -3232,7 +3406,13 @@ function hostOnConnection(o,conn){
   conn.on("data",function(msg){
     if(!msg||typeof msg!=="object"||S.online!==o||o.role!=="host")return;
     if(msg.t==="hello"){
-      seat=hostAcceptHello(o,conn,msg,conn._peerSessionId);
+      var accepted=hostAcceptHello(o,conn,msg,conn._peerSessionId);
+      if(accepted&&typeof accepted.then==="function"){
+        /* identity proof verification is async (hash check) */
+        accepted.then(function(s){if(s)seat=s;});
+      }else if(accepted){
+        seat=accepted;
+      }
       return;
     }
     if(!seat)return;
@@ -3252,12 +3432,40 @@ function hostOnConnection(o,conn){
   });
   conn.on("error",function(){});
 }
+function acceptExistingSeat(o,conn,existing,msg,fromSession){
+  if(existing.conn&&existing.conn!==conn){
+    try{existing.conn.close();}catch(e){}
+  }
+  var wasAway=!!existing.awaySince;
+  existing.conn=conn;existing.sessionId=fromSession;
+  existing.connected=true;existing.awaySince=0;
+  existing.lastSeen=Date.now();existing.left=false;
+  existing.name=sanitizePeerName(msg.name)||existing.name;
+  if(o.phase==="waiting"){
+    existing.rating=clampRating(msg.rating);
+    existing.games=clampGames(msg.games);
+  }
+  var idx=o.seats.indexOf(existing);
+  o.successorSessionId=(successorSeat(o)||{}).sessionId||null;
+  if(o.state){
+    sendMsg(conn,{t:"view",view:makeView(o.state,idx,seatMeta(o),
+      o.turnDeadline-Date.now()),suspenseMs:0,
+      resumeCode:existing.resumeCode,
+      successor:existing.sessionId===o.successorSessionId});
+    if(wasAway){S.notice=existing.name+"が対戦に戻りました";broadcastAway(o);}
+    sendSync(o);
+  }else{
+    broadcastLobby(o);
+  }
+  return existing;
+}
 function hostAcceptHello(o,conn,msg,fromSession){
   if(msg.kind!==o.kind){
     sendMsg(conn,{t:"reject",reason:"この部屋には入れませんでした"});
     return null;
   }
   var resumeCode=String(msg.resumeCode||"").trim().toUpperCase();
+  var playerId=validPlayerId(msg.playerId)?msg.playerId:null;
   var existing=null;
   o.seats.forEach(function(seat){
     if(seat.type!=="human")return;
@@ -3265,35 +3473,50 @@ function hostAcceptHello(o,conn,msg,fromSession){
     else if(resumeCode&&seat.resumeCode===resumeCode)existing=seat;
   });
   if(existing){
-    if(existing.conn&&existing.conn!==conn){
-      try{existing.conn.close();}catch(e){}
+    /* Matched by session or re-entry code: trusted enough to attach a
+       registered identity to a seat that does not have one yet, so
+       later returns need no code. */
+    if(playerId&&!existing.playerId
+      &&validIdentityVerifier(msg.identityVerifier)){
+      existing.playerId=playerId;
+      existing.identityVerifier=msg.identityVerifier;
+      existing.identityIndex=0;
     }
-    var wasAway=!!existing.awaySince;
-    existing.conn=conn;existing.sessionId=fromSession;
-    existing.connected=true;existing.awaySince=0;
-    existing.lastSeen=Date.now();existing.left=false;
-    existing.name=sanitizePeerName(msg.name)||existing.name;
-    if(o.phase==="waiting"){
-      existing.rating=clampRating(msg.rating);
-      existing.games=clampGames(msg.games);
+    return acceptExistingSeat(o,conn,existing,msg,fromSession);
+  }
+  if(playerId){
+    /* Registered return without a code: find the seat by registered
+       id, then challenge for the one-time resume key. Copying the
+       name alone gets no further than this challenge. */
+    var identitySeat=null;
+    o.seats.forEach(function(seat){
+      if(seat.type==="human"&&seat.playerId===playerId)identitySeat=seat;
+    });
+    if(identitySeat&&identitySeat.identityVerifier){
+      var proof=typeof msg.identityProof==="string"?msg.identityProof:"";
+      if(proof&&msg.identityIndex===identitySeat.identityIndex
+        &&validIdentityVerifier(msg.identityNextVerifier)){
+        return sha256Hex("arugo-url-v1:resume-verify:"+proof)
+          .then(function(verifier){
+            if(S.online!==o||o.role!=="host")return null;
+            if(verifier!==identitySeat.identityVerifier){
+              sendMsg(conn,{t:"identity-challenge",
+                index:identitySeat.identityIndex});
+              return null;
+            }
+            /* Consume the key and rotate to the next verifier. */
+            identitySeat.identityVerifier=msg.identityNextVerifier;
+            identitySeat.identityIndex+=1;
+            return acceptExistingSeat(o,conn,identitySeat,msg,fromSession);
+          }).catch(function(){return null;});
+      }
+      sendMsg(conn,{t:"identity-challenge",index:identitySeat.identityIndex});
+      return null;
     }
-    var idx=o.seats.indexOf(existing);
-    o.successorSessionId=(successorSeat(o)||{}).sessionId||null;
-    if(o.state){
-      sendMsg(conn,{t:"view",view:makeView(o.state,idx,seatMeta(o),
-        o.turnDeadline-Date.now()),suspenseMs:0,
-        resumeCode:existing.resumeCode,
-        successor:existing.sessionId===o.successorSessionId});
-      if(wasAway){S.notice=existing.name+"が対戦に戻りました";broadcastAway(o);}
-      sendSync(o);
-    }else{
-      broadcastLobby(o);
-    }
-    return existing;
   }
   if(o.state){
     sendMsg(conn,{t:"reject",reason:o.kind==="private"
-      ?"そのあいことばの部屋は対戦中です。別のあいことばを使ってください"
+      ?"そのあいことばの部屋は対戦中です。対戦に戻る場合は、名前を登録したブラウザから入るか、再入室コードを入れてください"
       :"この部屋は対戦中です"});
     return null;
   }
@@ -3306,6 +3529,10 @@ function hostAcceptHello(o,conn,msg,fromSession){
   var seat={sessionId:fromSession,type:"human",
     name:sanitizePeerName(msg.name),rating:clampRating(msg.rating),
     games:clampGames(msg.games),resumeCode:makeResumeCode(),botId:null,
+    playerId:playerId,
+    identityVerifier:validIdentityVerifier(msg.identityVerifier)
+      ?msg.identityVerifier:null,
+    identityIndex:0,
     conn:conn,connected:true,awaySince:0,lastSeen:Date.now(),
     joinedAt:Date.now(),left:false};
   o.seats.push(seat);o.wins.push(0);
@@ -3585,15 +3812,43 @@ function setupTransport(o,roomKey){
   o.transport=createRoomTransport(o,roomKey);
 }
 /* ---- guest side ---- */
-function sendHello(o){
+function sendHello(o,extra){
   if(o.role!=="guest"||o.discovery||!o.hostSessionId||!o.transport)return;
+  /* A registered player's first hello carries the seat verifier, so
+     wait for it to be derived instead of seating without one. */
+  if(hasRegisteredIdentity()&&o.roomId&&!o.identityAuth
+    &&!o.identityAuthFailed){
+    if(extra)o.pendingHelloExtra=extra;
+    if(!o.identityAuthWaiting){
+      o.identityAuthWaiting=true;
+      var pending=prepareIdentityAuth(o);
+      if(pending){
+        pending.then(function(){
+          o.identityAuthWaiting=false;
+          if(S.online===o){
+            var queued=o.pendingHelloExtra;
+            o.pendingHelloExtra=null;
+            sendHello(o,queued||undefined);
+          }
+        });
+        return;
+      }
+      o.identityAuthWaiting=false;
+    }else{
+      return;
+    }
+  }
   if(!o.conn||o.conn._closed||o.conn._peerSessionId!==o.hostSessionId){
     o.conn=makeMqttConn(o,o.hostSessionId,o.transport.topics.toHost);
   }
   o.lastHelloAt=Date.now();
-  sendMsg(o.conn,{t:"hello",name:o.myName,
+  var msg={t:"hello",name:o.myName,
     resumeCode:o.myResumeCode||"",kind:o.kind,
-    rating:ratingStore.rating,games:ratingStore.games});
+    rating:ratingStore.rating,games:ratingStore.games,
+    playerId:hasRegisteredIdentity()?identityStore.playerId:null,
+    identityVerifier:o.identityAuth?o.identityAuth.verifier:null};
+  if(extra)Object.keys(extra).forEach(function(k){msg[k]=extra[k];});
+  sendMsg(o.conn,msg);
 }
 function guestOnMessage(o,msg){
   if(S.online!==o||o.role!=="guest")return;
@@ -3657,6 +3912,23 @@ function guestOnMessage(o,msg){
       }
       break;
     }
+    case "identity-challenge": {
+      /* Registered return: answer with the one-time resume key for
+         this index plus the verifier for the next one. */
+      var challengeIndex=msg.index;
+      if(Number.isInteger(challengeIndex)&&challengeIndex>=0
+        &&challengeIndex<100000&&o.roomId&&hasRegisteredIdentity()){
+        Promise.all([identityResumeKey(o.roomId,challengeIndex),
+          identityResumeVerifier(o.roomId,challengeIndex+1)])
+          .then(function(values){
+            if(S.online!==o||!values[0]||!values[1])return;
+            sendHello(o,{identityProof:values[0],
+              identityNextVerifier:values[1],
+              identityIndex:challengeIndex});
+          }).catch(function(){});
+      }
+      break;
+    }
     case "reject":
       if(!o.welcomed)joinFailed(o,msg.reason||"この部屋には入れませんでした",o.onFail);
       break;
@@ -3682,6 +3954,9 @@ function becomeHostFromSync(o,sync){
     var isMe=seat.sessionId===o.sessionId;
     return{sessionId:seat.sessionId,type:seat.type,name:seat.name,
       rating:seat.rating,games:seat.games||0,resumeCode:seat.resumeCode,
+      playerId:seat.playerId||null,
+      identityVerifier:seat.identityVerifier||null,
+      identityIndex:seat.identityIndex||0,
       botId:seat.botId||null,conn:null,connected:isMe,
       awaySince:isMe?0:(seat.awaySince||Date.now()),
       lastSeen:seat.lastSeen||Date.now(),joinedAt:seat.joinedAt||0,
@@ -3737,6 +4012,8 @@ function makeMySeat(o){
   return{sessionId:o.sessionId,type:"human",name:o.myName,
     rating:ratingStore.rating,games:ratingStore.games,
     resumeCode:o.myResumeCode,botId:null,conn:null,connected:true,
+    playerId:hasRegisteredIdentity()?identityStore.playerId:null,
+    identityVerifier:null,identityIndex:0,
     awaySince:0,lastSeen:Date.now(),joinedAt:Date.now(),left:false};
 }
 function createRoom(kind,passphrase,waitingSince){
@@ -3754,6 +4031,7 @@ function createRoom(kind,passphrase,waitingSince){
   var begin=function(roomId){
     if(S.online!==o)return;
     o.roomId=roomId;
+    attachHostIdentityAuth(o);
     setupTransport(o,roomId);
     o.onPresence=function(p){hostOnPresence(o,p);};
     startOnlineTimers(o);
@@ -3831,7 +4109,7 @@ function hostOnPresence(o,p){
        waiting copy must not run in parallel. Close it and point the
        player at rejoining with their code instead. */
     S.passphrase=o.passphrase;
-    closeRoom(o,"同じあいことばの部屋がすでに対戦中です。対戦に戻る場合は、メニューであいことばと再入室コードを入れて入り直してください");
+    closeRoom(o,"同じあいことばの部屋がすでに対戦中です。対戦に戻る場合は、メニューから同じあいことばで入り直してください（名前未登録の人は再入室コードも入れてください）");
     return;
   }
   if(o.kind==="private"&&o.phase==="waiting"&&!o.state){
@@ -3856,6 +4134,7 @@ function joinRoom(kind,roomId,passphrase,resumeCode,onFail,waitingSince){
   o.waitingSince=waitingSince||0;
   o.connectLabel="部屋に入っています…";
   S.online=o;S.screen="online";render();
+  prepareIdentityAuth(o);
   setupTransport(o,roomId);
   o.onPresence=function(p){
     if(p.state==="gone"){
@@ -3884,6 +4163,7 @@ function becomePrivateHost(o){
   o.discovery=false;o.role="host";o.hostSessionId=o.sessionId;
   o.createdAt=Date.now();o.waitingSince=Date.now();
   o.phase="waiting";o.seats=[makeMySeat(o)];o.wins=[0];
+  attachHostIdentityAuth(o);
   if(o.discoveryTimer){clearInterval(o.discoveryTimer);o.discoveryTimer=null;}
   if(o.joinTimeout){clearTimeout(o.joinTimeout);o.joinTimeout=null;}
   o.onPresence=function(p){hostOnPresence(o,p);};
@@ -3902,6 +4182,7 @@ function privateMatch(passphrase,resumeCode){
   hashPassphrase(passphrase).then(function(roomId){
     if(S.online!==o)return;
     o.roomId=roomId;
+    prepareIdentityAuth(o);
     setupTransport(o,roomId);
     if(!o.transport){
       joinFailed(o,"接続仲介サーバーに繋がりませんでした。通信環境を確認して、もう一度試してください",null);
@@ -3958,7 +4239,12 @@ function privateMatch(passphrase,resumeCode){
       o.seenHosts[p.from]={state:p.state,ts:p.ts,createdAt:p.createdAt};
       if(!o.discovery||decided)return;
       if(p.state==="playing"||p.state==="full"){
-        if(resumeCode)joinHost(p.from);
+        if(resumeCode||hasRegisteredIdentity()){
+          /* Returning to a seat: with a code, or as a registered
+             player proving identity to the host. */
+          o.resumeWanted=true;
+          joinHost(p.from);
+        }
         else fail(p.state==="full"
           ?"そのあいことばの部屋は満員です。別のあいことばを使ってください"
           :"そのあいことばの部屋は対戦中です。別のあいことばを使ってください");
@@ -3990,7 +4276,7 @@ function privateMatch(passphrase,resumeCode){
       if(waiting.length>0){joinHost(waiting[0]);return;}
       if(resumeCode){
         if(now-startedAt>15000){
-          fail("そのあいことばの部屋が見つかりません。再入室コードとあいことばを確認してください");
+          fail("そのあいことばの部屋が見つかりません。あいことばと再入室コードを確認してください");
         }
         return;
       }
@@ -4066,7 +4352,8 @@ function seatListHTML(o){
       +((seat.away||seat.awaySince)?' <span class="away-badge">離席中</span>':"")
       +'</span>'
       +'<span class="smeta">'+(seat.rating!=null
-        ?seat.rating+" "+rankBadgeHTML(seat.rating):"")+'</span>';
+        ?seat.rating+" "+rankBadgeHTML(seat.rating,
+          {playerId:seat.playerId,name:seat.name,self:isMe}):"")+'</span>';
     if(o.role==="host"&&seat.type==="bot"){
       html+='<button type="button" class="small-btn outline" data-action="remove-bot" data-index="'+i+'">外す</button>';
     }
@@ -4119,9 +4406,11 @@ function waitingExtraHTML(o){
   if(o.kind==="private"&&o.passphrase){
     extra+='<p class="resume-line">あいことば：<span class="code">'+esc(o.passphrase)+'</span>（相手に同じあいことばを伝えてね）</p>';
   }
-  if(o.myResumeCode&&o.kind==="private"){
+  if(o.kind==="private"&&hasRegisteredIdentity()){
+    extra+='<p class="resume-line">名前登録済みなので、閉じても30秒以内ならあいことばだけで戻れます</p>';
+  }else if(o.myResumeCode&&o.kind==="private"){
     extra+='<p class="resume-line">あなたの再入室コード：<span class="code">'+esc(o.myResumeCode)+'</span>'
-      +(o.kind==="private"?"（閉じても30秒以内なら、あいことばとこのコードで戻れます）":"")
+      +"（閉じても30秒以内なら、あいことばとこのコードで戻れます）"
       +'</p>';
   }
   if(S.notice){
