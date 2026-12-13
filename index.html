@@ -9,7 +9,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <style>
 :root{
@@ -243,6 +242,55 @@ button.card.selected:active{transform:translateY(-.5rem) scale(.95)}
 .pill .count{color:var(--accent)}
 .idle-banner{margin-bottom:.5rem;border-radius:1rem;background:color-mix(in srgb,var(--accent) 10%,transparent);padding:.5rem .75rem;text-align:center;font-size:.875rem;font-weight:800;color:var(--accent);line-height:1.6}
 .error-line{padding-top:.5rem;text-align:center;font-size:.875rem;font-weight:800;color:var(--accent);margin:0}
+
+/* ---- 4-player board / waiting room ---- */
+.opp-box{padding:.375rem .625rem .5rem}
+.opp-box .card-row{font-size:min(26px,calc((min(100vw,36rem) - 4.5rem)/var(--count,4)/1.45))}
+.opp-box .card-slot{width:min(52px,calc((100% - (var(--count,4) - 1)*6px)/var(--count,4)))}
+.hand-box.out{opacity:.75}
+.host-badge{display:inline-block;border-radius:999px;background:var(--gold);color:#1b1d24;padding:.0625rem .4375rem;font-size:.625rem;font-weight:800;vertical-align:middle}
+.away-badge{display:inline-block;border-radius:999px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);padding:.0625rem .4375rem;font-size:.625rem;font-weight:800;vertical-align:middle}
+.turn-timer{margin:0;align-self:center;border-radius:999px;background:var(--surface);padding:.25rem .875rem;font-size:.8125rem;font-weight:800;color:var(--dim);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.turn-timer.urgent{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.results{background:var(--surface);border-radius:1rem;padding:.625rem .75rem;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.result-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.375rem}
+.result-list li{display:flex;align-items:center;gap:.625rem;background:var(--table);border-radius:.75rem;padding:.375rem .625rem}
+.result-list li.self{box-shadow:inset 0 0 0 2px var(--gold)}
+.result-list .r-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800;font-size:.9375rem}
+.result-list .r-delta{flex-shrink:0;font-size:.8125rem;font-weight:800}
+.result-list .r-delta.up{color:var(--green)} .result-list .r-delta.down{color:var(--accent)}
+.waiting-screen{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:.75rem;padding:.5rem .25rem 1rem;text-align:center}
+.waiting-screen .big-status{font-size:1.0625rem;font-weight:800;line-height:1.7;margin:0}
+.waiting-screen .big-btn{max-width:20rem}
+.seat-list{list-style:none;margin:0;padding:0;width:100%;max-width:24rem;display:flex;flex-direction:column;gap:.5rem;text-align:left}
+.seat-list li{display:flex;align-items:center;gap:.5rem;background:var(--surface);border-radius:1rem;padding:.625rem .75rem;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.seat-list li.self{box-shadow:inset 0 0 0 2px var(--gold)}
+.seat-list li.empty{opacity:.55;box-shadow:none;border:2px dashed var(--border);background:transparent}
+.seat-list .sname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
+.seat-list .smeta{flex-shrink:0;font-size:.8125rem;font-weight:800;color:var(--dim)}
+.host-controls{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;width:100%;max-width:24rem}
+.host-controls .big-btn{max-width:none}
+
+.board-4p{gap:.375rem}
+.board-4p .opp-box .card-slot{width:min(44px,calc((100% - (var(--count,4) - 1)*6px)/var(--count,4)))}
+.board-4p .opp-box .card-row{font-size:min(22px,calc((min(100vw,36rem) - 4.5rem)/var(--count,4)/1.45))}
+.board-4p .hand-box:not(.opp-box) .card-slot{width:min(60px,calc((100% - (var(--count,4) - 1)*6px)/var(--count,4)))}
+.board-4p .hand-box:not(.opp-box) .card-row{font-size:min(30px,calc((min(100vw,36rem) - 4.5rem)/var(--count,4)/1.45))}
+.board-4p .hand-note{display:none}
+.board-4p .banner{min-height:3rem}
+.board-4p .banner .bmain{font-size:1.25rem}
+.board-4p .log{min-height:1.75rem}
+.board-pad .log{display:none}
+.board-4p .hand-head{margin-bottom:.25rem}
+@media (max-height:760px){
+  .opp-box .card-slot{width:min(42px,calc((100% - (var(--count,4) - 1)*6px)/var(--count,4)))}
+  .opp-box .card-row{font-size:min(22px,calc((min(100vw,36rem) - 4.5rem)/var(--count,4)/1.45))}
+  .banner{min-height:3rem}
+  .banner .bmain{font-size:1.25rem}
+  .log{min-height:2.25rem}
+  .hand-note{display:none}
+  .board{gap:.375rem}
+}
 </style>
 </head>
 <body>
@@ -261,52 +309,92 @@ function shuffledDeck(){
   return deck;
 }
 function sortedHand(cards){
-  return cards.map(function(c){return{color:c.color,num:c.num,faceUp:false,id:nextId()};})
+  return cards.map(function(c){return{color:c.color,num:c.num,faceUp:false,id:nextId(),born:0};})
     .sort(function(a,b){return sortKey(a)-sortKey(b);});
 }
 function insertSorted(hand,card){
   var next=hand.concat([card]);next.sort(function(a,b){return sortKey(a)-sortKey(b);});return next;
 }
-function newGame(firstPlayer){
-  var deck=shuffledDeck();
-  var hand0=sortedHand(deck.splice(0,4));
-  var hand1=sortedHand(deck.splice(0,4));
+function newGame(playerCount,firstPlayer){
+  var deck=shuffledDeck(),hands=[],i;
+  for(i=0;i<playerCount;i++)hands.push(sortedHand(deck.splice(0,4)));
+  if(!(firstPlayer>=0&&firstPlayer<playerCount))firstPlayer=0;
   var drawn=deck.shift()||null;
-  return{hands:[hand0,hand1],deck:deck,turn:firstPlayer,drawn:drawn,phase:"attack",
+  return{hands:hands,deck:deck,turn:firstPlayer,drawn:drawn,phase:"attack",
     winner:null,firstPlayer:firstPlayer,log:[{type:"start",firstPlayer:firstPlayer}],
-    lastGuess:null,lastAdded:null};
+    lastGuess:null,lastAdded:null,playerCount:playerCount,seq:1,
+    alive:hands.map(function(){return true;}),
+    placements:hands.map(function(){return null;}),
+    gameId:randomToken(10).toLowerCase()};
 }
 function cloneState(s){
-  return{hands:[s.hands[0].map(function(c){return Object.assign({},c);}),
-                 s.hands[1].map(function(c){return Object.assign({},c);})],
+  return{hands:s.hands.map(function(hand){
+      return hand.map(function(c){return Object.assign({},c);});
+    }),
     deck:s.deck.map(function(c){return Object.assign({},c);}),
     turn:s.turn,drawn:s.drawn?Object.assign({},s.drawn):null,phase:s.phase,
     winner:s.winner,firstPlayer:s.firstPlayer,log:s.log.slice(),
     lastGuess:s.lastGuess?Object.assign({},s.lastGuess):null,
-    lastAdded:s.lastAdded?Object.assign({},s.lastAdded):null};
+    lastAdded:s.lastAdded?Object.assign({},s.lastAdded):null,
+    playerCount:s.playerCount,seq:s.seq,gameId:s.gameId,
+    alive:s.alive.slice(),placements:s.placements.slice()};
 }
-function endTurn(s){s.turn=s.turn===0?1:0;s.drawn=s.deck.shift()||null;s.phase="attack";}
-function applyGuess(prev,player,index,num){
+function aliveCount(s){
+  return s.alive.filter(function(a){return a;}).length;
+}
+function nextAlive(s,from){
+  for(var step=1;step<=s.playerCount;step++){
+    var p=(from+step)%s.playerCount;
+    if(s.alive[p])return p;
+  }
+  return from;
+}
+/* Elimination: the first player out takes last place, the next one
+   place above, and so on; the sole survivor is 1st. */
+function eliminatePlayer(s,player,reason){
+  if(!s.alive[player])return null;
+  var rank=aliveCount(s);
+  s.placements[player]=rank;
+  s.alive[player]=false;
+  s.log.push({type:"eliminate",player:player,rank:rank,reason:reason||"opened"});
+  if(aliveCount(s)===1){
+    var winner=s.alive.indexOf(true);
+    s.placements[winner]=1;
+    s.winner=winner;s.phase="finished";s.drawn=null;
+    s.log.push({type:"win",player:winner});
+  }
+  return rank;
+}
+function endTurn(s){
+  s.turn=nextAlive(s,s.turn);
+  s.drawn=s.deck.shift()||null;
+  s.phase="attack";
+}
+function applyGuess(prev,player,target,index,num){
   if(prev.phase==="finished")return{ok:false,error:"対戦は終了しています"};
-  if(prev.turn!==player)return{ok:false,error:"相手のターンです"};
+  if(prev.turn!==player||!prev.alive[player])return{ok:false,error:"あなたのターンではありません"};
+  if(target===player||!prev.alive[target])return{ok:false,error:"その相手は宣言できません"};
   if(!Number.isInteger(num)||num<0||num>11)return{ok:false,error:"数字は0〜11で宣言してください"};
-  var defender=player===0?1:0;
-  var target=prev.hands[defender][index];
-  if(!target)return{ok:false,error:"そのカードは存在しません"};
-  if(target.faceUp)return{ok:false,error:"そのカードは既に開いています"};
+  var card=prev.hands[target]&&prev.hands[target][index];
+  if(!card)return{ok:false,error:"そのカードは存在しません"};
+  if(card.faceUp)return{ok:false,error:"そのカードは既に開いています"};
   var state=cloneState(prev);
-  var correct=target.num===num;
-  state.log.push({type:"guess",player:player,index:index,targetId:target.id,color:target.color,num:num,correct:correct});
-  state.lastGuess={player:player,index:index,correct:correct,color:target.color,num:num,targetId:target.id};
+  state.seq+=1;
+  var correct=card.num===num;
+  state.log.push({type:"guess",player:player,target:target,index:index,
+    targetId:card.id,color:card.color,num:num,correct:correct,seq:state.seq});
+  state.lastGuess={player:player,target:target,index:index,correct:correct,
+    color:card.color,num:num,targetId:card.id};
   if(correct){
-    state.hands[defender][index].faceUp=true;
-    if(state.hands[defender].every(function(c){return c.faceUp;})){
-      state.phase="finished";state.winner=player;state.drawn=null;
-      state.log.push({type:"win",player:player});
-    }else state.phase="decide";
+    state.hands[target][index].faceUp=true;
+    if(state.hands[target].every(function(c){return c.faceUp;})){
+      eliminatePlayer(state,target,"opened");
+    }
+    if(state.phase!=="finished")state.phase="decide";
   }else{
     if(state.drawn){
-      var placed={color:state.drawn.color,num:state.drawn.num,faceUp:true,id:nextId()};
+      var placed={color:state.drawn.color,num:state.drawn.num,faceUp:true,
+        id:nextId(),born:state.seq};
       state.hands[player]=insertSorted(state.hands[player],placed);
       state.lastAdded={player:player,cardId:placed.id};
     }
@@ -316,61 +404,100 @@ function applyGuess(prev,player,index,num){
 }
 function applyStop(prev,player){
   if(prev.phase==="finished")return{ok:false,error:"対戦は終了しています"};
-  if(prev.turn!==player)return{ok:false,error:"相手のターンです"};
+  if(prev.turn!==player||!prev.alive[player])return{ok:false,error:"あなたのターンではありません"};
   if(prev.phase!=="decide")return{ok:false,error:"まず1回は攻撃してください"};
+  if(!prev.drawn)return{ok:false,error:"山札がないのでステイできません"};
   var state=cloneState(prev);
-  if(state.drawn){
-    var placed={color:state.drawn.color,num:state.drawn.num,faceUp:false,id:nextId()};
-    state.hands[player]=insertSorted(state.hands[player],placed);
-    state.lastAdded={player:player,cardId:placed.id};
-  }
-  state.log.push({type:"stop",player:player});
+  state.seq+=1;
+  var placed={color:state.drawn.color,num:state.drawn.num,faceUp:false,
+    id:nextId(),born:state.seq};
+  state.hands[player]=insertSorted(state.hands[player],placed);
+  state.lastAdded={player:player,cardId:placed.id};
+  state.log.push({type:"stop",player:player,seq:state.seq});
   endTurn(state);
   return{ok:true,state:state};
 }
-function applyResign(prev,player){
+/* Resign / leave / 30s away: the player is eliminated in the lowest
+   remaining place and their cards are revealed. */
+function applyForfeit(prev,player,reason){
   if(prev.phase==="finished")return{ok:false,error:"対戦は終了しています"};
+  if(!prev.alive[player])return{ok:false,error:"既に脱落しています"};
   var state=cloneState(prev);
-  state.phase="finished";state.winner=player===0?1:0;state.drawn=null;
-  state.log.push({type:"resign",player:player});
-  state.log.push({type:"win",player:state.winner});
+  state.seq+=1;
+  state.hands[player].forEach(function(c){c.faceUp=true;});
+  if(reason==="resign")state.log.push({type:"resign",player:player,seq:state.seq});
+  var wasTurn=state.turn===player;
+  eliminatePlayer(state,player,reason||"resign");
+  if(state.phase!=="finished"&&wasTurn)endTurn(state);
   return{ok:true,state:state};
 }
-/* Masked per-player view: the opponent's face-down numbers never leave the host. */
-function makeView(state,you,wins,names){
-  if(!state){
-    return{phase:"waiting",you:you,turn:0,winner:null,yourHand:[],oppHand:[],
-      deckCount:0,nextDeckColor:null,drawn:null,oppDrawnColor:null,log:[],
-      lastGuess:null,lastAdded:null,wins:wins,names:names};
-  }
-  var opp=you===0?1:0,finished=state.phase==="finished";
+function applyResign(prev,player){return applyForfeit(prev,player,"resign");}
+/* Masked per-player view: other players' face-down numbers never leave
+   the host. Eliminated players' cards are public. playersMeta carries
+   only public seat information (name, rating, wins, away, host). */
+function makeView(state,you,playersMeta,turnRemainMs){
+  var finished=state.phase==="finished";
   var lastGuess=null;
   if(state.lastGuess){
-    var g=state.lastGuess,defender=g.player===0?1:0;
-    var byId=state.hands[defender].findIndex(function(c){return c.id===g.targetId;});
+    var g=state.lastGuess;
+    var byId=state.hands[g.target].findIndex(function(c){return c.id===g.targetId;});
     var index=byId>=0?byId:g.index;
-    if(state.hands[defender][index])lastGuess={player:g.player,index:index,correct:g.correct,color:g.color,num:g.num};
+    if(state.hands[g.target][index])lastGuess={player:g.player,target:g.target,
+      index:index,correct:g.correct,color:g.color,num:g.num};
   }
   var lastAdded=null;
   if(state.lastAdded){
-    var ai=state.hands[state.lastAdded.player].findIndex(function(c){return c.id===state.lastAdded.cardId;});
+    var ai=state.hands[state.lastAdded.player].findIndex(function(c){
+      return c.id===state.lastAdded.cardId;
+    });
     if(ai>=0)lastAdded={player:state.lastAdded.player,index:ai};
   }
   return{phase:state.phase,you:you,turn:state.turn,winner:state.winner,
-    yourHand:state.hands[you].map(function(c){return{color:c.color,num:c.num,faceUp:c.faceUp};}),
-    oppHand:state.hands[opp].map(function(c){return{color:c.color,num:(c.faceUp||finished)?c.num:null,faceUp:c.faceUp};}),
+    gameId:state.gameId,playerCount:state.playerCount,
+    players:state.hands.map(function(hand,p){
+      var meta=playersMeta[p]||{};
+      var reveal=p===you||finished||!state.alive[p];
+      return{name:meta.name||"相手",rating:meta.rating==null?null:meta.rating,
+        games:meta.games||0,wins:meta.wins||0,away:!!meta.away,host:!!meta.host,
+        alive:state.alive[p],rank:state.placements[p],
+        hand:hand.map(function(c){
+          return{color:c.color,num:(c.faceUp||reveal)?c.num:null,faceUp:c.faceUp};
+        })};
+    }),
     deckCount:state.deck.length,
     nextDeckColor:state.deck[0]?state.deck[0].color:null,
     drawn:state.turn===you?state.drawn:null,
-    oppDrawnColor:(state.turn===opp&&state.drawn)?state.drawn.color:null,
+    drawnColor:(state.turn!==you&&state.drawn)?state.drawn.color:null,
+    drawnPlayer:state.drawn?state.turn:null,
     log:state.log.map(function(e){
-      /* strip internal card ids from the log before it crosses the wire */
       var o={type:e.type,player:e.player};
       if(e.type==="start")o={type:"start",firstPlayer:e.firstPlayer};
-      if(e.type==="guess")o={type:"guess",player:e.player,index:e.index,color:e.color,num:e.num,correct:e.correct};
+      if(e.type==="guess")o={type:"guess",player:e.player,target:e.target,
+        index:e.index,color:e.color,num:e.num,correct:e.correct};
+      if(e.type==="eliminate")o={type:"eliminate",player:e.player,rank:e.rank,
+        reason:e.reason};
       return o;
     }),
-    lastGuess:lastGuess,lastAdded:lastAdded,wins:wins,names:names};
+    lastGuess:lastGuess,lastAdded:lastAdded,
+    turnRemainMs:(turnRemainMs==null?null:Math.max(0,turnRemainMs))};
+}
+/* Turn time limit (120s per decision; a hit restarts the clock).
+   On timeout the drawn card, if any, goes face-up into the row and
+   the turn ends, exactly like a miss. */
+function applyTimeout(prev,player){
+  if(prev.phase==="finished")return{ok:false,error:"対戦は終了しています"};
+  if(prev.turn!==player||!prev.alive[player])return{ok:false,error:"あなたのターンではありません"};
+  var state=cloneState(prev);
+  state.seq+=1;
+  state.log.push({type:"timeout",player:player,seq:state.seq});
+  if(state.drawn){
+    var placed={color:state.drawn.color,num:state.drawn.num,faceUp:true,
+      id:nextId(),born:state.seq};
+    state.hands[player]=insertSorted(state.hands[player],placed);
+    state.lastAdded={player:player,cardId:placed.id};
+  }
+  endTurn(state);
+  return{ok:true,state:state};
 }
 
 /* ================= CPU AI (public information only; hard reads declarations) =================
@@ -383,17 +510,21 @@ function makeView(state,you,wins,names){
 function cpuKnowledge(state){
   function maskHand(hand){
     return hand.map(function(c){
-      return{color:c.color,num:c.faceUp?c.num:null,faceUp:c.faceUp,id:c.id};
+      return{color:c.color,num:c.faceUp?c.num:null,faceUp:c.faceUp,
+        id:c.id,born:c.born||0};
     });
   }
   return{
-    hands:[maskHand(state.hands[0]),maskHand(state.hands[1])],
+    hands:state.hands.map(maskHand),
     deckCount:state.deck.length,
     nextDeckColor:state.deck[0]?state.deck[0].color:null,
     turn:state.turn,
     drawn:state.drawn?{color:state.drawn.color,num:null}:null,
     phase:state.phase,
-    log:state.log.slice()
+    log:state.log.slice(),
+    alive:state.alive.slice(),
+    placements:state.placements.slice(),
+    playerCount:state.playerCount
   };
 }
 function allCards(){
@@ -401,18 +532,19 @@ function allCards(){
   for(var ci=0;ci<2;ci++)for(var n=0;n<=11;n++)out.push({color:colors[ci],num:n});
   return out;
 }
-function slotProbabilities(state,me,useOpponentGuessInference){
-  /* Joint inference over every unknown card. The CPU does not know its own
-     face-down cards or its drawn card, so a candidate card may sit in the
-     player's row, the CPU's own row, the drawn slot, on top of the deck
-     (its colour is public), or elsewhere in the deck. Both rows must stay
-     in sorted order, which is what the positions of the colours reveal. */
-  var opp=me===0?1:0,oppHand=state.hands[opp],myHand=state.hands[me];
+function slotProbabilities(state,me,useGuessInference){
+  /* Joint inference over every unknown card. The CPU/bot does not know
+     its own face-down cards or its drawn card, so a candidate card may
+     sit in any player's row (its own included), the drawn slot, on top
+     of the deck (its colour is public), or elsewhere in the deck.
+     Every row must stay in sorted order, which is what the positions
+     of the colours reveal. Only public information is used: colours
+     and positions of all rows, face-up cards, the declaration history,
+     the deck count and next colour, and the drawn card's colour. */
   var known={};
-  [oppHand,myHand].forEach(function(hand){
+  state.hands.forEach(function(hand){
     hand.forEach(function(c){if(c.faceUp)known[cardId(c)]=1;});
   });
-  /* Unknown cards in sort-key order (black n = 2n, white n = 2n+1). */
   var candidates=allCards().filter(function(c){return !known[cardId(c)];})
     .sort(function(a,b){return sortKey(a)-sortKey(b);});
   var excluded={};
@@ -422,14 +554,21 @@ function slotProbabilities(state,me,useOpponentGuessInference){
   }
   state.log.forEach(function(entry){
     if(entry.type!=="guess")return;
-    /* A wrong declaration publicly rules that card out of the targeted slot,
-       whichever row it is in. */
-    if(!entry.correct&&entry.targetId)exclude(entry.targetId,{color:entry.color,num:entry.num});
-    /* Hard only: the player knows their own hand, so a number they declare
-       is not sitting in their own row. (The CPU knows no such thing about
-       itself, so its own declarations carry no such inference.) */
-    if(entry.player===opp&&useOpponentGuessInference){
-      oppHand.forEach(function(c){if(!c.faceUp)exclude(c.id,{color:entry.color,num:entry.num});});
+    /* A wrong declaration publicly rules that card out of the targeted
+       slot, whichever row it is in. */
+    if(!entry.correct&&entry.targetId)
+      exclude(entry.targetId,{color:entry.color,num:entry.num});
+    /* Reading declarations: a declarer who knows their own hand would
+       not declare a card sitting in their own row at that moment, so
+       the declared card was not in any slot they already held then.
+       (Cards they added later are not ruled out, and the CPU's own
+       declarations carry no such inference because it does not know
+       its own hand.) */
+    if(useGuessInference&&entry.player!==me){
+      state.hands[entry.player].forEach(function(c){
+        if(!c.faceUp&&(c.born||0)<(entry.seq||0))
+          exclude(c.id,{color:entry.color,num:entry.num});
+      });
     }
   });
   function unknownSlots(hand){
@@ -443,8 +582,12 @@ function slotProbabilities(state,me,useOpponentGuessInference){
     });
     return slots;
   }
-  var oppSlots=unknownSlots(oppHand),mySlots=unknownSlots(myHand);
-  if(oppSlots.length===0)return[];
+  var rowSlots=state.hands.map(unknownSlots);
+  var targetRows=[];
+  state.hands.forEach(function(hand,p){
+    if(p!==me&&state.alive[p]&&rowSlots[p].length>0)targetRows.push(p);
+  });
+  if(targetRows.length===0)return[];
   var hasDrawn=!!state.drawn;
   var hasTop=state.deckCount>0&&!!state.nextDeckColor;
   function slotAccepts(slot,cand){
@@ -454,100 +597,122 @@ function slotProbabilities(state,me,useOpponentGuessInference){
     var banned=excluded[slot.card.id];
     return !(banned&&banned[cardId(cand)]);
   }
-  /* Count assignments of candidates[pos..] to the remaining slots by DP over
-     the cards in sort order: each card goes to the next open slot of either
-     row, the drawn slot, the deck-top slot, or stays in the deck. Filling
-     each row's slots left to right with increasing keys enforces the sort. */
-  var memo={};
-  function ways(pos,oi,mi,drawnFilled,topFilled){
+  /* Count assignments of candidates[pos..] to the remaining slots by DP
+     over the cards in sort order: each card goes to the next open slot
+     of some row, the drawn slot, the deck-top slot, or stays in the
+     deck. Filling each row's slots left to right with increasing keys
+     enforces the sort. Slot indices are packed into one integer code
+     (mixed radix) so the memo table stays a flat array. */
+  var rows=rowSlots.length;
+  var mult=[],codeSpace=1,r;
+  for(r=0;r<rows;r++){mult.push(codeSpace);codeSpace*=rowSlots[r].length+1;}
+  var accepts=rowSlots.map(function(slots){
+    return slots.map(function(slot){
+      return candidates.map(function(cand){return slotAccepts(slot,cand);});
+    });
+  });
+  var totalSlots=rowSlots.reduce(function(a,slots){return a+slots.length;},0);
+  var memo=new Float64Array((candidates.length+1)*codeSpace*4);
+  memo.fill(NaN);
+  function ways(pos,code,flags,filledSlots){
     if(pos===candidates.length){
-      return (oi===oppSlots.length&&mi===mySlots.length
-        &&(!hasDrawn||drawnFilled)&&(!hasTop||topFilled))?1:0;
+      if(filledSlots!==totalSlots)return 0;
+      if(hasDrawn&&!(flags&1))return 0;
+      if(hasTop&&!(flags&2))return 0;
+      return 1;
     }
-    var remaining=candidates.length-pos;
-    var needed=(oppSlots.length-oi)+(mySlots.length-mi)
-      +((hasDrawn&&!drawnFilled)?1:0)+((hasTop&&!topFilled)?1:0);
-    if(remaining<needed)return 0;
-    var key=pos+"|"+oi+"|"+mi+"|"+(drawnFilled?1:0)+"|"+(topFilled?1:0);
-    if(key in memo)return memo[key];
+    var needed=(totalSlots-filledSlots)
+      +((hasDrawn&&!(flags&1))?1:0)+((hasTop&&!(flags&2))?1:0);
+    if(candidates.length-pos<needed)return 0;
+    var key=(pos*codeSpace+code)*4+flags;
+    var cached=memo[key];
+    if(cached===cached)return cached;
     var cand=candidates[pos],total=0;
-    /* stays in the deck (not on top) */
-    total+=ways(pos+1,oi,mi,drawnFilled,topFilled);
-    if(oi<oppSlots.length&&slotAccepts(oppSlots[oi],cand))
-      total+=ways(pos+1,oi+1,mi,drawnFilled,topFilled);
-    if(mi<mySlots.length&&slotAccepts(mySlots[mi],cand))
-      total+=ways(pos+1,oi,mi+1,drawnFilled,topFilled);
-    if(hasDrawn&&!drawnFilled&&cand.color===state.drawn.color)
-      total+=ways(pos+1,oi,mi,true,topFilled);
-    if(hasTop&&!topFilled&&cand.color===state.nextDeckColor)
-      total+=ways(pos+1,oi,mi,drawnFilled,true);
+    total+=ways(pos+1,code,flags,filledSlots);
+    for(var r2=0;r2<rows;r2++){
+      var idx=Math.floor(code/mult[r2])%(rowSlots[r2].length+1);
+      if(idx<rowSlots[r2].length&&accepts[r2][idx][pos])
+        total+=ways(pos+1,code+mult[r2],flags,filledSlots+1);
+    }
+    if(hasDrawn&&!(flags&1)&&cand.color===state.drawn.color)
+      total+=ways(pos+1,code,flags|1,filledSlots);
+    if(hasTop&&!(flags&2)&&cand.color===state.nextDeckColor)
+      total+=ways(pos+1,code,flags|2,filledSlots);
     memo[key]=total;
     return total;
   }
-  if(ways(0,0,0,false,false)===0)return[];
-  /* Walk the DP with probability mass to get each player slot's marginals. */
-  var counts={};
-  var dist={};
-  dist["0|0|0|0"]=1;
+  if(ways(0,0,0,0)===0)return[];
+  /* Walk the DP with probability mass to get each target slot's
+     marginals. */
+  var counts={},dist=new Map();
+  dist.set(0,1);
   for(var pos=0;pos<candidates.length;pos++){
-    var cand=candidates[pos],next={};
-    function addMass(k,m){if(m>0)next[k]=(next[k]||0)+m;}
-    Object.keys(dist).forEach(function(stateKey){
-      var parts=stateKey.split("|");
-      var oi=Number(parts[0]),mi=Number(parts[1]);
-      var drawnFilled=parts[2]==="1",topFilled=parts[3]==="1";
-      var mass=dist[stateKey];
-      var total=ways(pos,oi,mi,drawnFilled,topFilled);
+    var cand=candidates[pos],nextDist=new Map();
+    var filledBase=pos; /* not used; filled count derives from code */
+    dist.forEach(function(mass,stateCode){
+      var flags=stateCode%4;
+      var code=Math.floor(stateCode/4);
+      var filledSlots=0,idxs=[];
+      for(var r3=0;r3<rows;r3++){
+        var idx=Math.floor(code/mult[r3])%(rowSlots[r3].length+1);
+        idxs.push(idx);filledSlots+=idx;
+      }
+      var total=ways(pos,code,flags,filledSlots);
       if(total===0||mass===0)return;
-      function branch(nOi,nMi,nDrawn,nTop,onAssign){
-        var w=ways(pos+1,nOi,nMi,nDrawn,nTop);
+      function branch(nCode,nFlags,nFilled,onAssign){
+        var w=ways(pos+1,nCode,nFlags,nFilled);
         if(w===0)return;
         var m=mass*w/total;
         if(onAssign)onAssign(m);
-        addMass(nOi+"|"+nMi+"|"+(nDrawn?1:0)+"|"+(nTop?1:0),m);
+        var k=nCode*4+nFlags;
+        nextDist.set(k,(nextDist.get(k)||0)+m);
       }
-      branch(oi,mi,drawnFilled,topFilled,null);
-      if(oi<oppSlots.length&&slotAccepts(oppSlots[oi],cand)){
-        var slotIndex=oppSlots[oi].index;
-        branch(oi+1,mi,drawnFilled,topFilled,function(m){
-          var ck=slotIndex+":"+cand.num;
-          counts[ck]=(counts[ck]||0)+m;
-        });
+      branch(code,flags,filledSlots,null);
+      for(var r4=0;r4<rows;r4++){
+        var idx4=idxs[r4];
+        if(idx4<rowSlots[r4].length&&accepts[r4][idx4][pos]){
+          (function(row,slotIndex){
+            branch(code+mult[row],flags,filledSlots+1,function(m){
+              if(targetRows.indexOf(row)<0)return;
+              var ck=row+":"+slotIndex+":"+cand.num;
+              counts[ck]=(counts[ck]||0)+m;
+            });
+          })(r4,rowSlots[r4][idx4].index);
+        }
       }
-      if(mi<mySlots.length&&slotAccepts(mySlots[mi],cand))
-        branch(oi,mi+1,drawnFilled,topFilled,null);
-      if(hasDrawn&&!drawnFilled&&cand.color===state.drawn.color)
-        branch(oi,mi,true,topFilled,null);
-      if(hasTop&&!topFilled&&cand.color===state.nextDeckColor)
-        branch(oi,mi,drawnFilled,true,null);
+      if(hasDrawn&&!(flags&1)&&cand.color===state.drawn.color)
+        branch(code,flags|1,filledSlots,null);
+      if(hasTop&&!(flags&2)&&cand.color===state.nextDeckColor)
+        branch(code,flags|2,filledSlots,null);
     });
-    dist=next;
+    dist=nextDist;
   }
   var probs=[];
   Object.keys(counts).forEach(function(key){
     var parts=key.split(":");
-    probs.push({index:Number(parts[0]),num:Number(parts[1]),prob:counts[key]});
+    probs.push({player:Number(parts[0]),index:Number(parts[1]),
+      num:Number(parts[2]),prob:counts[key]});
   });
   probs.sort(function(a,b){return b.prob-a.prob;});
   return probs;
 }
 /* opts is used by bots only (the plain CPU passes none and keeps its
-   original behaviour): read = also infer from the opponent's declarations
-   at easy/normal, stay = continue-attacking probability threshold,
+   original behaviour): read = also infer from declarations at
+   easy/normal, stay = continue-attacking probability threshold,
    focus (0..1) = how much the random/top-N sloppiness is reduced. */
 function cpuDecide(state,me,difficulty,opts){
-  var opp=me===0?1:0,faceDown=[];
-  state.hands[opp].forEach(function(card,index){if(!card.faceUp)faceDown.push({card:card,index:index});});
+  var faceDown=[];
+  state.hands.forEach(function(hand,p){
+    if(p===me||!state.alive[p])return;
+    hand.forEach(function(card,index){
+      if(!card.faceUp)faceDown.push({player:p,card:card,index:index});
+    });
+  });
   if(faceDown.length===0)return{type:"stop"};
-  var focus=opts&&opts.focus?opts.focus:0;
-  var probs=slotProbabilities(state,me,difficulty==="hard"||!!(opts&&opts.read));
-  if(probs.length===0)probs=slotProbabilities(state,me,false);
-  var best=probs[0];
-  function randomGuess(){
+  var canStop=state.phase==="decide"&&!!state.drawn;
+  if(difficulty==="random"){
+    if(canStop&&Math.random()<0.5)return{type:"stop"};
     var slot=faceDown[Math.floor(Math.random()*faceDown.length)];
-    /* Only public information rules a number out: face-up cards in either
-       row, and numbers already declared wrong against this slot. The CPU's
-       own face-down cards and drawn card rule nothing out. */
     var ruledOut={};
     state.hands.forEach(function(hand){
       hand.forEach(function(c){if(c.faceUp)ruledOut[cardId(c)]=1;});
@@ -557,52 +722,85 @@ function cpuDecide(state,me,difficulty,opts){
         ruledOut[cardId({color:entry.color,num:entry.num})]=1;
     });
     var options=[];
-    for(var num=0;num<=11;num++)if(!ruledOut[cardId({color:slot.card.color,num:num})])options.push(num);
+    for(var n=0;n<=11;n++)
+      if(!ruledOut[cardId({color:slot.card.color,num:n})])options.push(n);
     var pick=options[Math.floor(Math.random()*options.length)];
-    return{type:"guess",index:slot.index,num:pick==null?0:pick};
+    return{type:"guess",target:slot.player,index:slot.index,
+      num:pick==null?0:pick};
   }
+  var focus=opts&&opts.focus?opts.focus:0;
+  var probs=slotProbabilities(state,me,difficulty==="hard"||!!(opts&&opts.read));
+  if(probs.length===0)probs=slotProbabilities(state,me,false);
+  var best=probs[0];
+  function downCount(p){
+    return state.hands[p].filter(function(c){return !c.faceUp;}).length;
+  }
+  function randomGuess(){
+    var slot=faceDown[Math.floor(Math.random()*faceDown.length)];
+    /* Only public information rules a number out: face-up cards in any
+       row, and numbers already declared wrong against this slot. The
+       CPU's own face-down cards and drawn card rule nothing out. */
+    var ruledOut={};
+    state.hands.forEach(function(hand){
+      hand.forEach(function(c){if(c.faceUp)ruledOut[cardId(c)]=1;});
+    });
+    state.log.forEach(function(entry){
+      if(entry.type==="guess"&&!entry.correct&&entry.targetId===slot.card.id)
+        ruledOut[cardId({color:entry.color,num:entry.num})]=1;
+    });
+    var options=[];
+    for(var num=0;num<=11;num++)
+      if(!ruledOut[cardId({color:slot.card.color,num:num})])options.push(num);
+    var pick=options[Math.floor(Math.random()*options.length)];
+    return{type:"guess",target:slot.player,index:slot.index,
+      num:pick==null?0:pick};
+  }
+  function asGuess(p){return{type:"guess",target:p.player,index:p.index,num:p.num};}
   if(difficulty==="easy"){
-    if(state.phase==="decide"){
-      /* Bots judge staying by the best hit probability instead of a
-         coin flip: keep attacking a likely hit, usually stop otherwise. */
+    if(canStop){
       var stopChance=opts&&opts.stay!=null
         ?(best&&best.prob>=opts.stay?0.18:0.78):0.55;
       if(Math.random()<stopChance)return{type:"stop"};
     }
     if(!best||Math.random()<0.45*(1-focus))return randomGuess();
     var top=probs.slice(0,focus>=0.5?3:4);
-    var pickE=top[Math.floor(Math.random()*top.length)]||best;
-    return{type:"guess",index:pickE.index,num:pickE.num};
+    return asGuess(top[Math.floor(Math.random()*top.length)]||best);
   }
   if(!best)return randomGuess();
-  if(state.phase==="decide"){
+  if(canStop){
     var threshold=opts&&opts.stay!=null?opts.stay:(difficulty==="hard"?0.26:0.42);
     if(opts&&opts.stay!=null){
-      /* Gamble a little more to finish the opponent off, or when your
-         own row is nearly open and stopping likely loses anyway. */
-      var myHidden=state.hands[me].filter(function(c){return !c.faceUp;}).length;
-      if(faceDown.length===1)threshold-=0.07;
+      /* Gamble a little more to eliminate someone, or when your own
+         row is nearly open and stopping likely loses anyway. */
+      var myHidden=downCount(me);
+      var someoneClose=faceDown.some(function(s){return downCount(s.player)===1;});
+      if(someoneClose)threshold-=0.07;
       if(myHidden<=2)threshold-=0.04;
     }
-    if(state.drawn&&best.prob<threshold)return{type:"stop"};
+    if(best.prob<threshold)return{type:"stop"};
   }
   if(difficulty==="normal"&&Math.random()<0.25*(1-focus)){
     var top3=probs.slice(0,3);
-    var pickN=top3[Math.floor(Math.random()*top3.length)]||best;
-    return{type:"guess",index:pickN.index,num:pickN.num};
+    return asGuess(top3[Math.floor(Math.random()*top3.length)]||best);
   }
   if(difficulty==="hard"||(opts&&opts.read)){
     var near=probs.filter(function(p){return p.prob>=best.prob-0.02-0.02*focus;});
     if(near.length>1){
       var slotOptions={};
-      probs.forEach(function(p){slotOptions[p.index]=(slotOptions[p.index]||0)+1;});
-      near.sort(function(a,b){
-        return ((slotOptions[a.index]||99)-(slotOptions[b.index]||99))||(b.prob-a.prob);
+      probs.forEach(function(p){
+        var k=p.player+":"+p.index;
+        slotOptions[k]=(slotOptions[k]||0)+1;
       });
-      if(near[0])return{type:"guess",index:near[0].index,num:near[0].num};
+      near.sort(function(a,b){
+        return (downCount(a.player)-downCount(b.player))
+          ||((slotOptions[a.player+":"+a.index]||99)
+            -(slotOptions[b.player+":"+b.index]||99))
+          ||(b.prob-a.prob);
+      });
+      if(near[0])return asGuess(near[0]);
     }
   }
-  return{type:"guess",index:best.index,num:best.num};
+  return asGuess(best);
 }
 
 /* ================= app state ================= */
@@ -696,7 +894,8 @@ var ratingStore=(function(){
     wins:clampGames(saved.wins),losses:clampGames(saved.losses),games:clampGames(saved.games),
     season:typeof saved.season==="string"?saved.season:currentSeasonId(),
     seasonWins:clampGames(saved.seasonWins),seasonLosses:clampGames(saved.seasonLosses),
-    seasonGames:clampGames(saved.seasonGames)};
+    seasonGames:clampGames(saved.seasonGames),
+    lastGameId:typeof saved.lastGameId==="string"?saved.lastGameId:""};
 })();
 function saveRating(){storageSet(RATING_KEY,ratingStore);}
 function checkSeason(){
@@ -711,81 +910,95 @@ function checkSeason(){
   }
   return false;
 }
-/* 12 bots, weakest to strongest. Bot ratings are FIXED: they never move
-   with wins/losses, are not saved to localStorage, and do not reset with
-   the season; only the player's rating moves, against the bot's fixed
-   rating. Each bot is tuned to play roughly 200 rating points above
-   a human of its displayed rating, so climbing ranks takes a lot of
-   wins and オリハルコン (2201+) stays legendary-hard: a lower mistake
-   rate (the top bots essentially never mistake), declaration reading
-   (read = chance of inferring from the opponent's declarations),
-   a probability-based stay/continue threshold (stay), and less random
-   sloppiness (focus). Luck can still beat them. Bots still never know
-   their own hand or the drawn card's number — cpuKnowledge() masks
-   those before any decision.
+/* 36 bots with ordinary human-like names, fixed ratings spread over
+   1000-1800 by strength. Bot ratings are FIXED: they never move with
+   wins/losses, are not saved to localStorage, and do not reset with
+   the season; only the player's rating moves, against the bots' fixed
+   ratings. Each bot is tuned to play roughly 100 rating points above
+   a human of its displayed rating (mistake rate, declaration reading,
+   stay/continue threshold and focus all scale with strength), so
+   climbing takes steady play but ranks do rise over time. Bots still
+   never know their own hand or the drawn card's number —
+   cpuKnowledge() masks those before any decision, and nothing in the
+   UI marks a seat as a bot.
    busy is in-memory only. */
-var BOT_DEFS=[
-  {id:"bot-sora",name:"そら",rating:1100,difficulty:"easy",mistake:0.18,read:0.45,stay:0.50,focus:0.45},
-  {id:"bot-aoi",name:"あおい",rating:1175,difficulty:"easy",mistake:0.10,read:0.60,stay:0.47,focus:0.55},
-  {id:"bot-kaede",name:"かえで",rating:1250,difficulty:"normal",mistake:0.22,read:0.70,stay:0.44,focus:0.45},
-  {id:"bot-haru",name:"はる",rating:1325,difficulty:"normal",mistake:0.14,read:0.80,stay:0.42,focus:0.55},
-  {id:"bot-yuki",name:"ゆき",rating:1400,difficulty:"normal",mistake:0.07,read:0.90,stay:0.40,focus:0.65},
-  {id:"bot-rin",name:"りん",rating:1475,difficulty:"hard",mistake:0.20,read:1,stay:0.40,focus:0.60},
-  {id:"bot-mio",name:"みお",rating:1550,difficulty:"hard",mistake:0.11,read:1,stay:0.39,focus:0.70},
-  {id:"bot-ren",name:"れん",rating:1625,difficulty:"hard",mistake:0.06,read:1,stay:0.38,focus:0.80},
-  {id:"bot-kaito",name:"かいと",rating:1700,difficulty:"hard",mistake:0.025,read:1,stay:0.38,focus:0.90},
-  {id:"bot-hina",name:"ひな",rating:1775,difficulty:"hard",mistake:0.008,read:1,stay:0.37,focus:0.95},
-  {id:"bot-souta",name:"そうた",rating:1850,difficulty:"hard",mistake:0,read:1,stay:0.37,focus:1},
-  {id:"bot-akari",name:"あかり",rating:1900,difficulty:"hard",mistake:0,read:1,stay:0.36,focus:1}
+var BOT_NAMES=[
+  "そら","ゆうと","あおい","さくら","かえで","だいき","はる","めい",
+  "ゆき","しょう","りん","なな","みお","けん","れん","りこ",
+  "かいと","たくみ","ひな","ゆな","そうた","ひろ","あかり","まい",
+  "しゅん","あや","こうき","えみ","りょう","かな","たいち","ゆい",
+  "まさき","のあ","はると","みさき"
 ];
 var bots=(function(){
   /* Drop any bot ratings saved by older versions; fixed ratings are
      never read back from storage. */
   try{window.localStorage.removeItem(BOTS_KEY);}catch(e){/* storage unavailable */}
-  return BOT_DEFS.map(function(def){
-    return{id:def.id,name:def.name,difficulty:def.difficulty,mistake:def.mistake,
-      read:def.read,stay:def.stay,focus:def.focus,
-      rating:def.rating,busy:false};
+  return BOT_NAMES.map(function(name,i){
+    var rating=1000+Math.round(i*800/35/5)*5;
+    var t=(rating-1000)/800;
+    return{id:"bot-"+i,name:name,rating:rating,
+      difficulty:rating<1225?"easy":(rating<1475?"normal":"hard"),
+      mistake:Math.round((0.42-0.42*t)*1000)/1000,
+      read:0.10+0.90*t,
+      stay:0.62-0.26*t,
+      focus:0.10+0.90*t,
+      random:Math.round(0.8*Math.pow(1-t,2)*1000)/1000,
+      busy:false};
   });
 })();
 checkSeason();
-function freeBots(){return bots.filter(function(b){return !b.busy;});}
-function pickRandomBot(){
-  var free=freeBots();
-  if(free.length===0)return null;
-  return free[Math.floor(Math.random()*free.length)];
+function freeBots(excludeIds){
+  return bots.filter(function(b){
+    return !b.busy&&(!excludeIds||excludeIds.indexOf(b.id)<0);
+  });
 }
-function pickRatedBot(myRating){
-  var free=freeBots();
-  if(free.length===0)return null;
-  var bestDiff=Math.min.apply(null,free.map(function(b){return Math.abs(b.rating-myRating);}));
-  var near=free.filter(function(b){return Math.abs(b.rating-myRating)<=bestDiff+10;});
-  return near[Math.floor(Math.random()*near.length)];
+function pickBots(count,targetRating,excludeIds){
+  /* Nearest fixed ratings first, with a little shuffle among near
+     equals so the same faces do not always appear. */
+  var free=freeBots(excludeIds).map(function(b){
+    return{bot:b,score:Math.abs(b.rating-targetRating)+Math.random()*30};
+  }).sort(function(a,b){return a.score-b.score;});
+  return free.slice(0,count).map(function(x){return x.bot;});
 }
-/* Elo: K=40 for the first 10 rated games, then K=24. Human opponents
-   both compute from the ratings at the start of the game, so the result
-   agrees; against a bot only the player's rating moves, computed from
-   the bot's fixed rating. */
-function eloDelta(myRating,oppRating,myGames,won){
-  var k=myGames<10?40:24;
-  var expected=1/(1+Math.pow(10,(oppRating-myRating)/400));
-  var delta=Math.round(k*((won?1:0)-expected));
-  if(won&&delta<1)delta=1;
-  if(!won&&delta>-1)delta=-1;
-  return delta;
+function botById(id){
+  for(var i=0;i<bots.length;i++)if(bots[i].id===id)return bots[i];
+  return null;
 }
-function settleMyRating(myStart,oppStart,myGamesStart,won){
+/* Placement rating for 4-player rated games: pairwise Elo against the
+   other three, averaged, plus a small placement bonus so the field
+   drifts slightly upward. At equal ratings this is exactly
+   1st +26 / 2nd +9 / 3rd -8 / 4th -24 (48 * (score - expected) gives
+   +24/+8/-8/-24, bonus +2/+1/0/0). Stronger opponents soften a loss
+   and boost a win; weaker opponents do the reverse. The first 10
+   rated games move 1.25x as much. 1st-2nd count as a win in the
+   record, 3rd-4th as a loss. */
+var PLACEMENT_BONUS=[2,1,0,0];
+function placementDelta(myRating,oppRatings,rank,myGames){
+  var n=oppRatings.length+1;
+  var score=(n-rank)/Math.max(1,n-1);
+  var expected=0;
+  oppRatings.forEach(function(r){
+    expected+=1/(1+Math.pow(10,(r-myRating)/400));
+  });
+  expected/=Math.max(1,oppRatings.length);
+  var bonus=(n===4&&rank>=1&&rank<=4)?PLACEMENT_BONUS[rank-1]:0;
+  var mult=myGames<10?1.25:1;
+  return Math.round((48*(score-expected)+bonus)*mult);
+}
+function settleMyPlacement(myStart,oppRatings,rank,myGamesStart,gameId){
   checkSeason();
-  var delta=eloDelta(myStart,oppStart,myGamesStart,won);
+  var delta=placementDelta(myStart,oppRatings,rank,myGamesStart);
   ratingStore.rating=clampRating(myStart+delta);
   ratingStore.games+=1;
   ratingStore.seasonGames+=1;
-  if(won){ratingStore.wins+=1;ratingStore.seasonWins+=1;}
+  if(rank<=2){ratingStore.wins+=1;ratingStore.seasonWins+=1;}
   else{ratingStore.losses+=1;ratingStore.seasonLosses+=1;}
+  if(gameId)ratingStore.lastGameId=gameId;
   saveRating();
   publishRecords();
   return delta;
 }
+
 /* Registered identity: a name claimed with an auto-generated password.
    The password itself stays in this browser (so it can be shown/copied);
    only a salted hash of it is published in the retained records. */
@@ -830,7 +1043,8 @@ var S={
   triedRooms:{},
   cpu:null,online:null,
   view:null,prevView:null,selected:null,suspense:null,suspenseTimer:null,
-  resignConfirm:false,exitConfirm:false,notice:null,actionPending:false
+  resignConfirm:false,exitConfirm:false,notice:null,actionPending:false,
+  turnDeadlineLocal:null,flipKey:null
 };
 var app=document.getElementById("app");
 function esc(s){
@@ -860,7 +1074,7 @@ function cardHTML(card,opts){
     :'<span class="q" aria-hidden="true">?</span>';
   if(card.faceUp&&showNum)inner+='<span class="gold-dot" aria-hidden="true"></span>';
   if(opts.clickable){
-    return '<button type="button" class="'+cls.join(" ")+'" data-action="select-card" data-index="'+opts.index+'" aria-label="'+esc(opts.label)+'" aria-pressed="'+(opts.selected?"true":"false")+'">'+inner+'</button>';
+    return '<button type="button" class="'+cls.join(" ")+'" data-action="select-card" data-player="'+opts.player+'" data-index="'+opts.index+'" aria-label="'+esc(opts.label)+'" aria-pressed="'+(opts.selected?"true":"false")+'">'+inner+'</button>';
   }
   return '<div class="'+cls.join(" ")+'" role="img" aria-label="'+esc(opts.label)+'">'+inner+'</div>';
 }
@@ -879,24 +1093,31 @@ function cardRowHTML(cards,opts){
       showNum:known,selected:opts.selectedIndex===i,highlighted:opts.highlightIndex===i,
       newlyAdded:opts.newIndex===i,
       dimmed:card.faceUp&&!opts.showNums&&opts.newIndex!==i&&opts.highlightIndex!==i,
-      clickable:!!opts.onSelect&&!card.faceUp,index:i,label:label,flip:opts.flipIndex===i
+      clickable:!!opts.onSelect&&!card.faceUp,index:i,player:opts.player,
+      label:label,flip:opts.flipIndex===i
     })+'</div>';
   });
   html+='</div>';
   return html;
 }
-function logText(entry,view,oppLabel){
-  function who(p){return p===view.you?"あなた":oppLabel;}
+function playerLabel(view,p){
+  return p===view.you?"あなた":view.players[p].name;
+}
+function logText(entry,view){
+  function who(p){return playerLabel(view,p);}
   switch(entry.type){
     case "start":return "先攻は"+who(entry.firstPlayer);
-    case "guess":return who(entry.player)+"が "+colorLabel(entry.color)+entry.num+" と宣言 → "+(entry.correct?"当たり！":"はずれ");
+    case "guess":return who(entry.player)+"が"+who(entry.target)+"の "
+      +colorLabel(entry.color)+entry.num+" と宣言 → "+(entry.correct?"当たり！":"はずれ");
     case "stop":return who(entry.player)+"は引いたカードを伏せて終了";
     case "resign":return who(entry.player)+"が投了";
+    case "timeout":return who(entry.player)+"は時間切れで手番終了";
+    case "eliminate":return who(entry.player)+"が脱落（"+entry.rank+"位）";
     case "win":return who(entry.player)+"の勝ち！";
   }
   return "";
 }
-function bannerHTML(view,oppLabel,selectedCard){
+function bannerHTML(view,selectedCard){
   if(selectedCard){
     return '<section class="banner declare pop" aria-label="選択中のカード">'
       +'<span class="chip '+selectedCard.color+'" aria-hidden="true">?</span>'
@@ -905,14 +1126,14 @@ function bannerHTML(view,oppLabel,selectedCard){
   }
   var g=S.suspense?S.suspense.guess:view.lastGuess;
   if(g){
-    var who=g.player===view.you?"あなた":oppLabel;
+    var who=playerLabel(view,g.player),target=playerLabel(view,g.target);
     var pending=!!S.suspense;
-    var aria=pending?(who+"の宣言 "+colorLabel(g.color)+"の"+g.num)
-      :(who+"の宣言 "+colorLabel(g.color)+"の"+g.num+" "+(g.correct?"当たり":"はずれ"));
+    var aria=pending?(who+"の宣言 "+target+"の"+colorLabel(g.color)+"の"+g.num)
+      :(who+"の宣言 "+target+"の"+colorLabel(g.color)+"の"+g.num+" "+(g.correct?"当たり":"はずれ"));
     var html='<section class="banner declare" role="status" aria-label="'+esc(aria)+'">';
     if(pending)html+='<span class="pause-bar" aria-hidden="true" style="animation-duration:'+S.suspense.delayMs+'ms"></span>';
     html+='<span class="chip '+g.color+'" aria-hidden="true">'+g.num+'</span>';
-    html+='<p class="btext"><span class="bsub">'+esc(who)+'の宣言</span>'
+    html+='<p class="btext"><span class="bsub">'+esc(who)+'の宣言 → '+esc(target)+'へ</span>'
       +'<span class="bmain">'+colorLabel(g.color)+'の'+g.num+'</span></p>';
     if(pending)html+='<span class="result pending" aria-hidden="true">…？</span>';
     else html+='<span class="result pop '+(g.correct?"hit":"miss")+'">'+(g.correct?"当たり！":"はずれ")+'</span>';
@@ -921,50 +1142,112 @@ function bannerHTML(view,oppLabel,selectedCard){
   }
   return '<section class="banner" aria-label="宣言"><p class="none">まだ宣言はありません</p></section>';
 }
-function boardHTML(view,oppLabel,busy){
+function seatMetaHTML(view,p,showRating){
+  var pl=view.players[p];
+  var down=pl.hand.filter(function(c){return !c.faceUp;}).length;
+  var parts=[];
+  if(showRating&&pl.rating!=null)
+    parts.push(pl.rating+" "+rankBadgeHTML(pl.rating));
+  if(pl.wins>0)parts.push(pl.wins+"勝");
+  if(pl.rank!=null&&!pl.alive)parts.push("脱落 · "+pl.rank+"位");
+  else if(pl.rank===1)parts.push("1位");
+  else parts.push("伏せ "+down+"枚");
+  if(pl.away&&pl.alive)parts.push("離席中");
+  return parts.join(" · ");
+}
+function resultsHTML(view,rated){
+  if(view.phase!=="finished")return "";
+  var order=view.players.map(function(pl,p){return p;})
+    .sort(function(a,b){return (view.players[a].rank||9)-(view.players[b].rank||9);});
+  var html='<section class="results" aria-label="結果"><h3 class="box-title">結果</h3><ol class="result-list">';
+  order.forEach(function(p){
+    var pl=view.players[p];
+    var deltaHtml="";
+    if(rated&&pl.rating!=null){
+      var others=view.players.filter(function(_,q){return q!==p;})
+        .map(function(x){return x.rating;});
+      var delta=(p===view.you&&rated.delta!=null)?rated.delta
+        :placementDelta(pl.rating,others,pl.rank,pl.games);
+      deltaHtml='<span class="r-delta '+(delta>=0?"up":"down")+'">'
+        +pl.rating+" → "+(pl.rating+delta)
+        +"（"+(delta>=0?"+"+delta:String(delta))+"）</span>";
+    }
+    html+='<li'+(p===view.you?' class="self"':"")+'>'
+      +'<span class="rank-num'+(pl.rank<=3?" rank-"+pl.rank:"")+'">'+pl.rank+'</span>'
+      +'<span class="r-name">'+esc(playerLabel(view,p))
+      +(pl.rating!=null?" "+rankBadgeHTML(pl.rating):"")+'</span>'
+      +deltaHtml+'</li>';
+  });
+  html+='</ol></section>';
+  return html;
+}
+function boardHTML(view,busy,opts){
+  opts=opts||{};
   var display=S.suspense?S.suspense.heldView:view;
-  var opp=display.you===0?1:0;
   var revealPending=!!S.suspense;
-  var myTurn=display.turn===display.you&&display.phase!=="finished"&&display.phase!=="waiting";
+  var me=display.players[display.you];
+  var myTurn=display.turn===display.you&&display.phase!=="finished"&&me.alive;
   var locked=busy||revealPending;
-  var selectedCard=(S.selected!==null)?display.oppHand[S.selected]:undefined;
+  var selectedCard=(S.selected&&display.players[S.selected.player])
+    ?display.players[S.selected.player].hand[S.selected.index]:undefined;
+  if(!selectedCard)S.selected=null;
   /* Every number 0-11 is always declarable, including numbers in your own
      hand, already-open numbers, impossible-by-order numbers, and numbers
      that already missed: no narrowing, so a deliberate miss can bluff. */
   var status;
   if(S.suspense){
-    status=(S.suspense.guess.player===display.you?"あなた":oppLabel)+"の宣言！";
-  }else if(display.phase==="waiting")status="対戦相手を待っています…";
-  else if(display.phase==="finished")status=display.winner===display.you?"あなたの勝ち！":oppLabel+"の勝ち";
-  else if(!myTurn)status=oppLabel+"のターン…";
-  else if(display.phase==="decide")status="当たり！続けて攻撃するか、伏せて終了しよう";
-  else status=S.selected!==null?"数字を宣言しよう":"攻撃するカードを選ぼう";
+    status=playerLabel(display,S.suspense.guess.player)+"の宣言！";
+  }else if(display.phase==="finished"){
+    status=me.rank===1?"あなたの勝ち！（1位）"
+      :playerLabel(display,display.winner)+"の勝ち · あなたは"+me.rank+"位";
+  }else if(!me.alive){
+    status="脱落しました（"+me.rank+"位）· 観戦中";
+  }else if(!myTurn){
+    status=playerLabel(display,display.turn)+"のターン…";
+  }else if(display.phase==="decide"&&!display.drawn){
+    status="当たり！山札がないので、続けて攻撃しよう";
+  }else if(display.phase==="decide"){
+    status="当たり！続けて攻撃するか、伏せて終了しよう";
+  }else{
+    status=S.selected?"数字を宣言しよう":"攻撃するカードを選ぼう";
+  }
   var lastGuess=S.suspense?S.suspense.guess:display.lastGuess;
-  var oppHighlight=(lastGuess&&lastGuess.player===display.you)?lastGuess.index:null;
-  var myHighlight=(lastGuess&&lastGuess.player!==display.you)?lastGuess.index:null;
-  var la=display.lastAdded;
-  var oppNew=(la&&la.player!==display.you)?la.index:null;
-  var myNew=(la&&la.player===display.you)?la.index:null;
   var allowFlip=false;
   if(!revealPending&&lastGuess){
-    var flipKey=display.log.length+":"+lastGuess.player+":"+lastGuess.index;
+    var flipKey=display.gameId+":"+display.log.length+":"+lastGuess.player
+      +":"+lastGuess.target+":"+lastGuess.index;
     if(S.flipKey!==flipKey){S.flipKey=flipKey;allowFlip=true;}
   }
-  var oppFlip=(allowFlip&&lastGuess.correct&&oppHighlight!==null)?oppHighlight
-    :(allowFlip&&!lastGuess.correct&&oppNew!==null&&display.oppHand[oppNew].faceUp)?oppNew:null;
-  var myFlip=(allowFlip&&lastGuess.correct&&myHighlight!==null)?myHighlight
-    :(allowFlip&&!lastGuess.correct&&myNew!==null&&display.yourHand[myNew].faceUp)?myNew:null;
-  var oppDown=display.oppHand.filter(function(c){return !c.faceUp;}).length;
-  var myDown=display.yourHand.filter(function(c){return !c.faceUp;}).length;
-  var html='<div class="board">';
-  /* opponent */
-  html+='<section class="hand-box" aria-label="'+esc(oppLabel)+'のカード">';
-  html+='<div class="hand-head"><span>'
-    +((!myTurn&&display.phase!=="finished"&&display.phase!=="waiting")?'<span class="turn-dot" aria-label="相手のターン"></span>':"")
-    +esc(oppLabel)+'</span><span class="meta">'+display.wins[opp]+'勝 · 伏せ '+oppDown+'枚</span></div>';
-  html+=cardRowHTML(display.oppHand,{showNums:false,selectedIndex:S.selected,
-    highlightIndex:oppHighlight,newIndex:oppNew,flipIndex:oppFlip,onSelect:myTurn&&!locked,rowLabel:oppLabel+"のカード"});
-  html+='</section>';
+  function rowOpts(p){
+    var highlight=(lastGuess&&lastGuess.target===p)?lastGuess.index:null;
+    var added=(display.lastAdded&&display.lastAdded.player===p)
+      ?display.lastAdded.index:null;
+    var flip=null;
+    if(allowFlip&&lastGuess.correct&&highlight!==null)flip=highlight;
+    else if(allowFlip&&!lastGuess.correct&&added!==null
+      &&display.players[p].hand[added]&&display.players[p].hand[added].faceUp)flip=added;
+    return{highlightIndex:highlight,newIndex:added,flipIndex:flip};
+  }
+  var padVisible=myTurn&&!revealPending&&!!S.selected&&!!selectedCard;
+  var html='<div class="board'+(display.players.length>2?' board-4p':'')
+    +(padVisible?' board-pad':'')+'">';
+  /* opponents, in seat order */
+  display.players.forEach(function(pl,p){
+    if(p===display.you)return;
+    var o=rowOpts(p);
+    html+='<section class="hand-box opp-box'+(pl.alive?"":" out")+'" aria-label="'
+      +esc(pl.name)+'のカード">';
+    html+='<div class="hand-head"><span>'
+      +((display.turn===p&&display.phase!=="finished"&&pl.alive)
+        ?'<span class="turn-dot" aria-label="'+esc(pl.name)+'のターン"></span>':"")
+      +esc(pl.name)+(pl.host?' <span class="host-badge">ホスト</span>':"")
+      +'</span><span class="meta">'+seatMetaHTML(display,p,opts.showRating)+'</span></div>';
+    html+=cardRowHTML(pl.hand,{showNums:false,player:p,
+      selectedIndex:(S.selected&&S.selected.player===p)?S.selected.index:null,
+      highlightIndex:o.highlightIndex,newIndex:o.newIndex,flipIndex:o.flipIndex,
+      onSelect:myTurn&&!locked&&pl.alive,rowLabel:pl.name+"のカード"});
+    html+='</section>';
+  });
   /* center */
   html+='<section class="center-row" aria-label="山札と引いたカード">';
   html+='<div class="deck-box"><div class="deck-card '+(display.nextDeckColor||"empty")+'" role="img" aria-label="'
@@ -973,25 +1256,34 @@ function boardHTML(view,oppLabel,busy){
   html+='<div class="deck-meta">山札<br><span class="n">'+display.deckCount+'枚</span>'
     +((display.nextDeckColor&&display.phase!=="finished")?'<br>次は'+colorLabel(display.nextDeckColor):"")
     +'</div></div>';
-  html+='<p class="status'+(display.phase==="finished"?(display.winner===display.you?" win":" lose"):"")+'" role="status">'+esc(status)+'</p>';
+  html+='<p class="status'+(display.phase==="finished"?(me.rank===1?" win":" lose"):"")+'" role="status">'+esc(status)+'</p>';
   html+='<div class="drawn-box">';
   if(display.drawn){
     html+='<div class="dcard pop">'+cardHTML({color:display.drawn.color,num:display.drawn.num,faceUp:false},
       {showNum:true,label:"引いたカード "+colorLabel(display.drawn.color)+"の"+display.drawn.num})+'</div>'
       +'<span class="dlabel">引いたカード</span>';
-  }else if(display.oppDrawnColor){
-    html+='<div class="dcard">'+cardHTML({color:display.oppDrawnColor,num:null,faceUp:false},
-      {showNum:false,label:oppLabel+"が引いた"+colorLabel(display.oppDrawnColor)+"のカード"})+'</div>'
-      +'<span class="dlabel">相手の引き札</span>';
+  }else if(display.drawnColor){
+    var drawer=playerLabel(display,display.drawnPlayer);
+    html+='<div class="dcard">'+cardHTML({color:display.drawnColor,num:null,faceUp:false},
+      {showNum:false,label:drawer+"が引いた"+colorLabel(display.drawnColor)+"のカード"})+'</div>'
+      +'<span class="dlabel">'+esc(drawer)+'の引き札</span>';
   }else{
     html+='<span class="dlabel">'+(display.phase==="finished"?"":"山札なし")+'</span>';
   }
   html+='</div></section>';
+  if(display.phase!=="finished"){
+    var remainSec=S.turnDeadlineLocal
+      ?Math.max(0,Math.ceil((S.turnDeadlineLocal-Date.now())/1000)):120;
+    html+='<p class="turn-timer'+(remainSec<=10?" urgent":"")+'" id="turnTimer" role="timer" aria-label="手番の残り時間">'
+      +esc(playerLabel(display,display.turn))+'の手番 · 残り<span id="turnTimerSec">'+remainSec+'</span>秒</p>';
+  }
   /* declaration banner */
-  html+=bannerHTML(display,oppLabel,(myTurn&&!revealPending)?selectedCard:undefined);
+  html+=bannerHTML(display,(myTurn&&!revealPending)?selectedCard:undefined);
   /* number pad / stop */
-  if(myTurn&&!revealPending&&S.selected!==null&&selectedCard){
-    html+='<section class="pad pop" aria-label="数字を宣言"><p>'+colorLabel(selectedCard.color)+'のカードは…</p><div class="pad-grid">';
+  if(myTurn&&!revealPending&&S.selected&&selectedCard){
+    html+='<section class="pad pop" aria-label="数字を宣言"><p>'
+      +esc(playerLabel(display,S.selected.player))+'の'
+      +colorLabel(selectedCard.color)+'のカードは…</p><div class="pad-grid">';
     for(var num=0;num<=11;num++){
       html+='<button type="button" class="'+selectedCard.color+'" data-action="guess" data-num="'+num+'" '
         +'aria-label="'+colorLabel(selectedCard.color)+'の'+num+'と宣言"'
@@ -1001,29 +1293,37 @@ function boardHTML(view,oppLabel,busy){
   }else if(myTurn&&!revealPending&&display.phase==="decide"){
     html+='<p class="hint-line">続けるなら相手の伏せカードをタップ</p>';
   }
-  if(myTurn&&!revealPending&&display.phase==="decide"){
+  if(myTurn&&!revealPending&&display.phase==="decide"&&display.drawn){
     html+='<button type="button" class="stop-btn" data-action="stop"'+(locked?" disabled":"")+'>引いたカードを伏せて終了</button>';
   }
+  if(!revealPending)html+=resultsHTML(display,opts.rated?ratedSnapshotFor(display):null);
   /* log */
   html+='<div class="log" id="gameLog" aria-label="対戦ログ">';
   if(display.log.length===0&&!S.suspense){
     html+='<p>対戦が始まるとここに記録されます</p>';
   }else{
     display.log.forEach(function(entry,i){
-      html+='<p'+((i===display.log.length-1&&!S.suspense)?' class="last"':"")+'>'+esc(logText(entry,display,oppLabel))+'</p>';
+      var text=logText(entry,display);
+      if(!text)return;
+      html+='<p'+((i===display.log.length-1&&!S.suspense)?' class="last"':"")+'>'+esc(text)+'</p>';
     });
     if(S.suspense){
-      html+='<p class="last">'+esc((S.suspense.guess.player===display.you?"あなた":oppLabel)
-        +"が "+colorLabel(S.suspense.guess.color)+S.suspense.guess.num+" と宣言…")+'</p>';
+      html+='<p class="last">'+esc(playerLabel(display,S.suspense.guess.player)
+        +"が"+playerLabel(display,S.suspense.guess.target)+"の "
+        +colorLabel(S.suspense.guess.color)+S.suspense.guess.num+" と宣言…")+'</p>';
     }
   }
   html+='</div>';
   /* own hand */
-  html+='<section class="hand-box" aria-label="あなたのカード">';
+  var myOpts=rowOpts(display.you);
+  html+='<section class="hand-box'+(me.alive?"":" out")+'" aria-label="あなたのカード">';
   html+='<div class="hand-head"><span>'
     +(myTurn?'<span class="turn-dot" aria-label="あなたのターン"></span>':"")
-    +'あなた</span><span class="meta">'+display.wins[display.you]+'勝 · 伏せ '+myDown+'枚</span></div>';
-  html+=cardRowHTML(display.yourHand,{showNums:true,highlightIndex:myHighlight,newIndex:myNew,flipIndex:myFlip,rowLabel:"あなたのカード"});
+    +'あなた'+(me.host?' <span class="host-badge">ホスト</span>':"")
+    +'</span><span class="meta">'+seatMetaHTML(display,display.you,opts.showRating)+'</span></div>';
+  html+=cardRowHTML(me.hand,{showNums:true,player:display.you,
+    highlightIndex:myOpts.highlightIndex,newIndex:myOpts.newIndex,
+    flipIndex:myOpts.flipIndex,rowLabel:"あなたのカード"});
   html+='<p class="hand-note">左から小さい順（同じ数字は黒が左）· 金の点＝開いているカード<br>'
     +'<span class="blue">青枠＝宣言されたカード</span> · <span class="red">赤枠＝直前に加わったカード</span></p>';
   html+='</section></div>';
@@ -1033,31 +1333,27 @@ function boardHTML(view,oppLabel,busy){
 /* Declaration suspense: show the declaration (blue frame + center banner)
    with the pre-declaration board held back, pause, then reveal the result.
    Own / online declarations pause 1s; CPU declarations pause 0.5s. */
-function setView(view,oppDelayMs){
+function setView(view,suspenseMs){
   var prev=S.view;
-  /* rated online: settle on finish; a rematch starts a fresh snapshot
-     from the updated ratings, so each game counts separately */
-  if(S.screen==="online"&&S.online&&S.online.kind==="rated"&&S.online.rated&&view){
-    var ro=S.online.rated;
-    if(prev&&prev.phase==="finished"&&view.phase!=="finished"&&ro.settled){
-      var oppWon=prev.winner!==prev.you;
-      var oppNew=ro.oppStart+eloDelta(ro.oppStart,ro.myStart,ro.oppGamesStart,oppWon);
-      beginRatedSnapshot(S.online,oppNew,ro.oppGamesStart+1);
-    }else if(view.phase==="finished"&&view.winner!==null){
-      settleRatedOnline(S.online,view.winner===view.you);
-    }
+  /* Rated games settle as soon as my placement is decided (elimination
+     or the finish), once per game. */
+  if(S.screen==="online"&&S.online&&S.online.kind==="rated"&&view){
+    ensureRatedSnapshot(S.online,view);
+    settleRatedIfPlaced(S.online,view);
   }
+  S.turnDeadlineLocal=(view&&view.phase!=="finished"&&view.turnRemainMs!=null)
+    ?Date.now()+view.turnRemainMs:null;
   S.prevView=prev;
   S.view=view;
   S.selected=null;
   if(S.suspenseTimer){clearTimeout(S.suspenseTimer);S.suspenseTimer=null;}
   S.suspense=null;
-  if(prev&&view&&view.log.length<prev.log.length){
+  if(prev&&view&&view.gameId!==prev.gameId){
     S.flipKey=null; /* rematch / new game */
   }else if(prev&&view&&view.log.length>prev.log.length&&view.lastGuess){
     var declared=view.log.slice(prev.log.length).some(function(e){return e.type==="guess";});
     if(declared){
-      var delayMs=view.lastGuess.player===view.you?1000:(oppDelayMs||1000);
+      var delayMs=suspenseMs||1000;
       S.suspense={guess:view.lastGuess,heldView:prev,delayMs:delayMs};
       S.suspenseTimer=setTimeout(function(){
         S.suspenseTimer=null;S.suspense=null;render();
@@ -1066,6 +1362,7 @@ function setView(view,oppDelayMs){
   }
   render();
 }
+
 function scrollLog(){
   var el=document.getElementById("gameLog");
   if(el)el.scrollTop=el.scrollHeight;
@@ -1085,32 +1382,36 @@ function lobbyRooms(){return pruneRooms(S.lobby.rooms);}
 function ratedRooms(){return pruneRooms(S.lobby.ratedRooms);}
 function ratedHTML(){
   var rooms=ratedRooms();
-  var html='<h3 class="box-title">レート戦</h3>';
+  var waiting=rooms.reduce(function(sum,r){return sum+(r.seats||1);},0);
+  var html='<h3 class="box-title">レート戦（4人対戦）</h3>';
   html+='<div class="rating-row"><span class="rating-label">あなたのレート</span>'
     +'<span class="rating-num">'+ratingStore.rating+'</span>'
     +rankBadgeHTML(ratingStore.rating)
     +'<span class="rating-record">'+ratingStore.wins+'勝 '+ratingStore.losses+'敗（'+ratingStore.games+'戦）</span></div>';
   html+='<p class="field-note">今週のシーズン（'+seasonLabel(ratingStore.season)+'）。'
     +'毎週月曜9:00（日本時間）に新しいシーズンになり、レートは1500、勝敗数は0にリセットされます。</p>';
-  html+='<p class="field-note">近いレートの相手と優先的に対戦します。30秒待っても相手が見つからなければ、レートの近いボットと対戦が始まります（待機中にすぐボット戦を始めることもできます）。'
-    +'ボットのレートは固定で勝敗では変動せず、表示レートの人間より手強く作られています。'
+  html+='<p class="field-note">4人そろうまで待ち、30秒経ったら不足分をレートの近い相手で埋めて開始します（待機中にすぐ開始することもできます）。'
+    +'順位でレートが変動します。同レート同士なら1位+26、2位+9、3位-8、4位-24が目安で、相手のレートが高いほど勝った時の増加が大きく、負けた時の減少が小さくなります。'
+    +'1位・2位が勝ち、3位・4位が負けとして記録されます。'
+    +'ボットのレートは固定で勝敗では変動せず、表示レートの人間より少し手強く作られています。'
     +'あなたのレートと勝敗数はこのブラウザに保存されるため、端末やブラウザを変えると引き継げません。</p>';
   html+='<p class="field-note" id="ratedNameWarn" style="color:var(--accent);display:'
     +(isDefaultName()?"":"none")+'">レート戦に参加するには、上の「あなたの名前」を初期名から変更してください</p>';
   if(!S.lobby.connected&&!S.lobby.failed){
     html+='<p class="lobby-status" role="status" style="margin-top:.5rem">レート戦の待ち人数を確認中…</p>';
   }else if(S.lobby.failed){
-    html+='<p class="lobby-status" role="status" style="margin-top:.5rem">レート戦の待ち人数を確認できませんでした（接続エラー）。ボット戦はそのまま遊べます</p>';
-  }else if(rooms.length>0){
-    html+='<p class="lobby-status" role="status" style="margin-top:.5rem">いま <span class="count">'+rooms.length+'人</span> がレート戦の相手を待っています</p>';
+    html+='<p class="lobby-status" role="status" style="margin-top:.5rem">レート戦の待ち人数を確認できませんでした（接続エラー）。部屋を作って待つことはできます</p>';
+  }else if(waiting>0){
+    html+='<p class="lobby-status" role="status" style="margin-top:.5rem">いま <span class="count">'+waiting+'人</span> がレート戦の開始を待っています</p>';
   }else{
-    html+='<p class="lobby-status" role="status" style="margin-top:.5rem">いまレート戦の相手を待っている人はいません</p>';
+    html+='<p class="lobby-status" role="status" style="margin-top:.5rem">いまレート戦の開始を待っている人はいません</p>';
   }
   var dis=S.connecting?" disabled":"";
   html+='<button type="button" class="big-btn btn-accent mt" data-action="rated-match"'+dis+'>'
-    +(S.connecting==="rated"?"レート戦の相手を探しています…":"レートマッチをはじめる")+'</button>';
+    +(S.connecting==="rated"?"レート戦の部屋を探しています…":"レートマッチをはじめる")+'</button>';
   return html;
 }
+
 /* Ranking: registered players' records are kept as retained MQTT
    messages on the public broker (one topic per season and player), so
    offline players are listed too, and last week's season can be shown
@@ -1262,33 +1563,25 @@ function rankingPanelHTML(){
 }
 function lobbyHTML(){
   var rooms=lobbyRooms();
+  var waiting=rooms.reduce(function(sum,r){return sum+(r.seats||1);},0);
   var html='<h3 class="box-title">通常マッチ（レート変動なし）</h3>';
   if(!S.lobby.connected&&!S.lobby.failed){
     html+='<p class="lobby-status" role="status">待ち人数を確認中…</p>';
   }else if(S.lobby.failed){
-    html+='<p class="lobby-status" role="status">待ち人数を確認できませんでした（接続エラー）。<br>あいことばの部屋とCPU戦はそのまま遊べます</p>';
-  }else if(rooms.length>0){
-    html+='<p class="lobby-status" role="status">いま <span class="count">'+rooms.length+'人</span> が対戦相手を待っています</p>';
+    html+='<p class="lobby-status" role="status">待ち人数を確認できませんでした（接続エラー）。<br>部屋を作ってボットと対戦することはできます</p>';
+  }else if(waiting>0){
+    html+='<p class="lobby-status" role="status">いま <span class="count">'+waiting+'人</span> が対戦の開始を待っています</p>';
   }else{
-    html+='<p class="lobby-status" role="status">いま対戦相手を待っている人はいません</p>';
+    html+='<p class="lobby-status" role="status">いま対戦の開始を待っている人はいません</p>';
   }
-  html+='<p class="field-note" style="text-align:center">ランダムマッチは、30秒待っても相手が見つからなければボットと対戦が始まります</p>';
+  html+='<p class="field-note" style="text-align:center">「対戦」を押すと、空きのある部屋（上限4人）に入るか、新しい部屋の最初の人になります。'
+    +'部屋の最初の人だけがボット追加と対戦開始を操作でき、2人以上で開始できます</p>';
   var dis=S.connecting?" disabled":"";
-  html+='<button type="button" class="big-btn btn-ink mt" data-action="random-match"'+dis+'>'
-    +(S.connecting==="random"?"相手を探しています…":"ランダムマッチ（おまかせ）")+'</button>';
-  html+='<button type="button" class="big-btn btn-outline mt" data-action="create-public"'+dis+'>'
-    +(S.connecting==="public"?"部屋を作っています…":"公開部屋を作って待つ")+'</button>';
-  if(rooms.length>0){
-    html+='<ul class="room-list" aria-label="待機中の公開部屋">';
-    rooms.forEach(function(room){
-      html+='<li><span class="rname">'+esc(room.name)+'<span class="rwait">待機中</span></span>'
-        +'<button type="button" class="join-btn" data-action="join-public" data-id="'+esc(room.id)+'" '
-        +'aria-label="'+esc(room.name)+'の部屋に入る"'+dis+'>対戦する</button></li>';
-    });
-    html+='</ul>';
-  }
+  html+='<button type="button" class="big-btn btn-ink mt" data-action="normal-match"'+dis+'>'
+    +(S.connecting==="normal"?"部屋を探しています…":"対戦")+'</button>';
   return html;
 }
+
 function heroCard(color,num,rot,w,fs,z){
   var card={color:color,num:num,faceUp:false};
   return '<div aria-hidden="true" style="width:'+w+'px;font-size:'+fs+'px;transform:rotate('+rot+'deg) translateY('+(rot===0?0:4)+'px);'+(z?"z-index:1;margin:0 -8px;":"")+'">'
@@ -1303,7 +1596,7 @@ function menuHTML(){
     +heroCard("white",null,0,72,42,true)
     +heroCard("black",11,12,62,36,false)
     +'</div><h1>アルゴ</h1>'
-    +'<p>相手の伏せカードを推理して、全部開けたら勝ち</p></header>';
+    +'<p>相手の伏せカードを推理して開け合う、2〜4人対戦</p></header>';
   html+='<div class="menu-tabs" role="tablist" aria-label="メニュー">'
     +'<button type="button" class="menu-tab" role="tab" data-action="menu-tab" data-value="play" aria-selected="'+(S.menuTab==="play"?"true":"false")+'">対戦</button>'
     +'<button type="button" class="menu-tab" role="tab" data-action="menu-tab" data-value="ranking" aria-selected="'+(S.menuTab==="ranking"?"true":"false")+'">ランキング</button>'
@@ -1313,8 +1606,8 @@ function menuHTML(){
     html+='</main>';
     return html;
   }
-  /* CPU */
-  html+='<section class="panel" aria-label="CPUと対戦"><h2>CPUと対戦</h2>'
+  /* CPU (2 players, as before) */
+  html+='<section class="panel" aria-label="CPUと対戦"><h2>CPUと対戦（2人）</h2>'
     +'<p class="sub">CPUは自分の手札も、あなたの伏せカードも知りません。両方の列の色と並び順、開いたカード、これまでの宣言、山札の枚数と次の色だけで推理します。自分の手札にある数字を宣言してしまうこともあります</p>';
   html+='<div class="diff-grid" role="radiogroup" aria-label="CPUの強さ">';
   DIFFICULTIES.forEach(function(d){
@@ -1323,17 +1616,17 @@ function menuHTML(){
   });
   html+='</div><button type="button" class="big-btn btn-accent mt" data-action="start-cpu">CPU戦をはじめる</button></section>';
   /* online */
-  html+='<section class="panel" aria-label="オンライン対戦"><h2>オンライン対戦</h2>'
-    +'<p class="sub">別の端末の相手と対戦できます（両方が開いている必要があります）</p>';
+  html+='<section class="panel" aria-label="オンライン対戦"><h2>オンライン対戦（2〜4人）</h2>'
+    +'<p class="sub">別の端末の相手と対戦できます（全員が開いている必要があります）</p>';
   if(S.menuError)html+='<p class="alert" role="alert">'+esc(S.menuError)+'</p>';
   html+=nameFieldHTML("12文字以内。日本語・英数字・スペース・_・-・ー・・が使えます。名前を登録するとランキングに表示され、レート戦にも参加できます（初期名のままではレート戦に参加できません）");
   html+='<div class="rated-box" id="ratedBox">'+ratedHTML()+'</div>';
   html+='<div class="lobby-box" id="lobbyBox">'+lobbyHTML()+'</div>';
   /* private */
   html+='<label class="field" for="passphrase">あいことばで友達と対戦</label>'
-    +'<p class="field-note">同じあいことばを入れた相手とだけ対戦できます。ボタンを押すと、そのあいことばの部屋があれば入室し、なければ部屋を作って相手を待ちます。既に対戦中の部屋には入れません。あいことばは2〜24文字で、日本語・英数字・_・-・ー・・が使えます（例：さくら7）。'
+    +'<p class="field-note">同じあいことばを入れた相手とだけ対戦できます。ボタンを押すと、そのあいことばの部屋があれば入室し、なければ部屋を作って相手を待ちます。部屋の上限は4人で、最初の人だけがボット追加と対戦開始を操作できます（2人以上で開始）。満員の部屋や対戦中の部屋には入れません。あいことばは2〜24文字で、日本語・英数字・_・-・ー・・が使えます（例：さくら7）。'
     +'後から入った側は、画面を閉じてしまっても30秒以内なら、あいことばと自分の再入室コードで入り直して対戦に戻れます（コードは対戦画面に表示されます）。'
-    +'どちらかが30秒以上離れた部屋は閉じられます。先に待っていた側が画面を閉じると対戦を続けられないので、先に押した側は開いたままにしてください</p>'
+    +'30秒以上離れた人は脱落扱いになります。部屋の最初の人が抜けたら、次の人がホストになります</p>'
     +'<input class="field" id="passphrase" data-field="passphrase" value="'+esc(S.passphrase)+'" placeholder="例：さくらねこ" autocomplete="off">';
   html+='<label class="field" for="resume-code">再入室コード（対戦に戻るときだけ）</label>'
     +'<input class="field upper" id="resume-code" data-field="resumeInput" value="'+esc(S.resumeInput)+'" placeholder="例：ABCD-EFGH（初めてのときは空でOK）" autocomplete="off" autocapitalize="characters">';
@@ -1344,23 +1637,25 @@ function menuHTML(){
   html+='</section>';
   /* rules */
   html+='<details class="rules"><summary>ルール</summary><ul>'
-    +'<li>カードは黒・白それぞれ0〜11の24枚。最初に4枚ずつ配られます。</li>'
+    +'<li>カードは黒・白それぞれ0〜11の24枚。オンライン対戦は2〜4人、CPU戦は2人です。最初に4枚ずつ配られ、4人戦では山札が8枚残ります。</li>'
     +'<li>自分のカードは左から小さい順に伏せて並べます。同じ数字は黒が左、白が右です。</li>'
-    +'<li>自分のターンでは山札から1枚引き、相手の伏せカード1枚の数字を宣言します。</li>'
-    +'<li>当たればそのカードが開きます。続けて攻撃しても、引いたカードを伏せて自分の列に入れて終了してもOKです。</li>'
-    +'<li>はずれたら、引いたカードが表向きで自分の列に入り、ターンが交代します。</li>'
-    +'<li>相手のカードを全部開けた方が勝ちです。</li>'
+    +'<li>自分のターンでは山札から1枚引いて見て、他の誰かの伏せカード1枚の数字を宣言します。宣言する相手は自由に選べます。</li>'
+    +'<li>当たればそのカードが開きます。続けて攻撃しても、引いたカードを伏せて自分の列に入れて終了（ステイ）してもOKです。</li>'
+    +'<li>はずれたら、引いたカードが表向きで自分の列に入り、ターンが次の人に移ります。</li>'
+    +'<li>自分のカードが全部開かれたら脱落です。最初に脱落した人が最下位、次に脱落した人がその上の順位で、最後まで残った人が1位です。脱落した人の手番は飛ばされます。</li>'
+    +'<li>1手番の制限時間は120秒（2分）です。残り時間は画面に表示され、宣言が当たると120秒から数え直します。時間切れになると、引いたカードがあれば表向きで自分の列に入れて手番が終わります（はずれと同じ扱い）。引いたカードがなければ、そのまま手番が終わります。</li>'
+    +'<li>山札が尽きたら、引かずに宣言だけを行います。このときステイはできず、当たれば続けて攻撃し、はずれたら手番が終わります。</li>'
     +'<li>宣言する数字は0〜11のどれでも選べます。自分の手札にある数字や、並び順からありえない数字をあえて宣言して、相手を惑わせることもできます。</li>'
     +'<li>宣言は画面の真ん中に色と数字で表示されます。青枠が宣言されたカード、赤枠が直前に列へ加わったカードです。</li>'
-    +'<li>選んだカードと宣言が表示されて1秒止まってから、当たり・はずれが分かります。CPU戦ではCPUの宣言だけ0.5秒で結果が分かります（自分の宣言は1秒）。CPUの手番の間隔は1秒です。</li>'
+    +'<li>選んだカードと宣言が表示されて1秒止まってから、当たり・はずれが分かります。ボットとCPUの宣言は0.5秒で結果が分かります（自分の宣言は1秒）。</li>'
     +'<li>山札は一番上のカードの裏の色が見えます。次に引くカードが黒か白か分かります。</li>'
-    +'<li>CPUは自分の手札も引いたカードの数字も知りません。両方の列の色と並び順、開いたカード、これまでの宣言、山札の枚数と次の色といった、誰にでも見える情報だけで推理します。自分の手札にある数字を宣言してしまうこともあります。</li>'
-    +'<li>オンライン対戦は両方がページを開いている必要があります。相手待ちでも対戦中でも、どちらかが30秒以上離れると部屋が閉じられます。</li>'
-    +'<li>あいことば対戦は、ボタンを押した時にそのあいことばの部屋があれば入室し、なければ部屋を作って待機します。2人そろったら対戦が始まり、対戦中に3人目が同じあいことばで押しても入れません。</li>'
-    +'<li>後から入った側は、閉じてしまっても30秒以内なら、あいことばと再入室コードで入り直して対戦に戻れます。先に待っていた側が画面を閉じると対戦を続けられません。</li>'
-    +'<li>レート戦は専用のレートマッチだけが対象です。初期レートは1500で、イロレーティング方式（最初の10戦はK=40、それ以降はK=24）で勝敗に応じて増減します。格上に勝つと大きく増え、格下に負けると大きく減ります。あいことば部屋・公開部屋・通常のランダムマッチ・CPU戦ではレートは変動しません。</li>'
-    +'<li>レートマッチでは近いレート同士が優先され、待つほど許容範囲が広がります。30秒待っても相手が見つからなければレートの近いボットと、通常のランダムマッチでは30秒待っても見つからなければ手の空いているボットからランダムに選ばれた相手と対戦が始まります。ボット戦もレートマッチならあなたのレートが変動します。ボットのレートは固定で、勝っても負けても変動しません。ボットは表示レートの人間より手強く作られています。</li>'
-    +'<li>投了は負けです。30秒以上離れて部屋が閉じた場合は、離れた側の負けとしてレートが計算されます。再戦も1戦ずつ計算されます。</li>'
+    +'<li>CPUとボットは自分の手札も引いたカードの数字も知りません。全員の列の色と並び順、開いたカード、これまでの宣言、山札の枚数と次の色といった、誰にでも見える情報だけで推理します。自分の手札にある数字を宣言してしまうこともあります。</li>'
+    +'<li>通常マッチは「対戦」ボタンだけです。空きのある部屋（上限4人）に入るか、新しい部屋の最初の人になります。部屋の最初の人（ホスト）だけがボット追加と対戦開始を操作でき、2人以上で開始できます。ホストが抜けたら次の人がホストになります。</li>'
+    +'<li>あいことば対戦も上限4人で、ホスト操作は同じです。満員の部屋や対戦中の部屋には入れません。後から入った側は、閉じてしまっても30秒以内なら、あいことばと再入室コードで入り直して対戦に戻れます。</li>'
+    +'<li>オンライン対戦は全員がページを開いている必要があります。対戦中に30秒以上離れた人や投了した人は、その時点で残っている中で最下位として脱落します。待機中に30秒以上離れた人は部屋から外れます。</li>'
+    +'<li>レート戦は4人対戦です。4人そろうまで待ち、30秒経ったら不足分をレートの近いボットで埋めて開始します（待機中にすぐ開始することもできます）。初期レートは1500です。</li>'
+    +'<li>レートは順位で変動します。同レート同士なら1位+26、2位+9、3位-8、4位-24が目安で、相手3人のレートが高いほど勝った時の増加が大きく、負けた時の減少が小さくなります（逆も同じです）。最初の10戦は変動が少し大きくなります。1位・2位が勝ち、3位・4位が負けとして記録されます。投了や30秒以上の放置は最下位扱いで計算されます。再戦も1戦ずつ計算されます。</li>'
+    +'<li>ボットのレートは固定で、勝っても負けても変動しません。ボットは表示レートの人間より少し手強く作られています。通常マッチ・あいことば・CPU戦ではレートは変動しません。</li>'
     +'<li>あなたのレートと勝敗数はこのブラウザに保存されます。端末やブラウザを変えると引き継げません。毎週月曜9:00（日本時間）に新しいシーズンになり、レートは1500、勝敗数は0にリセットされます。ボットのレートは固定で、シーズンが変わっても変わりません。</li>'
     +'<li>ランキングタブには、名前を登録したプレイヤーがレート順に表示されます（オフラインの人も含みます。ボットと名前未設定の人は表示されません）。先週のランキングも見られます。</li>'
     +'<li>名前を登録すると引き継ぎ用パスワード（英数字8文字）が自動で作られ、名前の欄の下にいつでも表示されます。他の端末・ブラウザで同じ名前を設定する時にそのパスワードを入力すると、その名前の記録（レート・勝敗数）を引き継げます。パスワード自体は送信されず、記録にはハッシュだけが含まれます。</li>'
@@ -1408,60 +1703,40 @@ function render(){
 /* ================= CPU game ================= */
 function startCpu(){
   var label=DIFFICULTIES.filter(function(d){return d.value===S.difficulty;})[0].label;
-  S.cpu={mode:"cpu",state:newGame(Math.random()<0.5?0:1),wins:[0,0],timer:null,label:label,
-    bot:null,rated:null};
+  S.cpu={mode:"cpu",state:newGame(2,Math.random()<0.5?0:1),wins:[0,0],
+    timer:null,label:label,deadline:Date.now()+120000};
   S.screen="cpu";S.resignConfirm=false;S.exitConfirm=false;S.notice=null;
   S.view=null;S.suspense=null;
   setView(cpuView(),500);
   scheduleCpu();
 }
-/* Bot match: mode "rated-bot" (only the player's rating moves, against
-   the bot's fixed rating) or "random-bot" (no rating). The bot uses the
-   same public-information-only AI as the CPU, tuned stronger than a
-   human of its displayed rating, and declares at a human-like pace. */
-function startBotMatch(bot,mode){
-  if(!bot)return false;
-  bot.busy=true;
-  S.cpu={mode:mode,state:newGame(Math.random()<0.5?0:1),wins:[0,0],timer:null,
-    label:bot.name,bot:bot,
-    rated:mode==="rated-bot"?{myStart:ratingStore.rating,oppStart:bot.rating,
-      myGamesStart:ratingStore.games,settled:false,delta:null}:null};
-  S.screen="cpu";S.resignConfirm=false;S.exitConfirm=false;S.notice=null;
-  S.view=null;S.suspense=null;S.connecting=null;
-  setView(cpuView(),1000);
-  scheduleCpu();
-  return true;
-}
-function botLabel(){
-  return S.cpu.bot?S.cpu.bot.name:"CPU";
-}
 function cpuView(){
-  var oppName=S.cpu.bot?botLabel():"CPU（"+S.cpu.label+"）";
-  return makeView(S.cpu.state,0,S.cpu.wins,["あなた",oppName]);
-}
-function settleBotGame(won){
-  var c=S.cpu;
-  if(!c||c.mode!=="rated-bot"||!c.rated||c.rated.settled)return;
-  c.rated.settled=true;
-  /* Only the player's rating moves; the bot's rating is fixed. */
-  c.rated.delta=settleMyRating(c.rated.myStart,c.rated.oppStart,c.rated.myGamesStart,won);
+  return makeView(S.cpu.state,0,[
+    {name:"あなた",rating:null,wins:S.cpu.wins[0]},
+    {name:"CPU（"+S.cpu.label+"）",rating:null,wins:S.cpu.wins[1]}
+  ],S.cpu.deadline-Date.now());
 }
 function cpuTransition(next){
   var prev=S.cpu.state;
   if(prev.phase!=="finished"&&next.phase==="finished"&&next.winner!==null){
     S.cpu.wins[next.winner]+=1;
-    settleBotGame(next.winner===0);
   }
   S.cpu.state=next;
-  setView(cpuView(),S.cpu.mode==="cpu"?500:1000);
+  /* 120s per decision; the clock restarts after the declaration
+     suspense so the next player really gets a full two minutes. */
+  var last=next.log[next.log.length-1];
+  var suspense=(last&&last.type==="guess")?(last.player===0?1000:500):0;
+  S.cpu.deadline=Date.now()+suspense+120000;
+  setView(cpuView(),500);
   scheduleCpu();
 }
-function botDecide(state,bot){
+function botDecide(state,bot,me){
   /* cpuKnowledge masks the bot's own hand and drawn number, so the bot
      reasons from public information only, exactly like the CPU. */
   var knowledge=cpuKnowledge(state);
-  if(Math.random()<bot.mistake)return cpuDecide(knowledge,1,"easy");
-  return cpuDecide(knowledge,1,bot.difficulty,
+  if(Math.random()<(bot.random||0))return cpuDecide(knowledge,me,"random");
+  if(Math.random()<bot.mistake)return cpuDecide(knowledge,me,"easy");
+  return cpuDecide(knowledge,me,bot.difficulty,
     {read:Math.random()<bot.read,stay:bot.stay,focus:bot.focus});
 }
 function scheduleCpu(){
@@ -1470,19 +1745,12 @@ function scheduleCpu(){
   var state=S.cpu.state;
   if(state.turn!==1||state.phase==="finished")return;
   var last=state.log[state.log.length-1];
-  var delay;
-  if(S.cpu.mode==="cpu"){
-    delay=last&&last.type==="guess"?(last.player===1?1500:2000):1000;
-  }else{
-    /* human-like pace: a varied pause before each declaration */
-    delay=1200+Math.floor(Math.random()*1400);
-    if(last&&last.type==="guess"&&last.player===0)delay+=600;
-  }
+  var delay=last&&last.type==="guess"?(last.player===1?1500:2000):1000;
   S.cpu.timer=setTimeout(function(){
     if(S.screen!=="cpu"||!S.cpu)return;
-    var move=S.cpu.bot?botDecide(S.cpu.state,S.cpu.bot)
-      :cpuDecide(cpuKnowledge(S.cpu.state),1,S.difficulty);
-    var result=move.type==="stop"?applyStop(S.cpu.state,1):applyGuess(S.cpu.state,1,move.index,move.num);
+    var move=cpuDecide(cpuKnowledge(S.cpu.state),1,S.difficulty);
+    var result=move.type==="stop"?applyStop(S.cpu.state,1)
+      :applyGuess(S.cpu.state,1,move.target,move.index,move.num);
     if(result.ok)cpuTransition(result.state);
   },delay);
 }
@@ -1492,23 +1760,15 @@ function rateResultHTML(rated){
   var cls=delta>=0?"up":"down";
   var sign=delta>=0?"+"+delta:String(delta);
   return '<p class="rate-result" role="status">レート '+rated.myStart+' → '+(rated.myStart+delta)
-    +' <span class="'+cls+'">（'+sign+'）</span> '+rankBadgeHTML(rated.myStart+delta)+'</p>';
+    +' <span class="'+cls+'">（'+sign+'）</span> '+rankBadgeHTML(rated.myStart+delta)
+    +(rated.rank?' · '+rated.rank+'位':"")+'</p>';
 }
 function renderCpu(){
   var view=S.view,c=S.cpu;
   var finished=view.phase==="finished"&&!S.suspense;
-  var foot=(finished?rateResultHTML(c.rated):"")+(finished?endActionsHTML(false):resignHTML(!!S.suspense));
-  var title=c.mode==="rated-bot"?"レート戦"
-    :c.mode==="random-bot"?"オンライン対戦":"CPU戦（"+c.label+"）";
-  var extra="";
-  if(c.mode==="rated-bot"&&c.rated){
-    extra='<p class="rate-line">レート戦 · あなた '+c.rated.myStart+' '+rankBadgeHTML(c.rated.myStart)
-      +' <span class="vs">vs</span> '+esc(c.bot.name)+' '+c.rated.oppStart+' '+rankBadgeHTML(c.rated.oppStart)+'</p>';
-  }else if(c.mode==="random-bot"){
-    extra='<p class="rate-line">'+esc(c.bot.name)+' '+rankBadgeHTML(c.bot.rating)+' と対戦中 · レート変動なし</p>';
-  }
-  app.innerHTML=gameShellHTML(title,
-    boardHTML(view,c.bot?botLabel():"CPU",view.turn!==0),foot,extra);
+  var foot=finished?endActionsHTML(false):resignHTML(!!S.suspense);
+  app.innerHTML=gameShellHTML("CPU戦（"+c.label+"）",
+    boardHTML(view,view.turn!==0,{showRating:false}),foot,"");
 }
 
 /* ================= validation ================= */
@@ -1622,9 +1882,9 @@ function nameTopicKey(name){
 }
 
 /* ================= public lobby presence (MQTT public broker) =================
-   Only "who is waiting in a public room" is announced here. The game itself
-   runs over a direct WebRTC data connection (PeerJS); no card data ever
-   goes through the broker. */
+   Only "who is waiting in which room" is announced here. Room traffic
+   itself runs over the room relay topics described below; masked views
+   are the only card data that ever crosses the broker. */
 var LOBBY_TOPIC="arugo-url-v1/lobby";
 var RATED_TOPIC="arugo-url-v1/rated-lobby";
 /* Retained records: ranking/<seasonId>/<playerId> for each season's
@@ -1708,7 +1968,7 @@ function connectLobby(){
           }
         },2600);
       }
-      publishPresence();
+      publishLobbyPresence(S.online);
       publishRankingRecord();
       runNameCheck();
       refreshLobbyUI();
@@ -1722,11 +1982,14 @@ function connectLobby(){
         if(!msg||typeof msg.id!=="string")return;
         var dict=topic===RATED_TOPIC?S.lobby.ratedRooms:S.lobby.rooms;
         if(msg.gone){delete dict[msg.id];}
-        else if(typeof msg.name==="string"){
+        else if(msg.v===2&&typeof msg.name==="string"){
           var prev=dict[msg.id];
           dict[msg.id]={id:msg.id,name:sanitizePeerName(msg.name),ts:Date.now(),
             firstSeen:prev?prev.firstSeen:Date.now(),
-            rating:clampRating(msg.rating),games:clampGames(msg.games)};
+            seats:Math.max(1,Math.min(4,Math.floor(msg.seats)||1)),
+            createdAt:typeof msg.createdAt==="number"?msg.createdAt:Date.now(),
+            avgRating:clampRating(msg.avgRating),
+            rating:clampRating(msg.rating)};
         }
         refreshLobbyUI();
       }catch(e){/* ignore malformed presence */}
@@ -1749,23 +2012,26 @@ function connectLobby(){
 function lobbyFailed(){
   S.lobby.failed=true;S.lobby.connected=false;runNameCheck();refreshLobbyUI();
 }
-function publishPresence(){
-  var o=S.online;
-  if(!S.lobby.connected)return;
-  if(o&&o.role==="host"&&o.kind!=="private"&&o.phase==="waiting"&&o.peerId){
-    var topic=o.kind==="rated"?RATED_TOPIC:LOBBY_TOPIC;
-    var msg={id:o.peerId,name:o.myName,ts:Date.now()};
-    if(o.kind==="rated"){msg.rating=ratingStore.rating;msg.games=ratingStore.games;}
-    lobbyPublish(topic,JSON.stringify(msg),{qos:0});
+function publishLobbyPresence(o){
+  if(!o||o.role!=="host"||o.kind==="private"||!o.roomId)return;
+  if(o.phase!=="waiting"||o.seats.length>=ROOM_MAX){
+    publishGone(o.roomId);
+    return;
   }
-}
-function publishGone(peerId){
-  if(!peerId)return;
-  delete S.lobby.rooms[peerId];
-  delete S.lobby.ratedRooms[peerId];
   if(!S.lobby.connected)return;
-  lobbyPublish(LOBBY_TOPIC,JSON.stringify({id:peerId,gone:true}),{qos:0});
-  lobbyPublish(RATED_TOPIC,JSON.stringify({id:peerId,gone:true}),{qos:0});
+  var topic=o.kind==="rated"?RATED_TOPIC:LOBBY_TOPIC;
+  var msg={v:2,id:o.roomId,kind:o.kind,name:o.myName,seats:o.seats.length,
+    avgRating:avgSeatRating(o),rating:ratingStore.rating,
+    createdAt:o.createdAt,ts:Date.now()};
+  lobbyPublish(topic,JSON.stringify(msg),{qos:0});
+}
+function publishGone(roomId){
+  if(!roomId)return;
+  delete S.lobby.rooms[roomId];
+  delete S.lobby.ratedRooms[roomId];
+  if(!S.lobby.connected)return;
+  lobbyPublish(LOBBY_TOPIC,JSON.stringify({id:roomId,gone:true}),{qos:0});
+  lobbyPublish(RATED_TOPIC,JSON.stringify({id:roomId,gone:true}),{qos:0});
 }
 /* ---- retained ranking / identity records ---- */
 function ensureRankingSubscriptions(){
@@ -1867,10 +2133,8 @@ function onIdentityMessage(topic,text){
   refreshLobbyUI();
 }
 function waitingCountText(o){
-  if(o.kind==="rated"){
-    return 'レート戦待機中：<span class="count">'+Math.max(1,ratedRooms().length)+'人</span>';
-  }
-  return '公開マッチング待機中：<span class="count">'+Math.max(1,lobbyRooms().length)+'人</span>';
+  var label=o.kind==="rated"?"レート戦":o.kind==="private"?"あいことば対戦":"通常マッチ";
+  return label+'待機中：<span class="count">'+o.seats.length+' / '+ROOM_MAX+'人</span>';
 }
 function refreshLobbyUI(){
   if(S.screen==="menu"){
@@ -2110,7 +2374,7 @@ function copyPassword(){
   }else fallback();
 }
 
-/* ================= online P2P (WebRTC via PeerJS) =================
+/* ================= online rooms =================
    The host holds the authoritative state and only ever sends the guest a
    masked view, so the guest never receives the host's face-down numbers. */
 function randomToken(len){
@@ -2147,182 +2411,505 @@ function fallbackHash(text){
   }
   return "arugo-url-"+cyrb(text,1)+cyrb(text,2);
 }
-function peerAvailable(){
-  if(typeof Peer==="undefined"){
-    S.menuError="オンライン対戦の接続部品を読み込めませんでした。通信環境を確認して、ページを開き直してください";
-    S.connecting=null;render();return false;
-  }
-  return true;
-}
+/* ================= online rooms (MQTT relay, all brokers) =================
+   Every room (normal / rated / passphrase) runs over the same relay:
+   the room topics live on every public broker we can reach, messages
+   are mirrored to all of them and deduplicated by id, so participants
+   meet on any broker both networks can reach. The host holds the
+   authoritative state and only ever sends each guest a masked view,
+   so no guest receives another player's face-down numbers. The first
+   person in a room is the host and operates bot-adding and game start
+   (rated rooms start automatically at 4, or after 30s with bots
+   filling the empty seats). If the host leaves, the next human seat
+   becomes host: the host keeps that successor synced with the room
+   state so the game can continue. */
+var TURN_LIMIT_MS=120000;
+var ROOM_MAX=4;
 function newOnlineBase(role,kind){
-  return{role:role,kind:kind,peer:null,peerId:null,conn:null,hostPeerId:null,
-    passphrase:"",waitingLabel:"",phase:"connecting",closedReason:"",
-    myName:myName(),oppName:"相手",state:null,wins:[0,0],names:["",""],
-    guestResumeCode:null,myResumeCode:null,lastSeen:0,disconnectAt:0,
-    heartbeatTimer:null,checkTimer:null,presenceTimer:null,reconnectTimer:null,
-    intentionalLeave:false,error:null,hiddenSince:0,joinTimeout:null,
-    waitingSince:0,rated:null,autoBot:false,
-    transport:null,sessionId:randomToken(12),connectLabel:"",
-    discoveryTimer:null,helloTimer:null,onPresence:null,hostSessionId:null,
-    seenHosts:{},discovery:false,connOpened:false,joinFailType:null};
+  return{role:role,kind:kind,roomId:null,passphrase:"",phase:"connecting",
+    closedReason:"",myName:myName(),seats:[],state:null,wins:[],
+    hostSessionId:null,sessionId:randomToken(12),myResumeCode:null,
+    createdAt:0,waitingSince:0,turnDeadline:0,firstPlayerNext:null,
+    transport:null,discovery:false,seenHosts:{},welcomed:false,
+    isSuccessor:false,sync:null,successorSessionId:null,tookOver:false,
+    lastHostSeen:0,lastHelloAt:0,connectSince:Date.now(),joinTimeout:null,
+    discoveryTimer:null,presenceTimer:null,heartbeatTimer:null,
+    checkTimer:null,botTimer:null,pendingTimer:null,
+    intentionalLeave:false,error:null,hiddenSince:0,rated:null,
+    connectLabel:"",onFail:null,lastPresenceReply:0};
 }
 function sendMsg(conn,msg){
   if(conn&&conn.open){try{conn.send(msg);}catch(e){}}
 }
+function mySeatIndex(o){
+  for(var i=0;i<o.seats.length;i++)
+    if(o.seats[i].sessionId===o.sessionId)return i;
+  return -1;
+}
+function seatMeta(o){
+  return o.seats.map(function(seat,i){
+    return{name:seat.name,rating:seat.rating,games:seat.games||0,
+      wins:o.wins[i]||0,away:!!seat.awaySince,
+      host:seat.sessionId===o.hostSessionId};
+  });
+}
+function sanitizeSeats(o){
+  return o.seats.map(function(seat){
+    return{sessionId:seat.sessionId,name:seat.name,rating:seat.rating,
+      games:seat.games||0,away:!!seat.awaySince,
+      host:seat.sessionId===o.hostSessionId,left:!!seat.left};
+  });
+}
+function avgSeatRating(o){
+  if(o.seats.length===0)return ratingStore.rating;
+  var sum=o.seats.reduce(function(a,s){return a+(s.rating||1500);},0);
+  return Math.round(sum/o.seats.length);
+}
+function successorSeat(o){
+  for(var i=0;i<o.seats.length;i++){
+    var seat=o.seats[i];
+    if(seat.type==="human"&&seat.sessionId!==o.sessionId&&seat.connected)
+      return seat;
+  }
+  return null;
+}
+function buildSync(o,seatsOverride,winsOverride){
+  return{kind:o.kind,roomId:o.roomId,passphrase:o.passphrase,
+    createdAt:o.createdAt,waitingSince:o.waitingSince,
+    turnDeadline:o.turnDeadline,firstPlayerNext:o.firstPlayerNext,
+    wins:(winsOverride||o.wins).slice(),
+    state:o.state?JSON.parse(JSON.stringify(o.state)):null,
+    seats:(seatsOverride||o.seats).map(function(seat){
+      return{sessionId:seat.sessionId,type:seat.type,name:seat.name,
+        rating:seat.rating,games:seat.games||0,resumeCode:seat.resumeCode,
+        botId:seat.botId||null,joinedAt:seat.joinedAt||0,
+        awaySince:seat.awaySince||0,lastSeen:seat.lastSeen||0,
+        left:!!seat.left};
+    })};
+}
+function sendSync(o){
+  var succ=successorSeat(o);
+  o.successorSessionId=succ?succ.sessionId:null;
+  if(succ&&succ.conn)sendMsg(succ.conn,{t:"sync",sync:buildSync(o)});
+}
+function lobbyMessageFor(o,seatIndex){
+  var seat=o.seats[seatIndex];
+  return{t:"lobby",kind:o.kind,seats:sanitizeSeats(o),yourSeat:seatIndex,
+    resumeCode:seat.resumeCode,createdAt:o.createdAt,
+    waitingSince:o.waitingSince,
+    successor:seat.sessionId===o.successorSessionId};
+}
+function broadcastLobby(o){
+  if(o.role!=="host")return;
+  o.successorSessionId=(successorSeat(o)||{}).sessionId||null;
+  o.seats.forEach(function(seat,i){
+    if(seat.type==="human"&&seat.sessionId!==o.sessionId&&seat.conn)
+      sendMsg(seat.conn,lobbyMessageFor(o,i));
+  });
+  publishRoomPresence(o);
+  publishLobbyPresence(o);
+  sendSync(o);
+  render();
+}
+function broadcastView(o,suspenseMs){
+  if(o.role!=="host"||!o.state)return;
+  o.successorSessionId=(successorSeat(o)||{}).sessionId||null;
+  var meta=seatMeta(o);
+  var remain=o.turnDeadline-Date.now();
+  o.seats.forEach(function(seat,i){
+    if(seat.type==="human"&&seat.sessionId!==o.sessionId&&seat.conn){
+      sendMsg(seat.conn,{t:"view",view:makeView(o.state,i,meta,remain),
+        suspenseMs:suspenseMs||0,resumeCode:seat.resumeCode,
+        successor:seat.sessionId===o.successorSessionId});
+    }
+  });
+  publishRoomPresence(o);
+  publishLobbyPresence(o);
+  sendSync(o);
+  var mine=mySeatIndex(o);
+  setView(makeView(o.state,mine,meta,remain),suspenseMs||0);
+  scheduleBot(o);
+}
+function broadcastAway(o){
+  var away=o.seats.map(function(seat){return !!seat.awaySince;});
+  o.seats.forEach(function(seat){
+    if(seat.type==="human"&&seat.sessionId!==o.sessionId&&seat.conn)
+      sendMsg(seat.conn,{t:"away",away:away});
+  });
+  render();
+}
+function hostApplyResult(o,result,suspenseMs){
+  if(!result.ok){o.error=result.error;render();return false;}
+  var prev=o.state;
+  if(prev&&prev.phase!=="finished"&&result.state.phase==="finished"
+    &&result.state.winner!==null){
+    o.wins[result.state.winner]=(o.wins[result.state.winner]||0)+1;
+  }
+  o.state=result.state;o.error=null;
+  o.turnDeadline=result.state.phase==="finished"?0
+    :Date.now()+(suspenseMs||0)+TURN_LIMIT_MS;
+  broadcastView(o,suspenseMs||0);
+  return true;
+}
+function fillBots(o,count){
+  var exclude=o.seats.filter(function(s){return s.botId;})
+    .map(function(s){return s.botId;});
+  var picked=pickBots(count,avgSeatRating(o),exclude);
+  picked.forEach(function(bot){
+    bot.busy=true;
+    o.seats.push({sessionId:null,type:"bot",name:bot.name,
+      rating:bot.rating,games:999,resumeCode:null,botId:bot.id,
+      conn:null,connected:true,awaySince:0,lastSeen:Date.now(),
+      joinedAt:Date.now(),left:false});
+    o.wins.push(0);
+  });
+  return picked.length;
+}
+function freeSeatBots(o){
+  o.seats.forEach(function(seat){
+    if(seat.type==="bot"&&seat.botId){
+      var bot=botById(seat.botId);
+      if(bot)bot.busy=false;
+    }
+  });
+}
+function startGame(o){
+  if(o.role!=="host"||o.phase!=="waiting")return;
+  if(o.kind==="rated"&&o.seats.length<ROOM_MAX)
+    fillBots(o,ROOM_MAX-o.seats.length);
+  if(o.seats.length<2)return;
+  var first=o.firstPlayerNext!=null
+    ?((o.firstPlayerNext%o.seats.length)+o.seats.length)%o.seats.length
+    :Math.floor(Math.random()*o.seats.length);
+  o.firstPlayerNext=first+1;
+  o.state=newGame(o.seats.length,first);
+  o.phase="playing";
+  o.wins=o.seats.map(function(_,i){return o.wins[i]||0;});
+  o.turnDeadline=Date.now()+TURN_LIMIT_MS;
+  o.rated=null;o.error=null;S.notice=null;S.resignConfirm=false;
+  S.view=null;S.suspense=null;
+  broadcastView(o,0);
+}
+function returnToLobby(o){
+  if(o.role!=="host")return;
+  var kept=[],keptWins=[];
+  o.seats.forEach(function(seat,i){
+    var keep=seat.type==="bot"
+      ?o.kind!=="rated"
+      :(seat.sessionId===o.sessionId||(seat.connected&&!seat.left));
+    if(keep){kept.push(seat);keptWins.push(o.wins[i]||0);}
+    else if(seat.type==="bot"&&seat.botId){
+      var bot=botById(seat.botId);
+      if(bot)bot.busy=false;
+    }
+  });
+  o.seats=kept;o.wins=keptWins;
+  o.state=null;o.phase="waiting";o.waitingSince=Date.now();
+  o.turnDeadline=0;o.rated=null;o.error=null;
+  S.view=null;S.suspense=null;S.resignConfirm=false;S.exitConfirm=false;
+  if(o.kind==="rated"&&o.seats.length>=ROOM_MAX)startGame(o);
+  else broadcastLobby(o);
+}
+function scheduleBot(o){
+  if(o.botTimer){clearTimeout(o.botTimer);o.botTimer=null;}
+  if(o.role!=="host"||o.phase!=="playing"||!o.state)return;
+  if(o.state.phase==="finished")return;
+  var seat=o.seats[o.state.turn];
+  if(!seat||seat.type!=="bot")return;
+  var last=o.state.log[o.state.log.length-1];
+  var delay=1300+Math.floor(Math.random()*1100);
+  if(last&&last.type==="guess"&&last.player!==o.state.turn)delay+=500;
+  o.botTimer=setTimeout(function(){
+    o.botTimer=null;
+    if(S.online!==o||o.role!=="host"||!o.state)return;
+    if(o.state.phase==="finished")return;
+    var turn=o.state.turn,turnSeat=o.seats[turn];
+    if(!turnSeat||turnSeat.type!=="bot")return;
+    var bot=botById(turnSeat.botId);
+    if(!bot)return;
+    var move=botDecide(o.state,bot,turn);
+    var result=move.type==="stop"?applyStop(o.state,turn)
+      :applyGuess(o.state,turn,move.target,move.index,move.num);
+    if(result.ok)hostApplyResult(o,result,500);
+    else scheduleBot(o);
+  },delay);
+}
+/* ---- rated snapshot / settlement (each client settles its own) ---- */
+function ensureRatedSnapshot(o,view){
+  if(o.rated&&o.rated.gameId===view.gameId)return o.rated;
+  o.rated={gameId:view.gameId,myStart:ratingStore.rating,
+    myGamesStart:ratingStore.games,
+    oppRatings:view.players.filter(function(_,q){return q!==view.you;})
+      .map(function(pl){return pl.rating;}),
+    settled:ratingStore.lastGameId===view.gameId,delta:null,rank:null};
+  return o.rated;
+}
+function ratedSnapshotFor(view){
+  var o=S.online;
+  if(o&&o.rated&&o.rated.gameId===view.gameId)return o.rated;
+  return{delta:null};
+}
+function settleRatedIfPlaced(o,view){
+  if(o.kind!=="rated"||!view)return;
+  var me=view.players[view.you];
+  if(!me||me.rank==null)return;
+  var snap=ensureRatedSnapshot(o,view);
+  snap.rank=me.rank;
+  if(snap.settled){
+    if(snap.delta==null)
+      snap.delta=placementDelta(snap.myStart,snap.oppRatings,me.rank,snap.myGamesStart);
+    return;
+  }
+  snap.settled=true;
+  snap.delta=settleMyPlacement(snap.myStart,snap.oppRatings,me.rank,
+    snap.myGamesStart,view.gameId);
+}
+function settleRatedOnLeave(o){
+  if(!o||o.kind!=="rated"||!S.view)return;
+  var view=S.view,me=view.players[view.you];
+  if(!me)return;
+  if(me.rank!=null){settleRatedIfPlaced(o,view);return;}
+  if(view.phase==="finished")return;
+  /* Leaving while alive: lowest remaining place. */
+  var rank=view.players.filter(function(pl){return pl.alive;}).length;
+  var snap=ensureRatedSnapshot(o,view);
+  if(snap.settled)return;
+  snap.settled=true;snap.rank=rank;
+  snap.delta=settleMyPlacement(snap.myStart,snap.oppRatings,rank,
+    snap.myGamesStart,view.gameId);
+}
+/* ---- timers / ticks ---- */
 function startOnlineTimers(o){
   stopOnlineTimers(o);
   o.heartbeatTimer=setInterval(function(){
-    if(o.conn&&o.conn.open)sendMsg(o.conn,{t:"ping"});
+    if(o.role==="host"){
+      o.seats.forEach(function(seat){
+        if(seat.type==="human"&&seat.sessionId!==o.sessionId&&seat.conn)
+          sendMsg(seat.conn,{t:"ping"});
+      });
+    }else if(o.conn){
+      sendMsg(o.conn,{t:"ping"});
+    }
   },3000);
-  o.checkTimer=setInterval(function(){checkIdle(o);},500);
-  if(o.role==="host"&&o.kind!=="private"){
-    o.presenceTimer=setInterval(publishPresence,4000);
-  }else if(o.role==="host"&&o.transport){
-    o.presenceTimer=setInterval(function(){publishRoomPresence(o);},1000);
-  }
+  o.checkTimer=setInterval(function(){
+    if(S.online!==o||o.phase==="closed")return;
+    checkHidden(o);
+    if(o.role==="host")hostTick(o);else guestTick(o);
+  },500);
+  o.presenceTimer=setInterval(function(){
+    if(o.role==="host"){publishRoomPresence(o);publishLobbyPresence(o);}
+    else if(o.discovery&&o.transport)o.transport.publishPresence("seeking");
+  },1000);
 }
 function stopOnlineTimers(o){
-  ["heartbeatTimer","checkTimer","presenceTimer","reconnectTimer","joinTimeout","discoveryTimer","helloTimer"].forEach(function(k){
+  ["heartbeatTimer","checkTimer","presenceTimer","joinTimeout",
+   "discoveryTimer","botTimer","pendingTimer"].forEach(function(k){
     if(o[k]){clearTimeout(o[k]);clearInterval(o[k]);o[k]=null;}
   });
 }
-/* ---- rated match helpers ---- */
-function beginRatedSnapshot(o,oppRating,oppGames){
-  o.rated={myStart:ratingStore.rating,oppStart:clampRating(oppRating),
-    myGamesStart:ratingStore.games,oppGamesStart:clampGames(oppGames),
-    settled:false,delta:null};
+function checkHidden(o){
+  if(o.hiddenSince&&Date.now()-o.hiddenSince>=IDLE_CLOSE_MS
+    &&(o.phase==="waiting"||o.phase==="playing")){
+    o.hiddenSince=0;
+    leaveOnline(true);
+    S.menuError="30秒以上離れたため、部屋を出ました（対戦中だった場合は脱落扱いです）";
+    render();
+  }
 }
-function settleRatedOnline(o,won){
-  if(!o||o.kind!=="rated"||!o.rated||o.rated.settled)return;
-  o.rated.settled=true;
-  o.rated.delta=settleMyRating(o.rated.myStart,o.rated.oppStart,o.rated.myGamesStart,won);
+function hostTick(o){
+  var now=Date.now();
+  if(o.phase==="waiting"){
+    var changed=false;
+    for(var i=o.seats.length-1;i>=0;i--){
+      var seat=o.seats[i];
+      if(seat.type!=="human"||seat.sessionId===o.sessionId)continue;
+      if(!seat.awaySince&&seat.lastSeen&&now-seat.lastSeen>6000){
+        seat.awaySince=seat.lastSeen;seat.connected=false;changed=true;
+      }
+      if(seat.awaySince&&now-seat.awaySince>=IDLE_CLOSE_MS){
+        o.seats.splice(i,1);o.wins.splice(i,1);changed=true;
+      }
+    }
+    if(changed)broadcastLobby(o);
+    if(o.kind==="rated"&&now-o.waitingSince>=30000){startGame(o);return;}
+    consolidateRoom(o);
+    updateWaitingCountdown(o);
+    return;
+  }
+  if(o.phase!=="playing"||!o.state)return;
+  /* away seats: mark, then eliminate after 30s */
+  var awayChanged=false;
+  o.seats.forEach(function(seat){
+    if(seat.type!=="human"||seat.sessionId===o.sessionId)return;
+    if(!seat.awaySince&&seat.lastSeen&&now-seat.lastSeen>6000){
+      seat.awaySince=seat.lastSeen;seat.connected=false;awayChanged=true;
+    }
+  });
+  if(awayChanged)broadcastAway(o);
+  if(o.state.phase!=="finished"){
+    for(var j=0;j<o.seats.length;j++){
+      var s2=o.seats[j];
+      if(s2.type==="human"&&s2.sessionId!==o.sessionId&&s2.awaySince
+        &&now-s2.awaySince>=IDLE_CLOSE_MS&&o.state.alive[j]){
+        hostApplyResult(o,applyForfeit(o.state,j,"away"),0);
+        return;
+      }
+    }
+    if(o.turnDeadline&&now>=o.turnDeadline){
+      hostApplyResult(o,applyTimeout(o.state,o.state.turn),0);
+      return;
+    }
+    var turnSeat=o.seats[o.state.turn];
+    if(turnSeat&&turnSeat.type==="bot"&&!o.botTimer)scheduleBot(o);
+  }
+}
+function guestTick(o){
+  var now=Date.now();
+  if(o.phase==="waiting")updateWaitingCountdown(o);
+  if(o.discovery)return;
+  if(o.phase==="connecting"&&!o.welcomed){
+    if(o.hostSessionId&&now-o.lastHelloAt>1500)sendHello(o);
+    var seen=o.seenHosts[o.hostSessionId];
+    var hostGone=seen&&now-seen.ts>5000;
+    if(o.kind==="private"&&hostGone&&now-o.connectSince>7000){
+      if(o.myResumeCode&&o.resumeWanted){
+        joinFailed(o,"そのあいことばの部屋が見つかりません。相手が離れたのかもしれません。もう一度試してください",o.onFail);
+      }else{
+        becomePrivateHost(o);
+      }
+    }
+    return;
+  }
+  if(o.phase!=="waiting"&&o.phase!=="playing")return;
+  var stale=o.lastHostSeen&&now-o.lastHostSeen>6000;
+  if(stale){
+    updateAwayBanner("ホストが離れています…");
+    if(now-o.lastHelloAt>3000)sendHello(o);
+    if(o.isSuccessor&&o.sync&&now-o.lastHostSeen>8000){
+      becomeHostFromSync(o,null);
+      return;
+    }
+    if(!o.isSuccessor&&now-o.lastHostSeen>35000){
+      closeRoom(o,"ホストが30秒以上離れたため、この部屋での対戦は終了しました。もう一度対戦する場合は、メニューから入り直してください");
+    }
+  }
+}
+function updateWaitingCountdown(o){
+  var el=document.getElementById("botCountdown");
+  if(el&&o.kind==="rated"){
+    var remain=30000-(Date.now()-o.waitingSince);
+    el.textContent=remain>0
+      ?"あと"+Math.ceil(remain/1000)+"秒で不足分を埋めて開始します"
+      :"開始しています…";
+  }
+}
+function updateAwayBanner(text){
+  var el=document.getElementById("awayBanner");
+  if(el){el.style.display="";el.textContent=text;}
+}
+/* While hosting a normal / rated room alone, join an earlier room with
+   space instead of fragmenting the queue. */
+function consolidateRoom(o){
+  if(o.seats.length!==1||o.phase!=="waiting"||o.kind==="private")return;
+  var now=Date.now();
+  var rooms=o.kind==="rated"?ratedRooms():lobbyRooms();
+  var candidates=rooms.filter(function(r){
+    if(r.id===o.roomId||(r.seats||1)>=ROOM_MAX)return false;
+    if(S.triedRooms[r.id]&&now-S.triedRooms[r.id]<15000)return false;
+    var earlier=(r.createdAt||r.firstSeen||r.ts)<o.createdAt
+      ||((r.createdAt||0)===o.createdAt&&r.id<o.roomId);
+    if(!earlier)return false;
+    if(o.kind==="rated"){
+      var diff=Math.abs((r.avgRating||r.rating||1500)-ratingStore.rating);
+      if(diff>ratedTolerance(now-o.waitingSince))return false;
+    }
+    return true;
+  });
+  if(candidates.length===0)return;
+  var target=candidates[0],kind=o.kind,waitStart=o.waitingSince;
+  S.triedRooms[target.id]=now;
+  leaveOnline(false);
+  S.connecting=kind==="rated"?"rated":"normal";
+  S.screen="online";render();
+  joinRoom(kind,target.id,"","",function(){
+    S.connecting=kind==="rated"?"rated":"normal";
+    createRoom(kind,"",waitStart);
+  },waitStart);
 }
 function ratedTolerance(elapsedMs){
-  /* close ratings first; the acceptable range widens while waiting */
   if(elapsedMs<5000)return 100;
   if(elapsedMs<10000)return 200;
   if(elapsedMs<15000)return 350;
   if(elapsedMs<20000)return 550;
   return 800;
 }
-function botWaitMs(kind){return 30000;}
-function startBotFromWaiting(o){
-  var kind=o.kind;
-  leaveOnline(false);
-  var bot=kind==="rated"?pickRatedBot(ratingStore.rating):pickRandomBot();
-  if(bot&&startBotMatch(bot,kind==="rated"?"rated-bot":"random-bot"))return;
-  S.screen="menu";S.menuError="ボットを用意できませんでした。もう一度試してください";render();
-}
-/* While hosting a public / rated room: if another earlier host is waiting
-   (both pressed match at once), join them instead; a human always takes
-   priority over the bot, which only starts after the wait runs out. */
-function hostWaitingTick(o){
-  /* only matchmaking waits fall back to a bot; a manually created public
-     room keeps waiting for a human to pick it from the list */
-  if(o.role!=="host"||o.phase!=="waiting"||o.kind==="private"||!o.autoBot)return;
-  var now=Date.now();
-  var elapsed=o.waitingSince?now-o.waitingSince:0;
-  var rooms=o.kind==="rated"?ratedRooms():lobbyRooms();
-  var others=rooms.filter(function(r){
-    return r.id!==o.peerId&&!(S.triedRooms[r.id]&&now-S.triedRooms[r.id]<15000);
+/* ---- leaving / closing ---- */
+function hostLeaveAndMigrate(o){
+  var mine=mySeatIndex(o);
+  if(o.phase==="playing"&&o.state&&o.state.phase!=="finished"
+    &&mine>=0&&o.state.alive[mine]){
+    var result=applyForfeit(o.state,mine,"leave");
+    if(result.ok){
+      if(result.state.phase==="finished"&&result.state.winner!==null)
+        o.wins[result.state.winner]=(o.wins[result.state.winner]||0)+1;
+      o.state=result.state;
+      o.turnDeadline=result.state.phase==="finished"?0
+        :Date.now()+TURN_LIMIT_MS;
+    }
+  }
+  var seats=o.seats,wins=o.wins;
+  if(o.phase==="waiting"&&mine>=0){
+    seats=o.seats.filter(function(_,i){return i!==mine;});
+    wins=o.wins.filter(function(_,i){return i!==mine;});
+  }else if(mine>=0){
+    o.seats[mine].left=true;
+    o.seats[mine].awaySince=Date.now();
+  }
+  var successor=null;
+  seats.forEach(function(seat){
+    if(!successor&&seat.type==="human"&&seat.sessionId!==o.sessionId
+      &&seat.connected)successor=seat;
   });
-  var candidates=others.filter(function(r){
-    var earlier=(r.firstSeen||r.ts)<(o.waitingSince||now)
-      ||((r.firstSeen||r.ts)===(o.waitingSince||now)&&r.id<o.peerId);
-    if(!earlier)return false;
-    if(o.kind==="rated"&&Math.abs(r.rating-ratingStore.rating)>ratedTolerance(elapsed))return false;
-    return true;
+  if(!successor)return;
+  var sync=buildSync(o,seats,wins);
+  seats.forEach(function(seat){
+    if(seat.type!=="human"||seat.sessionId===o.sessionId||!seat.conn)return;
+    if(seat===successor)
+      sendMsg(seat.conn,{t:"migrate",newHostSessionId:successor.sessionId,sync:sync});
+    else
+      sendMsg(seat.conn,{t:"migrate",newHostSessionId:successor.sessionId});
   });
-  if(o.kind==="rated"){
-    candidates.sort(function(a,b){
-      return Math.abs(a.rating-ratingStore.rating)-Math.abs(b.rating-ratingStore.rating);
-    });
-  }
-  if(candidates.length>0&&!o.conn){
-    var target=candidates[0],kind=o.kind,waitStart=o.waitingSince;
-    S.triedRooms[target.id]=now;
-    leaveOnline(false);
-    S.connecting=kind==="rated"?"rated":"random";
-    S.screen="online";render();
-    joinRoom(kind,"","",target.id,function(){
-      /* that room vanished: host again, keeping the original wait start
-         so the bot deadline does not stretch */
-      S.connecting=kind==="rated"?"rated":"random";
-      createRoom(kind,"",kind==="rated"?"レート戦の相手を待っています":"ランダムマッチで相手を待っています",waitStart,true);
-    });
-    return;
-  }
-  var remainMs=botWaitMs(o.kind)-elapsed;
-  var el=document.getElementById("botCountdown");
-  if(el){
-    el.textContent=remainMs>0
-      ?"あと"+Math.ceil(remainMs/1000)+"秒でボットと対戦が始まります"
-      :"ボットと対戦を始めています…";
-  }
-  if(remainMs<=0)startBotFromWaiting(o);
-}
-function checkIdle(o){
-  if(S.online!==o||o.phase==="closed")return;
-  var now=Date.now();
-  /* I was away (tab hidden / app backgrounded) for 30s+: the room closes. */
-  if(o.hiddenSince&&now-o.hiddenSince>=IDLE_CLOSE_MS&&(o.phase==="waiting"||o.phase==="playing")){
-    if(o.phase==="playing")settleRatedOnline(o,false);
-    closeRoom(o,"30秒以上放置されたため、この部屋での対戦は終了しました。もう一度対戦する場合は、メニューから部屋を作り直してください",true,"win");
-    return;
-  }
-  if(o.phase==="waiting"){hostWaitingTick(o);return;}
-  if(o.phase!=="playing")return;
-  var awaySince=o.disconnectAt||(o.lastSeen&&now-o.lastSeen>6000?o.lastSeen:0);
-  if(awaySince&&now-awaySince>=IDLE_CLOSE_MS){
-    settleRatedOnline(o,true);
-    closeRoom(o,"相手が30秒以上離れたため、この部屋での対戦は終了しました。もう一度対戦する場合は、メニューから部屋を作り直してください",true,"lose");
-    return;
-  }
-  updateIdleBanner(o);
-}
-function idleSeconds(o){
-  var now=Date.now();
-  var awaySince=o.disconnectAt||(o.lastSeen&&now-o.lastSeen>6000?o.lastSeen:0);
-  if(!awaySince)return 0;
-  return Math.floor((now-awaySince)/1000);
-}
-function updateIdleBanner(o){
-  var el=document.getElementById("idleBanner");
-  var secs=idleSeconds(o);
-  if(el&&secs>=5){
-    el.style.display="";
-    el.textContent="相手が離れています。あと"+Math.max(0,30-secs)+"秒で部屋が閉じられます";
-  }else if(el){
-    el.style.display="none";
-  }
-}
-function closeRoom(o,reason,notifyPeer,ratedOutcomeForPeer){
-  if(o.phase==="closed")return;
-  if(notifyPeer&&o.conn&&o.conn.open)sendMsg(o.conn,{t:"closed",reason:reason,ratedOutcome:ratedOutcomeForPeer||null});
-  o.phase="closed";o.closedReason=reason;
-  destroyTransportDelayed(o);
-  publishGone(o.peerId);
-  stopOnlineTimers(o);
-  if(o.conn){try{o.conn.close();}catch(e){}o.conn=null;}
-  if(o.peer){try{o.peer.destroy();}catch(e){}o.peer=null;}
-  if(S.online===o){S.screen="online";render();}
 }
 function leaveOnline(toMenu){
   var o=S.online;
   if(o){
     o.intentionalLeave=true;
-    /* leaving a rated game mid-match counts as a loss */
-    if(o.phase==="playing"&&S.view&&S.view.phase!=="finished")settleRatedOnline(o,false);
-    if(o.phase==="playing"&&o.conn&&o.conn.open)sendMsg(o.conn,{t:"leave"});
+    settleRatedOnLeave(o);
+    if(o.role==="host"&&(o.phase==="waiting"||o.phase==="playing")){
+      hostLeaveAndMigrate(o);
+    }else if(o.conn&&o.phase!=="closed"){
+      sendMsg(o.conn,{t:"leave"});
+    }
+    freeSeatBots(o);
     destroyTransportDelayed(o);
-    publishGone(o.peerId);
+    publishGone(o.roomId);
     stopOnlineTimers(o);
-    if(o.conn){try{o.conn.close();}catch(e){}}
-    if(o.peer){try{o.peer.destroy();}catch(e){}}
   }
   S.online=null;S.view=null;S.suspense=null;S.selected=null;
+  S.turnDeadlineLocal=null;
   S.resignConfirm=false;S.exitConfirm=false;S.notice=null;S.connecting=null;
+  S.actionPending=false;
   if(toMenu){S.screen="menu";render();}
+}
+function closeRoom(o,reason){
+  if(o.phase==="closed")return;
+  settleRatedOnLeave(o);
+  o.phase="closed";o.closedReason=reason;
+  freeSeatBots(o);
+  destroyTransportDelayed(o);
+  publishGone(o.roomId);
+  stopOnlineTimers(o);
+  if(S.online===o){S.screen="online";render();}
 }
 document.addEventListener("visibilitychange",function(){
   var o=S.online;
@@ -2333,229 +2920,173 @@ document.addEventListener("visibilitychange",function(){
     var away=o.hiddenSince?Date.now()-o.hiddenSince:0;
     o.hiddenSince=0;
     if(away>=IDLE_CLOSE_MS&&(o.phase==="waiting"||o.phase==="playing")){
-      if(o.phase==="playing")settleRatedOnline(o,false);
-      closeRoom(o,"30秒以上放置されたため、この部屋での対戦は終了しました。もう一度対戦する場合は、メニューから部屋を作り直してください",true,"win");
-    }else if(o.conn&&o.conn.open){
-      sendMsg(o.conn,{t:"ping"});
+      leaveOnline(true);
+      S.menuError="30秒以上離れたため、部屋を出ました（対戦中だった場合は脱落扱いです）";
+      render();
+    }else if(o.role==="guest"){
+      sendHello(o);
     }
   }
 });
-
-/* ---- host ---- */
-function createRoom(kind,passphrase,waitingLabel,waitingSince,autoBot){
-  if(!peerAvailable())return;
-  var o=newOnlineBase("host",kind);
-  o.passphrase=passphrase||"";o.waitingLabel=waitingLabel;o.autoBot=!!autoBot;
-  o.names=[o.myName,""];
-  S.online=o;
-  var start=function(peerId){
-    if(S.online!==o)return;
-    o.peerId=peerId;
-    var peer;
-    try{peer=new Peer(peerId,{debug:0});}catch(e){hostCreateFailed(o,"部屋を作れませんでした。もう一度試してください");return;}
-    o.peer=peer;
-    peer.on("open",function(){
-      if(S.online!==o)return;
-      o.phase="waiting";o.waitingSince=waitingSince||Date.now();
-      S.connecting=null;S.screen="online";
-      S.view=null;S.suspense=null;S.resignConfirm=false;S.exitConfirm=false;
-      startOnlineTimers(o);publishPresence();render();
-    });
-    peer.on("connection",function(conn){hostOnConnection(o,conn);});
-    peer.on("disconnected",function(){try{peer.reconnect();}catch(e){}});
-    peer.on("error",function(err){
-      if(S.online!==o)return;
-      if(err&&err.type==="unavailable-id"){
-        if(kind==="private"&&S.resumeInput.trim()){
-          /* Probably the guest coming back: join with the resume code instead. */
-          var code=S.resumeInput.trim().toUpperCase();
-          leaveOnline(false);
-          joinRoom("private",passphrase,code,null);
-          return;
-        }
-        hostCreateFailed(o,kind==="private"
-          ?"そのあいことばの部屋は対戦中です。別のあいことばを使ってください"
-          :"部屋を作れませんでした。もう一度試してください");
-      }else if(o.phase==="connecting"){
-        hostCreateFailed(o,"接続仲介サーバーに繋がりませんでした。通信環境を確認して、もう一度試してください");
-      }
-    });
-  };
-  if(kind==="private"){
-    hashPassphrase(passphrase).then(start);
-  }else if(kind==="rated"){
-    start("arugo-url-rated-"+randomToken(12).toLowerCase());
-  }else{
-    start("arugo-url-pub-"+randomToken(12).toLowerCase());
-  }
-}
-function hostCreateFailed(o,message){
-  stopOnlineTimers(o);
-  destroyTransport(o);
-  if(o.peer){try{o.peer.destroy();}catch(e){}}
-  if(S.online===o)S.online=null;
-  S.connecting=null;S.menuError=message;S.screen="menu";render();
-}
+/* ---- host seat handling ---- */
 function hostOnConnection(o,conn){
-  var helloDone=false;
-  var helloTimeout=setTimeout(function(){if(!helloDone){try{conn.close();}catch(e){}}},10000);
+  var seat=null;
   conn.on("data",function(msg){
-    if(!msg||typeof msg!=="object")return;
-    if(!helloDone){
-      if(msg.t!=="hello"){try{conn.close();}catch(e){}return;}
-      /* rated and unrated queues never mix */
-      if(o.kind==="rated"&&msg.kind!=="rated"){try{conn.close();}catch(e){}return;}
-      if(o.kind!=="rated"&&msg.kind==="rated"){try{conn.close();}catch(e){}return;}
-      helloDone=true;clearTimeout(helloTimeout);
-      hostAcceptGuest(o,conn,msg);
+    if(!msg||typeof msg!=="object"||S.online!==o||o.role!=="host")return;
+    if(msg.t==="hello"){
+      seat=hostAcceptHello(o,conn,msg,conn._peerSessionId);
       return;
     }
-    if(o.conn!==conn)return;
-    o.lastSeen=Date.now();o.disconnectAt=0;updateIdleBanner(o);
-    hostOnGuestMessage(o,msg);
+    if(!seat)return;
+    seat.lastSeen=Date.now();
+    if(seat.awaySince){
+      seat.awaySince=0;seat.connected=true;
+      if(o.phase==="waiting")broadcastLobby(o);else broadcastAway(o);
+    }
+    hostOnGuestMessage(o,seat,msg);
   });
   conn.on("close",function(){
-    clearTimeout(helloTimeout);
-    if(o.conn===conn&&o.phase==="playing"&&!o.intentionalLeave){
-      o.conn=null;
-      if(!o.disconnectAt)o.disconnectAt=Date.now();
-      render();
+    if(seat&&seat.conn===conn&&!o.intentionalLeave){
+      seat.conn=null;seat.connected=false;
+      if(!seat.awaySince)seat.awaySince=Date.now();
+      if(o.phase==="waiting")broadcastLobby(o);else broadcastAway(o);
     }
   });
   conn.on("error",function(){});
 }
-function hostAcceptGuest(o,conn,msg){
-  var guestName=sanitizePeerName(msg.name);
+function hostAcceptHello(o,conn,msg,fromSession){
+  if(msg.kind!==o.kind){
+    sendMsg(conn,{t:"reject",reason:"この部屋には入れませんでした"});
+    return null;
+  }
   var resumeCode=String(msg.resumeCode||"").trim().toUpperCase();
-  if(o.state){
-    /* game in progress (or finished): only the seat owner may come back */
-    if(!o.guestResumeCode||resumeCode!==o.guestResumeCode){
-      sendMsg(conn,{t:"reject",reason:o.kind==="private"
-        ?(resumeCode?"再入室コードが違うか、そのあいことばの部屋は対戦中です":"そのあいことばの部屋は対戦中です。別のあいことばを使ってください")
-        :"この部屋は対戦中です。対戦に戻る場合は、自分の再入室コードを入力して入ってください"});
-      setTimeout(function(){try{conn.close();}catch(e){}},300);
-      return;
+  var existing=null;
+  o.seats.forEach(function(seat){
+    if(seat.type!=="human")return;
+    if(seat.sessionId===fromSession)existing=seat;
+    else if(resumeCode&&seat.resumeCode===resumeCode)existing=seat;
+  });
+  if(existing){
+    if(existing.conn&&existing.conn!==conn){
+      try{existing.conn.close();}catch(e){}
     }
-    if(o.conn&&o.conn!==conn){try{o.conn.close();}catch(e){}}
-    o.conn=conn;o.lastSeen=Date.now();o.disconnectAt=0;
-    publishRoomPresence(o);
-    sendMsg(conn,{t:"welcome",resumeCode:o.guestResumeCode,
-      rating:ratingStore.rating,games:ratingStore.games,
-      view:makeView(o.state,1,o.wins,o.names)});
-    S.notice="相手が対戦に戻りました";
-    render();
+    var wasAway=!!existing.awaySince;
+    existing.conn=conn;existing.sessionId=fromSession;
+    existing.connected=true;existing.awaySince=0;
+    existing.lastSeen=Date.now();existing.left=false;
+    existing.name=sanitizePeerName(msg.name)||existing.name;
+    if(o.phase==="waiting"){
+      existing.rating=clampRating(msg.rating);
+      existing.games=clampGames(msg.games);
+    }
+    var idx=o.seats.indexOf(existing);
+    o.successorSessionId=(successorSeat(o)||{}).sessionId||null;
+    if(o.state){
+      sendMsg(conn,{t:"view",view:makeView(o.state,idx,seatMeta(o),
+        o.turnDeadline-Date.now()),suspenseMs:0,
+        resumeCode:existing.resumeCode,
+        successor:existing.sessionId===o.successorSessionId});
+      if(wasAway){S.notice=existing.name+"が対戦に戻りました";broadcastAway(o);}
+      sendSync(o);
+    }else{
+      broadcastLobby(o);
+    }
+    return existing;
+  }
+  if(o.state){
+    sendMsg(conn,{t:"reject",reason:o.kind==="private"
+      ?"そのあいことばの部屋は対戦中です。別のあいことばを使ってください"
+      :"この部屋は対戦中です"});
+    return null;
+  }
+  if(o.seats.length>=ROOM_MAX){
+    sendMsg(conn,{t:"reject",reason:o.kind==="private"
+      ?"そのあいことばの部屋は満員です。別のあいことばを使ってください"
+      :"この部屋は満員です"});
+    return null;
+  }
+  var seat={sessionId:fromSession,type:"human",
+    name:sanitizePeerName(msg.name),rating:clampRating(msg.rating),
+    games:clampGames(msg.games),resumeCode:makeResumeCode(),botId:null,
+    conn:conn,connected:true,awaySince:0,lastSeen:Date.now(),
+    joinedAt:Date.now(),left:false};
+  o.seats.push(seat);o.wins.push(0);
+  if(o.kind==="rated"&&o.seats.length>=ROOM_MAX)startGame(o);
+  else broadcastLobby(o);
+  return seat;
+}
+function hostOnGuestMessage(o,seat,msg){
+  var idx=o.seats.indexOf(seat);
+  switch(msg.t){
+    case "ping":sendMsg(seat.conn,{t:"pong"});break;
+    case "pong":break;
+    case "guess":
+      if(o.state)hostApplyResult(o,
+        applyGuess(o.state,idx,msg.target,msg.index,msg.num),1000);
+      break;
+    case "stop":
+      if(o.state)hostApplyResult(o,applyStop(o.state,idx),0);
+      break;
+    case "resign":
+      if(o.state)hostApplyResult(o,applyResign(o.state,idx),0);
+      break;
+    case "leave":handleSeatLeave(o,seat);break;
+  }
+}
+function handleSeatLeave(o,seat){
+  var idx=o.seats.indexOf(seat);
+  if(idx<0)return;
+  if(o.phase==="waiting"){
+    o.seats.splice(idx,1);o.wins.splice(idx,1);
+    broadcastLobby(o);
     return;
   }
-  /* fresh guest: start the game */
-  o.conn=conn;o.oppName=guestName;o.names=[o.myName,guestName];
-  o.guestResumeCode=makeResumeCode();
-  o.wins=[0,0];
-  if(o.kind==="rated")beginRatedSnapshot(o,msg.rating,msg.games);
-  o.state=newGame(Math.random()<0.5?0:1);
-  o.phase="playing";o.lastSeen=Date.now();o.disconnectAt=0;
-  publishRoomPresence(o);
-  publishGone(o.peerId);
-  sendMsg(conn,{t:"welcome",resumeCode:o.guestResumeCode,
-    rating:ratingStore.rating,games:ratingStore.games,
-    view:makeView(o.state,1,o.wins,o.names)});
-  S.view=null;S.suspense=null;S.resignConfirm=false;S.exitConfirm=false;
-  setView(makeView(o.state,0,o.wins,o.names),1000);
-}
-function hostApply(o,result){
-  if(!result.ok){o.error=result.error;render();return;}
-  var prev=o.state;
-  if(prev.phase!=="finished"&&result.state.phase==="finished"&&result.state.winner!==null){
-    o.wins[result.state.winner]+=1;
-  }
-  o.state=result.state;o.error=null;
-  sendMsg(o.conn,{t:"view",view:makeView(o.state,1,o.wins,o.names)});
-  setView(makeView(o.state,0,o.wins,o.names),1000);
-}
-function hostOnGuestMessage(o,msg){
-  if(!o.state)return;
-  switch(msg.t){
-    case "ping":sendMsg(o.conn,{t:"pong"});break;
-    case "pong":break;
-    case "guess":hostApply(o,applyGuess(o.state,1,msg.index,msg.num));break;
-    case "stop":hostApply(o,applyStop(o.state,1));break;
-    case "resign":hostApply(o,applyResign(o.state,1));break;
-    case "rematch":
-      if(o.state.phase==="finished")hostRematch(o);
-      break;
-    case "leave":
-      if(o.state.phase!=="finished")settleRatedOnline(o,true);
-      closeRoom(o,"相手が部屋を出たため、この部屋での対戦は終了しました。もう一度対戦する場合は、メニューから部屋を作り直してください",false);
-      break;
+  seat.left=true;seat.connected=false;seat.awaySince=Date.now();
+  if(o.state&&o.state.phase!=="finished"&&o.state.alive[idx]){
+    hostApplyResult(o,applyForfeit(o.state,idx,"leave"),0);
+  }else{
+    broadcastAway(o);
   }
 }
-function hostRematch(o){
-  var first=o.state.firstPlayer===0?1:0;
-  o.state=newGame(first);o.error=null;
-  S.resignConfirm=false;
-  sendMsg(o.conn,{t:"view",view:makeView(o.state,1,o.wins,o.names)});
-  setView(makeView(o.state,0,o.wins,o.names),1000);
-}
-function hostAction(action,index,num){
-  var o=S.online;
-  if(!o||!o.state)return;
-  if(action==="guess")hostApply(o,applyGuess(o.state,0,index,num));
-  else if(action==="stop")hostApply(o,applyStop(o.state,0));
-  else if(action==="resign")hostApply(o,applyResign(o.state,0));
-  else if(action==="rematch"&&o.state.phase==="finished")hostRematch(o);
-}
-
-/* ---- private (passphrase) rooms over MQTT relay ----
-   The passphrase hash names a topic set on the public brokers. The host
-   announces its presence there; a guest who sees a waiting host joins it,
-   and if nobody is waiting the presser becomes the host. Game messages
-   (the guest's masked view and the guest's actions only; the host's
-   face-down numbers are never sent) are relayed through every broker we
-   can reach, deduplicated by message id, so the two sides meet even if
-   one broker is unreachable from one network. This avoids depending on
-   a direct WebRTC connection, which fails between some networks.
-   PeerJS remains as a fallback when no broker can be reached at all. */
+/* ---- transport (all brokers, mirrored, deduplicated) ---- */
 function destroyTransport(o){
   if(o&&o.transport){var t=o.transport;o.transport=null;t.destroy();}
 }
 function destroyTransportDelayed(o){
   if(o&&o.transport){
     var t=o.transport;o.transport=null;
-    /* announce departure (and clear our retained presence if we were
-       the host) before the sockets go away */
     t.publishGone();
     setTimeout(function(){t.destroy();},700);
   }
 }
 function publishRoomPresence(o){
-  if(o&&o.transport&&o.role==="host"&&o.phase!=="closed"){
-    o.transport.publishPresence(o.state?"playing":"waiting");
+  if(o&&o.transport&&o.role==="host"&&o.phase!=="closed"&&!o.discovery){
+    var state=o.state?"playing":(o.seats.length>=ROOM_MAX?"full":"waiting");
+    o.transport.publishPresence(state,{
+      seats:o.seats.length,createdAt:o.createdAt,kind:o.kind,
+      hostName:o.myName,avgRating:avgSeatRating(o)});
   }
 }
-/* Connection status line for the waiting / connecting screens, so it
-   is visible whether the relay brokers are reachable at all and which
-   ones connected (both sides must share at least one). */
 function connStatusHTML(o){
   var states=o&&o.transport?o.transport.brokerStates()
     :mqttClients.map(function(c){
         return{name:c._arugoBrokerName,connected:!!c._arugoConnected};
       });
-  if(states.length===0){
-    return '仲介サーバーに接続しています…';
-  }
+  if(states.length===0)return '仲介サーバーに接続しています…';
   var parts=states.map(function(b){
     return b.name+(b.connected?" 接続済み":" 接続中…");
   });
   if(!states.some(function(b){return b.connected;})){
     return '仲介サーバーに接続できていません（'+parts.join(" · ")+'）。通信環境を確認してください';
   }
-  return '仲介サーバー接続済み（'+parts.join(" · ")+'）· 相手を探しています';
+  return '仲介サーバー接続済み（'+parts.join(" · ")+'）';
 }
 function refreshConnStatus(o){
   var el=document.getElementById("connStatus");
   if(el&&S.online===o)el.textContent=connStatusHTML(o);
 }
 function makeMqttConn(o,targetSessionId,topic){
-  var conn={open:true,_handlers:{},_closed:false,
+  var conn={open:true,_handlers:{},_closed:false,_peerSessionId:targetSessionId,
     on:function(ev,fn){
       (conn._handlers[ev]=conn._handlers[ev]||[]).push(fn);
     },
@@ -2575,8 +3106,8 @@ function makeMqttConn(o,targetSessionId,topic){
     }};
   return conn;
 }
-function createRoomTransport(o,peerId){
-  var base="arugo-url-v1/room/"+peerId.replace(/^arugo-url-/,"");
+function createRoomTransport(o,roomKey){
+  var base="arugo-url-v1/room/"+roomKey.replace(/^arugo-url-/,"");
   var topics={presence:base+"/presence",toHost:base+"/to-host",toGuest:base+"/to-guest"};
   var counter=0,seen={},seenCount=0;
   var transport={clients:[],connectedCount:0,onConnect:null,destroyed:false,
@@ -2593,25 +3124,17 @@ function createRoomTransport(o,peerId){
         }
       });
     },
-    publishPresence:function(state){
-      /* The host's presence is also retained, so a guest who arrives
-         later learns about the room immediately on subscribing, even
-         between the host's periodic re-announcements. Seekers do not
-         retain (they would overwrite the host's retained presence).
-         Receivers judge retained presence by its timestamp, so a
-         stale retained record from a room that already closed is
-         ignored. */
-      var retain=(state==="waiting"||state==="playing");
-      transport.publishRaw(topics.presence,
-        {mid:o.sessionId+"-p"+(++counter),from:o.sessionId,state:state,ts:Date.now()},
-        1,retain);
+    publishPresence:function(state,extra){
+      var retain=(state==="waiting"||state==="playing"||state==="full");
+      var payload={mid:o.sessionId+"-p"+(++counter),from:o.sessionId,
+        state:state,ts:Date.now()};
+      if(extra)Object.keys(extra).forEach(function(k){payload[k]=extra[k];});
+      transport.publishRaw(topics.presence,payload,1,retain);
     },
     publishGone:function(){
       transport.publishRaw(topics.presence,
         {mid:o.sessionId+"-p"+(++counter),from:o.sessionId,state:"gone",ts:Date.now()},1,false);
-      if(o.role==="host"){
-        /* clear the retained host presence so later arrivals do not
-           chase a room that no longer exists */
+      if(o.role==="host"&&!o.discovery){
         transport.publishRaw(topics.presence,"",1,true);
       }
     },
@@ -2634,48 +3157,43 @@ function createRoomTransport(o,peerId){
     transport.connectedCount=n;
     refreshConnStatus(o);
     if(n>0&&was===0&&transport.onConnect)transport.onConnect();
-    if(n===0&&was>0&&o.role==="guest"&&o.phase==="playing"&&o.conn&&!o.intentionalLeave){
-      /* every broker dropped: treat like a connection loss; the guest
-         reconnect loop re-hellos once a broker is back */
-      if(!o.disconnectAt)o.disconnectAt=Date.now();
-      render();
-      guestScheduleReconnect(o);
+    if(n===0&&was>0&&o.role==="guest"&&o.welcomed&&!o.intentionalLeave){
+      if(!o.lastHostSeen)o.lastHostSeen=Date.now();
     }
   }
   function route(topic,text,packet){
     if(transport.destroyed||o.phase==="closed"||o.intentionalLeave)return;
-    if(text.length>65536)return;
-    if(text==="")return; /* retained presence cleared */
+    if(text.length>131072)return;
+    if(text==="")return;
     var env;
     try{env=JSON.parse(text);}catch(e){return;}
     if(!env||typeof env.from!=="string"||env.from===o.sessionId)return;
     if(typeof env.mid!=="string"||seen[env.mid])return;
     seen[env.mid]=Date.now();seenCount+=1;
-    if(seenCount>400){
+    if(seenCount>600){
       var cutoff=Date.now()-120000;
       Object.keys(seen).forEach(function(k){if(seen[k]<cutoff)delete seen[k];});
       seenCount=Object.keys(seen).length;
     }
     if(topic===topics.presence){
-      if(["seeking","waiting","playing","gone"].indexOf(env.state)<0)return;
+      if(["seeking","waiting","playing","full","gone"].indexOf(env.state)<0)return;
       var now=Date.now();
       var retained=!!(packet&&packet.retain);
-      /* Live presence is fresh by definition. Retained presence is
-         judged by the sender's timestamp (clamped against clock skew):
-         a record older than 8 seconds is a leftover from a closed
-         room and must not trigger a join or a "対戦中" error. */
       var ts=now;
       if(retained){
         ts=typeof env.ts==="number"?Math.min(env.ts,now):0;
         if(now-ts>8000)return;
       }
-      if(o.onPresence)o.onPresence({from:env.from,state:env.state,ts:ts,retained:retained});
+      if(o.onPresence)o.onPresence({from:env.from,state:env.state,ts:ts,
+        retained:retained,seats:env.seats,createdAt:env.createdAt,
+        kind:env.kind,hostName:env.hostName,avgRating:env.avgRating});
       return;
     }
     var msg=env.msg;
     if(!msg||typeof msg!=="object"||typeof msg.t!=="string")return;
+    msg._from=env.from;
     if(topic===topics.toHost){
-      if(o.role!=="host")return;
+      if(o.role!=="host"||o.discovery)return;
       if(env.to&&env.to!==o.sessionId)return;
       o.hostConns=o.hostConns||{};
       var conn=o.hostConns[env.from];
@@ -2689,7 +3207,7 @@ function createRoomTransport(o,peerId){
     }else if(topic===topics.toGuest){
       if(o.role!=="guest"||o.discovery)return;
       if(env.to&&env.to!==o.sessionId)return;
-      if(o.conn&&!o.conn._closed)o.conn.emit("data",msg);
+      guestOnMessage(o,msg);
     }
   }
   BROKERS.forEach(function(broker,index){
@@ -2698,8 +3216,6 @@ function createRoomTransport(o,peerId){
       client=mqtt.connect(broker.url,{
         clientId:"arugo-room-"+o.sessionId+"-"+index+"-"+Math.random().toString(36).slice(2,8),
         connectTimeout:8000,reconnectPeriod:3000,clean:true,keepalive:20,
-        /* if this socket drops ungracefully, the broker announces our
-           departure for us */
         will:{topic:topics.presence,qos:1,retain:false,
           payload:JSON.stringify({mid:o.sessionId+"-will-"+index,
             from:o.sessionId,state:"gone",ts:Date.now()})}
@@ -2714,10 +3230,9 @@ function createRoomTransport(o,peerId){
         try{client.subscribe(t,{qos:1});}catch(e){}
       });
       recount();
-      /* announce ourselves on the newly connected broker right away */
       if(o.discovery)transport.publishPresence("seeking");
       else if(o.role==="host")publishRoomPresence(o);
-      else if(o.role==="guest"&&o.phase==="connecting")sendPrivateHello(o);
+      else if(o.role==="guest")sendHello(o);
     });
     client.on("message",function(topic,payload,packet){
       route(topic,payload.toString(),packet);
@@ -2729,92 +3244,305 @@ function createRoomTransport(o,peerId){
   transport.topics=topics;
   return transport;
 }
-function sendPrivateHello(o){
-  if(o.conn&&!o.conn._closed){
-    sendMsg(o.conn,{t:"hello",name:o.myName,resumeCode:o.myResumeCode||"",kind:o.kind,
-      rating:ratingStore.rating,games:ratingStore.games});
+function setupTransport(o,roomKey){
+  if(typeof mqtt==="undefined"){
+    o.transport=null;
+    return;
+  }
+  o.transport=createRoomTransport(o,roomKey);
+}
+/* ---- guest side ---- */
+function sendHello(o){
+  if(o.role!=="guest"||o.discovery||!o.hostSessionId||!o.transport)return;
+  if(!o.conn||o.conn._closed||o.conn._peerSessionId!==o.hostSessionId){
+    o.conn=makeMqttConn(o,o.hostSessionId,o.transport.topics.toHost);
+  }
+  o.lastHelloAt=Date.now();
+  sendMsg(o.conn,{t:"hello",name:o.myName,
+    resumeCode:o.myResumeCode||"",kind:o.kind,
+    rating:ratingStore.rating,games:ratingStore.games});
+}
+function guestOnMessage(o,msg){
+  if(S.online!==o||o.role!=="guest")return;
+  if(msg._from&&o.hostSessionId&&msg._from!==o.hostSessionId
+    &&msg.t!=="migrate")return;
+  o.lastHostSeen=Date.now();
+  switch(msg.t){
+    case "lobby": {
+      o.welcomed=true;
+      if(o.joinTimeout){clearTimeout(o.joinTimeout);o.joinTimeout=null;}
+      o.seats=msg.seats||[];
+      o.createdAt=msg.createdAt||o.createdAt;
+      o.waitingSince=msg.waitingSince||o.waitingSince;
+      o.isSuccessor=!!msg.successor;
+      if(msg.resumeCode)o.myResumeCode=msg.resumeCode;
+      o.phase="waiting";o.state=null;o.rated=null;
+      S.view=null;S.suspense=null;S.actionPending=false;
+      S.connecting=null;S.screen="online";
+      S.resignConfirm=false;S.exitConfirm=false;
+      startOnlineTimers(o);
+      render();
+      break;
+    }
+    case "view": {
+      o.welcomed=true;
+      if(o.joinTimeout){clearTimeout(o.joinTimeout);o.joinTimeout=null;}
+      o.isSuccessor=!!msg.successor;
+      if(msg.resumeCode)o.myResumeCode=msg.resumeCode;
+      o.phase="playing";S.actionPending=false;
+      if(o.pendingTimer){clearTimeout(o.pendingTimer);o.pendingTimer=null;}
+      S.connecting=null;S.screen="online";
+      startOnlineTimers(o);
+      setView(msg.view,msg.suspenseMs||1000);
+      break;
+    }
+    case "sync":
+      o.sync=msg.sync;
+      o.isSuccessor=true;
+      break;
+    case "away":
+      if(S.view&&msg.away){
+        S.view.players.forEach(function(pl,i){pl.away=!!msg.away[i];});
+        render();
+      }else if(o.phase==="waiting"&&msg.away){
+        o.seats.forEach(function(seat,i){seat.away=!!msg.away[i];});
+        render();
+      }
+      break;
+    case "ping":sendMsg(o.conn,{t:"pong"});break;
+    case "pong":break;
+    case "migrate": {
+      if(msg.sync&&msg.newHostSessionId===o.sessionId){
+        becomeHostFromSync(o,msg.sync);
+      }else if(msg.newHostSessionId){
+        o.hostSessionId=msg.newHostSessionId;
+        o.lastHostSeen=Date.now();
+        o.sync=null;o.isSuccessor=false;
+        S.notice="ホストが交代しました";
+        sendHello(o);
+        render();
+      }
+      break;
+    }
+    case "reject":
+      if(!o.welcomed)joinFailed(o,msg.reason||"この部屋には入れませんでした",o.onFail);
+      break;
+    case "error":
+      o.error=msg.reason||null;S.actionPending=false;render();
+      break;
   }
 }
+function becomeHostFromSync(o,sync){
+  sync=sync||o.sync;
+  if(!sync||S.online!==o)return false;
+  o.role="host";o.discovery=false;
+  o.hostSessionId=o.sessionId;o.tookOver=true;
+  o.createdAt=sync.createdAt||o.createdAt;
+  o.waitingSince=sync.waitingSince||Date.now();
+  o.turnDeadline=sync.turnDeadline||0;
+  o.firstPlayerNext=sync.firstPlayerNext;
+  o.wins=(sync.wins||[]).slice();
+  o.state=sync.state||null;
+  o.seats=(sync.seats||[]).map(function(seat){
+    var isMe=seat.sessionId===o.sessionId;
+    return{sessionId:seat.sessionId,type:seat.type,name:seat.name,
+      rating:seat.rating,games:seat.games||0,resumeCode:seat.resumeCode,
+      botId:seat.botId||null,conn:null,connected:isMe,
+      awaySince:isMe?0:(seat.awaySince||Date.now()),
+      lastSeen:seat.lastSeen||Date.now(),joinedAt:seat.joinedAt||0,
+      left:!!seat.left};
+  });
+  if(mySeatIndex(o)<0)return false;
+  o.seats.forEach(function(seat){
+    if(seat.type==="bot"&&seat.botId){
+      var bot=botById(seat.botId);
+      if(bot)bot.busy=true;
+    }else if(seat.type==="human"&&seat.sessionId!==o.sessionId
+      &&o.transport){
+      seat.conn=makeMqttConn(o,seat.sessionId,o.transport.topics.toGuest);
+    }
+  });
+  o.phase=o.state?"playing":"waiting";
+  o.sync=null;o.isSuccessor=false;o.welcomed=true;
+  if(o.joinTimeout){clearTimeout(o.joinTimeout);o.joinTimeout=null;}
+  S.connecting=null;S.screen="online";S.actionPending=false;
+  S.notice="ホストになりました";
+  startOnlineTimers(o);
+  o.seats.forEach(function(seat){
+    if(seat.type==="human"&&seat.sessionId!==o.sessionId&&seat.conn)
+      sendMsg(seat.conn,{t:"migrate",newHostSessionId:o.sessionId});
+  });
+  publishRoomPresence(o);
+  publishLobbyPresence(o);
+  if(o.state){
+    if(o.state.phase!=="finished"&&!o.turnDeadline)
+      o.turnDeadline=Date.now()+TURN_LIMIT_MS;
+    broadcastView(o,0);
+  }else{
+    S.view=null;S.suspense=null;
+    broadcastLobby(o);
+  }
+  return true;
+}
+function joinFailed(o,message,onFail){
+  stopOnlineTimers(o);
+  destroyTransport(o);
+  if(S.online===o)S.online=null;
+  S.connecting=null;
+  if(onFail){onFail(message);return;}
+  S.menuError=message;S.screen="menu";render();
+}
+/* ---- room creation / joining ---- */
+function makeMySeat(o){
+  o.myResumeCode=makeResumeCode();
+  return{sessionId:o.sessionId,type:"human",name:o.myName,
+    rating:ratingStore.rating,games:ratingStore.games,
+    resumeCode:o.myResumeCode,botId:null,conn:null,connected:true,
+    awaySince:0,lastSeen:Date.now(),joinedAt:Date.now(),left:false};
+}
+function createRoom(kind,passphrase,waitingSince){
+  var o=newOnlineBase("host",kind);
+  o.passphrase=passphrase||"";
+  o.hostSessionId=o.sessionId;
+  o.createdAt=Date.now();
+  o.waitingSince=waitingSince||Date.now();
+  o.phase="waiting";
+  o.seats=[makeMySeat(o)];
+  o.wins=[0];
+  S.online=o;S.screen="online";S.connecting=null;
+  S.view=null;S.suspense=null;S.resignConfirm=false;S.exitConfirm=false;
+  S.notice=null;
+  var begin=function(roomId){
+    if(S.online!==o)return;
+    o.roomId=roomId;
+    setupTransport(o,roomId);
+    o.onPresence=function(p){hostOnPresence(o,p);};
+    startOnlineTimers(o);
+    publishRoomPresence(o);
+    publishLobbyPresence(o);
+    render();
+  };
+  if(kind==="private"){
+    render();
+    hashPassphrase(passphrase).then(begin);
+  }else{
+    begin(kind+"-"+randomToken(12).toLowerCase());
+  }
+  return o;
+}
+function hostOnPresence(o,p){
+  if(S.online!==o)return;
+  if(p.state==="gone"){
+    if(o.seenHosts[p.from])o.seenHosts[p.from].state="gone";
+    return;
+  }
+  o.seenHosts[p.from]={state:p.state,ts:p.ts,createdAt:p.createdAt};
+  if(o.role==="guest"){
+    /* a new host for our room (migration): follow it */
+    if(!o.discovery&&p.from!==o.hostSessionId
+      &&(p.state==="waiting"||p.state==="playing"||p.state==="full")
+      &&(!o.createdAt||!p.createdAt||p.createdAt===o.createdAt)){
+      o.hostSessionId=p.from;
+      o.lastHostSeen=Date.now();
+      o.sync=null;o.isSuccessor=false;
+      sendHello(o);
+    }else if(p.from===o.hostSessionId){
+      o.lastHostSeen=Date.now();
+    }
+    return;
+  }
+  if(o.role!=="host"||o.discovery)return;
+  if(p.createdAt&&o.createdAt&&p.createdAt===o.createdAt
+    &&p.from!==o.sessionId
+    &&(p.state==="waiting"||p.state==="playing"||p.state==="full")){
+    /* Our successor took over while we were away: step down and
+       rejoin our own seat as a guest. */
+    freeSeatBots(o);
+    if(o.botTimer){clearTimeout(o.botTimer);o.botTimer=null;}
+    o.role="guest";o.hostSessionId=p.from;
+    o.state=null;o.seats=[];o.sync=null;o.isSuccessor=false;
+    o.phase="connecting";o.connectLabel="部屋に戻っています…";
+    o.lastHostSeen=Date.now();
+    S.notice="ホストが交代しました";
+    sendHello(o);
+    render();
+    return;
+  }
+  if(o.kind==="private"&&o.phase==="waiting"&&!o.state){
+    if(p.state==="seeking"&&Date.now()-o.lastPresenceReply>400){
+      o.lastPresenceReply=Date.now();publishRoomPresence(o);
+    }else if(p.state==="waiting"&&o.seats.length===1
+      &&p.createdAt&&p.createdAt<o.createdAt){
+      /* simultaneous hosts for one passphrase: the earlier room wins */
+      var pass=o.passphrase;
+      leaveOnline(false);
+      S.connecting="private";S.screen="online";render();
+      privateMatch(pass,"");
+    }
+  }
+}
+function joinRoom(kind,roomId,passphrase,resumeCode,onFail,waitingSince){
+  var o=newOnlineBase("guest",kind);
+  o.roomId=roomId;o.passphrase=passphrase||"";
+  o.myResumeCode=resumeCode||null;
+  o.resumeWanted=!!resumeCode;
+  o.onFail=onFail||null;
+  o.waitingSince=waitingSince||0;
+  o.connectLabel="部屋に入っています…";
+  S.online=o;S.screen="online";render();
+  setupTransport(o,roomId);
+  o.onPresence=function(p){
+    if(p.state==="gone"){
+      if(o.seenHosts[p.from])o.seenHosts[p.from].state="gone";
+      return;
+    }
+    o.seenHosts[p.from]={state:p.state,ts:p.ts,createdAt:p.createdAt};
+    hostOnPresence(o,p);
+    if(!o.welcomed&&!o.hostSessionId
+      &&(p.state==="waiting"||p.state==="playing"||p.state==="full")){
+      o.hostSessionId=p.from;
+      o.lastHostSeen=Date.now();
+      sendHello(o);
+    }
+  };
+  startOnlineTimers(o);
+  o.joinTimeout=setTimeout(function(){
+    if(S.online!==o||o.welcomed)return;
+    joinFailed(o,kind==="private"
+      ?"そのあいことばの部屋が見つかりません。あいことばを確認して、もう一度試してください"
+      :"その部屋に入れませんでした。相手が待機をやめたのかもしれません",onFail);
+  },20000);
+  return o;
+}
 function becomePrivateHost(o){
-  o.discovery=false;o.role="host";o.names=[o.myName,""];
-  o.phase="waiting";o.waitingSince=Date.now();
-  o.waitingLabel="あいことば「"+o.passphrase+"」で相手を待っています。相手に同じあいことばを伝えてね";
+  o.discovery=false;o.role="host";o.hostSessionId=o.sessionId;
+  o.createdAt=Date.now();o.waitingSince=Date.now();
+  o.phase="waiting";o.seats=[makeMySeat(o)];o.wins=[0];
   if(o.discoveryTimer){clearInterval(o.discoveryTimer);o.discoveryTimer=null;}
+  if(o.joinTimeout){clearTimeout(o.joinTimeout);o.joinTimeout=null;}
+  o.onPresence=function(p){hostOnPresence(o,p);};
   S.connecting=null;S.screen="online";
   S.view=null;S.suspense=null;S.resignConfirm=false;S.exitConfirm=false;
   startOnlineTimers(o);
   publishRoomPresence(o);
   render();
 }
-function becomePrivateGuest(o,hostSessionId){
-  if(o.role==="host"&&o.transport)o.transport.publishGone();
-  o.discovery=false;o.role="guest";o.hostSessionId=hostSessionId;
-  o.phase="connecting";o.connectLabel="部屋に入っています…";
-  if(o.discoveryTimer){clearInterval(o.discoveryTimer);o.discoveryTimer=null;}
-  if(o.presenceTimer){clearInterval(o.presenceTimer);o.presenceTimer=null;}
-  var conn=makeMqttConn(o,hostSessionId,o.transport.topics.toHost);
-  o.conn=conn;
-  var guestSince=Date.now();
-  guestWireConn(o,conn,function(){
-    if(o.helloTimer){clearInterval(o.helloTimer);o.helloTimer=null;}
-    if(o.joinTimeout){clearTimeout(o.joinTimeout);o.joinTimeout=null;}
-  },null);
-  sendPrivateHello(o);
-  if(o.helloTimer)clearInterval(o.helloTimer);
-  o.helloTimer=setInterval(function(){
-    if(S.online!==o||o.phase!=="connecting"){
-      clearInterval(o.helloTimer);o.helloTimer=null;return;
-    }
-    var seen=o.seenHosts[o.hostSessionId];
-    var lastSeen=seen?seen.ts:guestSince;
-    if(o.transport&&o.transport.connectedCount>0
-      &&Date.now()-guestSince>7000&&Date.now()-lastSeen>5000){
-      /* The host stopped announcing itself (it left, or we only saw a
-         stale retained presence): take over as host and wait instead
-         of erroring out, unless we are trying to resume a game. */
-      if(o.myResumeCode){
-        joinFailed(o,"そのあいことばの部屋が見つかりません。相手が離れたのかもしれません。もう一度試してください",null);
-      }else{
-        if(o.helloTimer){clearInterval(o.helloTimer);o.helloTimer=null;}
-        if(o.joinTimeout){clearTimeout(o.joinTimeout);o.joinTimeout=null;}
-        if(o.conn){try{o.conn.close();}catch(e){}o.conn=null;}
-        becomePrivateHost(o);
-      }
-      return;
-    }
-    sendPrivateHello(o);
-  },1500);
-  if(o.joinTimeout)clearTimeout(o.joinTimeout);
-  o.joinTimeout=setTimeout(function(){
-    if(S.online!==o||o.phase!=="connecting")return;
-    var seen=o.seenHosts[o.hostSessionId];
-    if(!o.transport||o.transport.connectedCount===0){
-      joinFailed(o,"接続仲介サーバーに繋がりませんでした。通信環境を確認して、もう一度試してください",null);
-    }else if(seen&&Date.now()-seen.ts<4000){
-      joinFailed(o,"部屋は見つかりましたが、相手とつながりませんでした。もう一度試してください",null);
-    }else{
-      joinFailed(o,"そのあいことばの部屋が見つかりません。あいことばを確認して、もう一度試してください",null);
-    }
-  },25000);
-  S.screen="online";render();
-}
 function privateMatch(passphrase,resumeCode){
-  if(typeof mqtt==="undefined"){
-    peerPrivateMatch(passphrase,resumeCode);
-    return;
-  }
   var o=newOnlineBase("guest","private");
   o.passphrase=passphrase;o.myResumeCode=resumeCode||null;
+  o.resumeWanted=!!resumeCode;
   o.discovery=true;o.connectLabel="あいことばの部屋を探しています…";
-  o.names=[o.myName,""];
   S.online=o;S.screen="online";render();
-  hashPassphrase(passphrase).then(function(peerId){
+  hashPassphrase(passphrase).then(function(roomId){
     if(S.online!==o)return;
-    o.peerId=peerId;o.hostPeerId=peerId;
-    var transport=createRoomTransport(o,peerId);
-    o.transport=transport;
+    o.roomId=roomId;
+    setupTransport(o,roomId);
+    if(!o.transport){
+      joinFailed(o,"接続仲介サーバーに繋がりませんでした。通信環境を確認して、もう一度試してください",null);
+      return;
+    }
     var startedAt=Date.now(),firstConnectAt=0,decided=false,collectUntil=0;
-    transport.onConnect=function(){
+    o.transport.onConnect=function(){
       if(!firstConnectAt)firstConnectAt=Date.now();
     };
     function freshHosts(state){
@@ -2823,6 +3551,32 @@ function privateMatch(passphrase,resumeCode){
         var h=o.seenHosts[id];
         return h.state===state&&now-h.ts<4500;
       }).sort();
+    }
+    function joinHost(hostSessionId){
+      decided=true;
+      o.discovery=false;o.hostSessionId=hostSessionId;
+      o.phase="connecting";o.connectLabel="部屋に入っています…";
+      o.connectSince=Date.now();o.lastHostSeen=Date.now();
+      if(o.discoveryTimer){clearInterval(o.discoveryTimer);o.discoveryTimer=null;}
+      o.onPresence=function(p){
+        if(p.state==="gone"){
+          if(o.seenHosts[p.from])o.seenHosts[p.from].state="gone";
+          return;
+        }
+        o.seenHosts[p.from]={state:p.state,ts:p.ts,createdAt:p.createdAt};
+        hostOnPresence(o,p);
+      };
+      startOnlineTimers(o);
+      sendHello(o);
+      o.joinTimeout=setTimeout(function(){
+        if(S.online!==o||o.welcomed)return;
+        if(!o.transport||o.transport.connectedCount===0){
+          joinFailed(o,"接続仲介サーバーに繋がりませんでした。通信環境を確認して、もう一度試してください",null);
+        }else{
+          joinFailed(o,"部屋は見つかりましたが、相手とつながりませんでした。もう一度試してください",null);
+        }
+      },25000);
+      render();
     }
     function fail(message){
       if(o.phase==="closed"||o.phase==="playing")return;
@@ -2835,88 +3589,39 @@ function privateMatch(passphrase,resumeCode){
         if(o.seenHosts[p.from])o.seenHosts[p.from].state="gone";
         return;
       }
-      o.seenHosts[p.from]={state:p.state,ts:p.ts};
-      if(o.phase==="playing"){
-        /* answer a seeker at once so a third person is told quickly */
-        if(o.role==="host"&&p.state==="seeking"
-          &&Date.now()-(o.lastPresenceReply||0)>400){
-          o.lastPresenceReply=Date.now();publishRoomPresence(o);
-        }
-        return;
-      }
-      if(!o.discovery&&o.role==="host"&&o.phase==="waiting"&&!o.state){
-        /* another host for the same passphrase: a game already running
-           means we are the third person; a waiting host with a smaller
-           id wins the tie and we join it instead */
-        if(p.state==="playing"){
-          fail("そのあいことばの部屋は対戦中です。別のあいことばを使ってください");
-        }else if(p.state==="waiting"&&p.from<o.sessionId){
-          decided=true;
-          becomePrivateGuest(o,p.from);
-        }else if(p.state==="seeking"
-          &&Date.now()-(o.lastPresenceReply||0)>400){
-          o.lastPresenceReply=Date.now();publishRoomPresence(o);
-        }
-        return;
-      }
-      if(!o.discovery&&o.role==="guest"&&o.phase==="connecting"){
-        /* we picked a host that stepped down for a smaller one: follow */
-        if(p.state==="waiting"&&p.from!==o.hostSessionId&&p.from<o.hostSessionId){
-          o.hostSessionId=p.from;
-          if(o.conn)o.conn=makeMqttConn(o,p.from,o.transport.topics.toHost);
-          var conn=o.conn;
-          guestWireConn(o,conn,function(){
-            if(o.helloTimer){clearInterval(o.helloTimer);o.helloTimer=null;}
-            if(o.joinTimeout){clearTimeout(o.joinTimeout);o.joinTimeout=null;}
-          },null);
-          sendPrivateHello(o);
-        }
-        return;
-      }
+      o.seenHosts[p.from]={state:p.state,ts:p.ts,createdAt:p.createdAt};
       if(!o.discovery||decided)return;
-      if(p.state==="playing"&&!resumeCode){
-        fail("そのあいことばの部屋は対戦中です。別のあいことばを使ってください");
-      }else if(p.state==="playing"&&resumeCode){
-        decided=true;
-        becomePrivateGuest(o,p.from);
+      if(p.state==="playing"||p.state==="full"){
+        if(resumeCode)joinHost(p.from);
+        else fail(p.state==="full"
+          ?"そのあいことばの部屋は満員です。別のあいことばを使ってください"
+          :"そのあいことばの部屋は対戦中です。別のあいことばを使ってください");
       }else if(p.state==="waiting"){
-        /* collect briefly so simultaneous hosts resolve to one */
         if(!collectUntil)collectUntil=Date.now()+500;
       }
     };
-    transport.publishPresence("seeking");
-    o.presenceTimer=setInterval(function(){
-      if(o.discovery&&S.online===o)transport.publishPresence("seeking");
-    },600);
+    o.transport.publishPresence("seeking");
+    startOnlineTimers(o);
     o.discoveryTimer=setInterval(function(){
       if(S.online!==o||decided||!o.discovery){
         clearInterval(o.discoveryTimer);o.discoveryTimer=null;return;
       }
       var now=Date.now();
-      if(transport.connectedCount>0&&!firstConnectAt)firstConnectAt=now;
+      if(o.transport.connectedCount>0&&!firstConnectAt)firstConnectAt=now;
       if(!firstConnectAt){
-        if(now-startedAt>10000){
-          /* no broker reachable at all: fall back to PeerJS */
-          decided=true;
-          leaveOnline(false);
-          S.connecting="private";S.screen="online";render();
-          peerPrivateMatch(passphrase,resumeCode);
+        if(now-startedAt>12000){
+          fail("接続仲介サーバーに繋がりませんでした。通信環境を確認して、もう一度試してください");
         }
         return;
       }
       var waiting=freshHosts("waiting");
       if(waiting.length>0&&collectUntil&&now>=collectUntil){
-        decided=true;
-        becomePrivateGuest(o,waiting[0]);
+        joinHost(waiting[0]);
         return;
       }
       var decideAt=Math.max(startedAt+4000,firstConnectAt+3000);
       if(now<decideAt)return;
-      if(waiting.length>0){
-        decided=true;
-        becomePrivateGuest(o,waiting[0]);
-        return;
-      }
+      if(waiting.length>0){joinHost(waiting[0]);return;}
       if(resumeCode){
         if(now-startedAt>15000){
           fail("そのあいことばの部屋が見つかりません。再入室コードとあいことばを確認してください");
@@ -2926,221 +3631,146 @@ function privateMatch(passphrase,resumeCode){
       var seekers=freshHosts("seeking");
       decided=true;
       if(seekers.length>0&&seekers[0]<o.sessionId){
-        /* pressed at the same time: the smaller id hosts, we join */
-        becomePrivateGuest(o,seekers[0]);
+        joinHost(seekers[0]);
       }else{
         becomePrivateHost(o);
       }
     },250);
   });
 }
-/* PeerJS fallback for passphrase rooms, used only when no MQTT broker
-   can be reached: join if the room exists, otherwise host it. */
-function peerPrivateMatch(passphrase,resumeCode){
-  if(!peerAvailable())return;
-  S.connecting="private";S.screen="online";render();
-  joinRoom("private",passphrase,resumeCode,null,function(message,failType){
-    if(!resumeCode&&failType==="not-found"){
-      S.connecting="private";S.screen="online";render();
-      createRoom("private",passphrase,
-        "あいことば「"+passphrase+"」で相手を待っています。相手に同じあいことばを伝えてね");
-      return;
-    }
-    S.connecting=null;S.menuError=message;S.screen="menu";render();
-  });
-}
-
-/* ---- guest ---- */
-function joinRoom(kind,passphrase,resumeCode,hostPeerId,onFail){
-  if(!peerAvailable()){if(onFail)onFail();return;}
-  var o=newOnlineBase("guest",kind);
-  o.passphrase=passphrase||"";
-  o.myResumeCode=resumeCode||null;
-  S.online=o;
-  var connect=function(targetId){
-    if(S.online!==o)return;
-    o.hostPeerId=targetId;
-    var peer;
-    try{peer=new Peer({debug:0});}catch(e){joinFailed(o,"接続に失敗しました。もう一度試してください",onFail);return;}
-    o.peer=peer;
-    var opened=false;
-    o.joinTimeout=setTimeout(function(){
-      if(opened)return;
-      o.joinFailType=o.connOpened?"direct":"timeout";
-      joinFailed(o,kind==="private"
-        ?(o.connOpened
-          ?"部屋は見つかりましたが、相手と直接つながりませんでした。もう一度試してください"
-          :"そのあいことばの部屋が見つかりません。あいことばを確認して、もう一度試してください")
-        :"その部屋に入れませんでした。相手が待機をやめたのかもしれません",onFail);
-    },20000);
-    peer.on("open",function(){
-      if(S.online!==o)return;
-      var conn=peer.connect(targetId,{reliable:true});
-      o.conn=conn;
-      guestWireConn(o,conn,function(){opened=true;},onFail);
+function normalMatch(){
+  var rooms=lobbyRooms().filter(function(r){return (r.seats||1)<ROOM_MAX;})
+    .sort(function(a,b){
+      return (b.seats||1)-(a.seats||1)
+        ||((a.createdAt||a.firstSeen||0)-(b.createdAt||b.firstSeen||0));
     });
-    peer.on("disconnected",function(){try{peer.reconnect();}catch(e){}});
-    peer.on("error",function(err){
-      if(S.online!==o)return;
-      if(err&&err.type==="peer-unavailable"&&!opened){
-        o.joinFailType="not-found";
-        joinFailed(o,kind==="private"
-          ?"そのあいことばの部屋が見つかりません。あいことばを確認して、もう一度試してください"
-          :"その部屋に入れませんでした。相手が待機をやめたのかもしれません",onFail);
-      }else if(!opened&&o.phase==="connecting"){
-        o.joinFailType="broker";
-        joinFailed(o,"接続仲介サーバーに繋がりませんでした。通信環境を確認して、もう一度試してください",onFail);
-      }
-    });
-  };
-  if(kind==="private")hashPassphrase(passphrase).then(connect);
-  else connect(hostPeerId);
-}
-function guestWireConn(o,conn,onWelcome,onFail){
-  var welcomed=false;
-  conn.on("open",function(){
-    if(S.online!==o)return;
-    o.connOpened=true;
-    sendMsg(conn,{t:"hello",name:o.myName,resumeCode:o.myResumeCode||"",kind:o.kind,
-      rating:ratingStore.rating,games:ratingStore.games});
-  });
-  conn.on("data",function(msg){
-    if(!msg||typeof msg!=="object"||S.online!==o)return;
-    o.lastSeen=Date.now();
-    if(msg.t==="welcome"){
-      welcomed=true;
-      if(o.joinTimeout){clearTimeout(o.joinTimeout);o.joinTimeout=null;}
-      o.myResumeCode=msg.resumeCode||o.myResumeCode;
-      if(o.kind==="rated"&&!o.rated)beginRatedSnapshot(o,msg.rating,msg.games);
-      o.phase="playing";o.disconnectAt=0;S.actionPending=false;
-      S.connecting=null;S.screen="online";
-      S.resignConfirm=false;S.exitConfirm=false;
-      if(!S.view){S.suspense=null;}
-      startOnlineTimers(o);
-      if(onWelcome)onWelcome();
-      setView(msg.view,1000);
-    }else if(msg.t==="view"){
-      o.disconnectAt=0;S.actionPending=false;updateIdleBanner(o);
-      setView(msg.view,1000);
-    }else if(msg.t==="ping"){
-      sendMsg(conn,{t:"pong"});
-    }else if(msg.t==="pong"){
-      o.disconnectAt=0;updateIdleBanner(o);
-    }else if(msg.t==="reject"){
-      if(!welcomed){o.joinFailType="reject";joinFailed(o,msg.reason||"この部屋には入れませんでした",onFail);}
-    }else if(msg.t==="closed"){
-      if(msg.ratedOutcome==="win")settleRatedOnline(o,true);
-      else if(msg.ratedOutcome==="lose")settleRatedOnline(o,false);
-      closeRoom(o,msg.reason||"30秒以上放置されたため、この部屋での対戦は終了しました。もう一度対戦する場合は、メニューから部屋を作り直してください",false);
-    }else if(msg.t==="leave"){
-      if(!S.view||S.view.phase!=="finished")settleRatedOnline(o,true);
-      closeRoom(o,"相手が部屋を出たため、この部屋での対戦は終了しました。もう一度対戦する場合は、メニューから部屋を作り直してください",false);
-    }
-  });
-  conn.on("close",function(){
-    if(S.online!==o||o.intentionalLeave||o.phase==="closed")return;
-    if(o.phase==="playing"){
-      if(!o.disconnectAt)o.disconnectAt=Date.now();
-      render();
-      guestScheduleReconnect(o);
-    }
-  });
-  conn.on("error",function(){});
-}
-function guestScheduleReconnect(o){
-  if(o.reconnectTimer)return;
-  var attempt=function(){
-    o.reconnectTimer=null;
-    if(S.online!==o||o.phase!=="playing"||o.intentionalLeave)return;
-    if(o.disconnectAt&&Date.now()-o.disconnectAt>=IDLE_CLOSE_MS){checkIdle(o);return;}
-    if(o.transport){
-      if(!o.disconnectAt)return;
-      sendMsg(o.conn,{t:"hello",name:o.myName,resumeCode:o.myResumeCode||"",kind:o.kind,
-        rating:ratingStore.rating,games:ratingStore.games});
-      o.reconnectTimer=setTimeout(attempt,3000);
-      return;
-    }
-    if(o.conn&&o.conn.open)return;
-    if(!o.peer||o.peer.destroyed)return;
-    try{
-      var conn=o.peer.connect(o.hostPeerId,{reliable:true});
-      o.conn=conn;
-      guestWireConn(o,conn,null,null);
-    }catch(e){}
-    o.reconnectTimer=setTimeout(attempt,3000);
-  };
-  o.reconnectTimer=setTimeout(attempt,2500);
-}
-function joinFailed(o,message,onFail){
-  stopOnlineTimers(o);
-  destroyTransport(o);
-  if(o.peer){try{o.peer.destroy();}catch(e){}}
-  if(S.online===o)S.online=null;
-  S.connecting=null;
-  if(onFail){onFail(message,o.joinFailType);return;}
-  S.menuError=message;S.screen="menu";render();
-}
-function guestAction(action,index,num){
-  var o=S.online;
-  if(!o||!o.conn||S.actionPending)return;
-  S.actionPending=true;render();
-  if(action==="guess")sendMsg(o.conn,{t:"guess",index:index,num:num});
-  else if(action==="stop")sendMsg(o.conn,{t:"stop"});
-  else if(action==="resign")sendMsg(o.conn,{t:"resign"});
-  else if(action==="rematch")sendMsg(o.conn,{t:"rematch"});
-}
-function randomMatch(){
-  var rooms=lobbyRooms().slice();
-  /* shuffle: pick a random waiting opponent */
-  for(var i=rooms.length-1;i>0;i--){
-    var j=Math.floor(Math.random()*(i+1)),tmp=rooms[i];rooms[i]=rooms[j];rooms[j]=tmp;
-  }
   var tryNext=function(idx){
     if(idx>=rooms.length){
-      /* nobody waiting: host a room; a human who arrives within 5s is
-         matched first, otherwise a random free bot starts */
-      S.connecting="random";
-      createRoom("public","","ランダムマッチで相手を待っています",0,true);
+      createRoom("public","");
       return;
     }
-    S.connecting="random";render();
-    joinRoom("public","","",rooms[idx].id,function(){
+    S.connecting="normal";render();
+    joinRoom("public",rooms[idx].id,"","",function(){
       S.triedRooms[rooms[idx].id]=Date.now();
-      /* that room vanished: try the next waiting player */
       tryNext(idx+1);
     });
   };
   tryNext(0);
 }
 function ratedMatch(){
-  /* closest rating first, within the starting tolerance; if nobody is
-     close enough yet, host a rated room and let the tolerance widen */
+  var pressAt=Date.now();
   var rooms=ratedRooms().filter(function(r){
-    return Math.abs(r.rating-ratingStore.rating)<=ratedTolerance(0);
+    return (r.seats||1)<ROOM_MAX
+      &&Math.abs((r.avgRating||r.rating||1500)-ratingStore.rating)
+        <=ratedTolerance(0);
   }).sort(function(a,b){
-    return Math.abs(a.rating-ratingStore.rating)-Math.abs(b.rating-ratingStore.rating);
+    return (b.seats||1)-(a.seats||1)
+      ||Math.abs((a.avgRating||a.rating||1500)-ratingStore.rating)
+       -Math.abs((b.avgRating||b.rating||1500)-ratingStore.rating);
   });
   var tryNext=function(idx){
     if(idx>=rooms.length){
-      S.connecting="rated";
-      createRoom("rated","","レート戦の相手を待っています",0,true);
+      createRoom("rated","",pressAt);
       return;
     }
     S.connecting="rated";render();
-    joinRoom("rated","","",rooms[idx].id,function(){
+    joinRoom("rated",rooms[idx].id,"","",function(){
       S.triedRooms[rooms[idx].id]=Date.now();
       tryNext(idx+1);
-    });
+    },pressAt);
   };
   tryNext(0);
 }
-
-/* ================= online rendering ================= */
+/* ---- online rendering ---- */
+function seatListHTML(o){
+  var html='<ul class="seat-list" aria-label="部屋のメンバー">';
+  for(var i=0;i<ROOM_MAX;i++){
+    var seat=o.seats[i];
+    if(!seat){
+      html+='<li class="empty"><span class="sname">空き</span>'
+        +'<span class="smeta">'+(i+1)+' / '+ROOM_MAX+'</span></li>';
+      continue;
+    }
+    var isHost=seat.sessionId===o.hostSessionId;
+    var isMe=seat.sessionId===o.sessionId;
+    html+='<li'+(isMe?' class="self"':"")+'>'
+      +'<span class="sname">'+esc(seat.name)
+      +(isMe?' <span class="you-badge">あなた</span>':"")
+      +(isHost?' <span class="host-badge">ホスト</span>':"")
+      +((seat.away||seat.awaySince)?' <span class="away-badge">離席中</span>':"")
+      +'</span>'
+      +'<span class="smeta">'+(seat.rating!=null
+        ?seat.rating+" "+rankBadgeHTML(seat.rating):"")+'</span>';
+    if(o.role==="host"&&seat.type==="bot"){
+      html+='<button type="button" class="small-btn outline" data-action="remove-bot" data-index="'+i+'">外す</button>';
+    }
+    html+='</li>';
+  }
+  html+='</ul>';
+  return html;
+}
+function waitingHTML(o){
+  var isHost=o.role==="host";
+  var title=o.kind==="rated"?"レート戦"
+    :o.kind==="private"?"あいことば対戦":"通常マッチ";
+  var status;
+  if(o.kind==="rated"){
+    status=isHost
+      ?"4人そろうと自動で開始します。30秒経ったら不足分を埋めて開始します"
+      :"4人そろうか、30秒経つと開始します";
+  }else if(isHost){
+    status="あなたがホストです。ボット追加と対戦開始を操作できます（2人以上で開始）";
+  }else{
+    status="ホストの開始を待っています";
+  }
+  var html='<div class="waiting-screen">'
+    +'<p class="big-status" role="status">'+esc(status)+'</p>'
+    +'<p class="pill" id="waitingCount" role="status">'+waitingCountText(o)+'</p>'
+    +seatListHTML(o);
+  if(o.kind==="rated"){
+    var remain=Math.max(0,Math.ceil((30000-(Date.now()-o.waitingSince))/1000));
+    html+='<p class="pill" id="botCountdown" role="status">あと'+remain+'秒で不足分を埋めて開始します</p>';
+    if(isHost){
+      html+='<button type="button" class="big-btn btn-accent" data-action="bot-now">ボットと対戦（すぐ開始）</button>';
+    }
+  }else if(isHost){
+    html+='<div class="host-controls">'
+      +'<button type="button" class="big-btn btn-outline" data-action="add-bot"'
+      +(o.seats.length>=ROOM_MAX?" disabled":"")+'>ボット追加</button>'
+      +'<button type="button" class="big-btn btn-accent" data-action="start-game"'
+      +(o.seats.length<2?" disabled":"")+'>対戦開始（'+o.seats.length+'人）</button>'
+      +'</div>';
+  }
+  html+='<p class="pill" id="connStatus" role="status">'+esc(connStatusHTML(o))+'</p>'
+    +'<p class="field-note" style="text-align:center">30秒以上離れると部屋から外れます'
+    +(isHost?"。ホストが抜けたら次の人がホストになります":"")+'</p>'
+    +'<button type="button" class="big-btn btn-outline" data-action="exit">部屋を出る</button>'
+    +'</div>';
+  return gameShellHTML(title,html,"",waitingExtraHTML(o));
+}
+function waitingExtraHTML(o){
+  var extra="";
+  if(o.kind==="private"&&o.passphrase){
+    extra+='<p class="resume-line">あいことば：<span class="code">'+esc(o.passphrase)+'</span>（相手に同じあいことばを伝えてね）</p>';
+  }
+  if(o.myResumeCode&&o.kind==="private"){
+    extra+='<p class="resume-line">あなたの再入室コード：<span class="code">'+esc(o.myResumeCode)+'</span>'
+      +(o.kind==="private"?"（閉じても30秒以内なら、あいことばとこのコードで戻れます）":"")
+      +'</p>';
+  }
+  if(S.notice){
+    extra+='<div class="notice" role="status"><span>'+esc(S.notice)+'</span>'
+      +'<button type="button" data-action="dismiss-notice" aria-label="お知らせを閉じる">✕</button></div>';
+  }
+  return extra;
+}
 function renderOnline(){
   var o=S.online;
   if(!o){S.screen="menu";app.innerHTML=menuHTML();return;}
+  var title=o.kind==="rated"?"レート戦"
+    :o.kind==="private"?"あいことば対戦":"通常マッチ";
   if(o.phase==="closed"){
-    app.innerHTML=gameShellHTML(o.kind==="rated"?"レート戦":"オンライン対戦",
+    app.innerHTML=gameShellHTML(title,
       '<div class="center-screen"><h2 role="alert">部屋は閉じられました</h2>'
       +'<p>'+esc(o.closedReason)+'</p>'
       +(o.kind==="rated"?rateResultHTML(o.rated):"")
@@ -3149,87 +3779,88 @@ function renderOnline(){
     return;
   }
   if(o.phase==="connecting"){
-    app.innerHTML=gameShellHTML("オンライン対戦",
+    app.innerHTML=gameShellHTML(title,
       '<div class="center-screen"><p class="big-status" role="status">'+esc(o.connectLabel||"部屋に接続中…")+'</p>'
-      +(o.kind==="private"?'<p class="pill" id="connStatus" role="status">'+esc(connStatusHTML(o))+'</p>':"")
+      +'<p class="pill" id="connStatus" role="status">'+esc(connStatusHTML(o))+'</p>'
       +'<button type="button" class="big-btn btn-outline" data-action="exit" style="max-width:20rem">やめる</button></div>',"","");
     return;
   }
-  var extra="";
-  if(o.role==="guest"&&o.myResumeCode){
-    extra+='<p class="resume-line">あなたの再入室コード：<span class="code">'+esc(o.myResumeCode)+'</span>'
-      +(o.kind==="private"?"（閉じても30秒以内なら、あいことばとこのコードで戻れます）":"（接続が切れても30秒以内なら自動で戻ります）")
-      +'</p>';
-  }
-  if(o.role==="host"&&o.kind==="private"&&o.passphrase){
-    extra+='<p class="resume-line">あいことば：<span class="code">'+esc(o.passphrase)+'</span>（相手に同じあいことばを伝えてね）</p>';
-  }
-  if(S.notice){
-    extra+='<div class="notice" role="status"><span>'+esc(S.notice)+'</span>'
-      +'<button type="button" data-action="dismiss-notice" aria-label="お知らせを閉じる">✕</button></div>';
-  }
   if(o.phase==="waiting"){
-    var remainSec=o.kind==="private"?0:Math.max(0,Math.ceil((botWaitMs(o.kind)-(Date.now()-(o.waitingSince||Date.now())))/1000));
-    var body='<div class="center-screen">'
-      +'<div style="display:flex;align-items:flex-end;justify-content:center">'
-      +heroCard("white",null,-12,56,32,false)
-      +heroCard("black",null,0,66,38,true)
-      +heroCard("white",null,12,56,32,false)
-      +'</div>'
-      +'<p class="big-status" role="status">'+esc(o.waitingLabel||"対戦相手を待っています")+'</p>'
-      +'<p>相手が入ると自動で対戦が始まります<br>この画面を閉じて30秒以上離れると、部屋が閉じられます</p>'
-      +(o.kind==="rated"?'<p class="rate-line" style="padding:0">あなたのレート '+ratingStore.rating+' '+rankBadgeHTML(ratingStore.rating)+' · 近いレートの相手を優先します（待つほど範囲が広がります）</p>':"")
-      +(o.kind!=="private"?'<p class="pill" id="waitingCount" role="status">'+waitingCountText(o)+'</p>':"")
-      +'<p class="pill" id="connStatus" role="status">'+esc(connStatusHTML(o))+'</p>'
-      +(o.autoBot?'<p class="pill" id="botCountdown" role="status">あと'+remainSec+'秒でボットと対戦が始まります</p>':"")
-      +(o.kind==="rated"?'<button type="button" class="big-btn btn-accent" data-action="bot-now" style="max-width:20rem">ボットと対戦</button>':"")
-      +'<button type="button" class="big-btn btn-outline" data-action="exit" style="max-width:20rem">待機をやめる</button>'
-      +'</div>';
-    app.innerHTML=gameShellHTML(o.kind==="rated"?"レート戦":"オンライン対戦",body,"",extra);
+    app.innerHTML=waitingHTML(o);
     return;
   }
-  /* playing */
   var view=S.view;
   if(!view){
-    app.innerHTML=gameShellHTML("オンライン対戦",
-      '<div class="center-screen"><p class="big-status" role="status">対戦を開始しています…</p></div>',"",extra);
+    app.innerHTML=gameShellHTML(title,
+      '<div class="center-screen"><p class="big-status" role="status">対戦を開始しています…</p></div>',
+      "",waitingExtraHTML(o));
     return;
   }
-  var opp=view.you===0?1:0;
-  var oppName=(view.names&&view.names[opp])||o.oppName||"相手";
-  var secs=idleSeconds(o);
-  var idle='<p class="idle-banner" id="idleBanner" role="status" style="display:'+(secs>=5?"":"none")+'">'
-    +(secs>=5?("相手が離れています。あと"+Math.max(0,30-secs)+"秒で部屋が閉じられます"):"")+'</p>';
+  var me=view.players[view.you];
+  var awayNames=view.players.filter(function(pl,p){
+    return p!==view.you&&pl.away&&pl.alive;
+  }).map(function(pl){return pl.name;});
+  var idle='<p class="idle-banner" id="awayBanner" role="status" style="display:'
+    +(awayNames.length?"":"none")+'">'
+    +(awayNames.length?esc(awayNames.join("、"))+"が離れています。30秒で脱落します":"")
+    +'</p>';
   var finished=view.phase==="finished"&&!S.suspense;
   var foot="";
   if(o.error)foot+='<p class="error-line" role="alert">'+esc(o.error)+'</p>';
-  if(finished&&o.kind==="rated")foot+=rateResultHTML(o.rated);
-  foot+=finished?endActionsHTML(S.actionPending):resignHTML(!!S.suspense||S.actionPending);
-  var rateLine="";
-  if(o.kind==="rated"&&o.rated){
-    rateLine='<p class="rate-line">レート戦 · あなた '+o.rated.myStart+' '+rankBadgeHTML(o.rated.myStart)
-      +' <span class="vs">vs</span> '+esc(oppName)+' '+o.rated.oppStart+' '+rankBadgeHTML(o.rated.oppStart)+'</p>';
+  if(o.kind==="rated"&&me.rank!=null&&!S.suspense)foot+=rateResultHTML(o.rated);
+  if(finished){
+    if(o.role==="host"){
+      foot+='<div class="end-actions">'
+        +'<button type="button" class="big-btn btn-accent" data-action="rematch">もう一戦</button>'
+        +'<button type="button" class="big-btn btn-outline" data-action="exit">メニューへ</button></div>';
+    }else{
+      foot+='<p class="hint-line">ホストがもう一戦を始めるのを待っています</p>'
+        +'<button type="button" class="big-btn btn-outline mt" data-action="exit">メニューへ</button>';
+    }
+  }else if(me.alive){
+    foot+=resignHTML(!!S.suspense||S.actionPending);
+  }else{
+    foot+='<button type="button" class="big-btn btn-outline" data-action="exit">メニューへ</button>';
   }
-  app.innerHTML=gameShellHTML(o.kind==="rated"?"レート戦":"オンライン対戦",
-    boardHTML(view,oppName,S.actionPending),foot,extra+rateLine+idle);
+  app.innerHTML=gameShellHTML(title,
+    boardHTML(view,S.actionPending,{showRating:true,rated:o.kind==="rated"}),
+    foot,waitingExtraHTML(o)+idle);
 }
 
 /* ================= events ================= */
-function currentOppLabel(){
-  if(S.screen==="cpu")return S.cpu&&S.cpu.bot?botLabel():"CPU";
-  var o=S.online,view=S.view;
-  if(o&&view){var opp=view.you===0?1:0;return (view.names&&view.names[opp])||o.oppName||"相手";}
-  return"相手";
+function onlineAction(action,target,index,num){
+  var o=S.online;
+  if(!o)return;
+  if(o.role==="host"){
+    var mine=mySeatIndex(o);
+    if(action==="guess"&&o.state)
+      hostApplyResult(o,applyGuess(o.state,mine,target,index,num),1000);
+    else if(action==="stop"&&o.state)
+      hostApplyResult(o,applyStop(o.state,mine),0);
+    else if(action==="resign"&&o.state)
+      hostApplyResult(o,applyResign(o.state,mine),0);
+    else if(action==="rematch")returnToLobby(o);
+    return;
+  }
+  if(!o.conn||S.actionPending)return;
+  S.actionPending=true;render();
+  if(o.pendingTimer)clearTimeout(o.pendingTimer);
+  o.pendingTimer=setTimeout(function(){
+    o.pendingTimer=null;S.actionPending=false;render();
+  },4000);
+  if(action==="guess")sendMsg(o.conn,{t:"guess",target:target,index:index,num:num});
+  else if(action==="stop")sendMsg(o.conn,{t:"stop"});
+  else if(action==="resign")sendMsg(o.conn,{t:"resign"});
 }
-function doGuess(index,num){
-  if(S.suspense||index===null)return;
+function doGuess(num){
+  if(S.suspense||!S.selected)return;
+  var sel=S.selected;
   S.selected=null;
   if(S.screen==="cpu"){
-    var result=applyGuess(S.cpu.state,0,index,num);
+    var result=applyGuess(S.cpu.state,0,sel.player,sel.index,num);
     if(result.ok)cpuTransition(result.state);
-  }else if(S.screen==="online"&&S.online){
-    if(S.online.role==="host")hostAction("guess",index,num);
-    else guestAction("guess",index,num);
+  }else if(S.screen==="online"){
+    onlineAction("guess",sel.player,sel.index,num);
   }
 }
 function doStop(){
@@ -3237,9 +3868,8 @@ function doStop(){
   if(S.screen==="cpu"){
     var result=applyStop(S.cpu.state,0);
     if(result.ok)cpuTransition(result.state);
-  }else if(S.screen==="online"&&S.online){
-    if(S.online.role==="host")hostAction("stop");
-    else guestAction("stop");
+  }else if(S.screen==="online"){
+    onlineAction("stop");
   }
 }
 function doResign(){
@@ -3247,39 +3877,31 @@ function doResign(){
   if(S.screen==="cpu"){
     var result=applyResign(S.cpu.state,0);
     if(result.ok)cpuTransition(result.state);
-  }else if(S.screen==="online"&&S.online){
-    if(S.online.role==="host")hostAction("resign");
-    else guestAction("resign");
+  }else if(S.screen==="online"){
+    onlineAction("resign");
   }
 }
 function doRematch(){
   S.resignConfirm=false;
   if(S.screen==="cpu"){
     var first=S.cpu.state.firstPlayer===0?1:0;
-    S.cpu.state=newGame(first);
-    if(S.cpu.mode==="rated-bot"){
-      /* rematch against the same bot counts as a new rated game;
-         the bot's rating is fixed, so oppStart is the same as before */
-      S.cpu.rated={myStart:ratingStore.rating,oppStart:S.cpu.bot.rating,
-        myGamesStart:ratingStore.games,settled:false,delta:null};
-    }
-    setView(cpuView(),S.cpu.mode==="cpu"?500:1000);
+    S.cpu.state=newGame(2,first);
+    S.cpu.deadline=Date.now()+TURN_LIMIT_MS;
+    setView(cpuView(),500);
     scheduleCpu();
-  }else if(S.screen==="online"&&S.online){
-    if(S.online.role==="host")hostAction("rematch");
-    else guestAction("rematch");
+  }else if(S.screen==="online"&&S.online&&S.online.role==="host"){
+    returnToLobby(S.online);
   }
 }
 function doExit(){
-  if(S.screen==="online"&&S.online&&S.online.phase==="playing"&&S.view&&S.view.phase!=="finished"&&!S.exitConfirm){
+  if(S.screen==="online"&&S.online&&S.online.phase==="playing"
+    &&S.view&&S.view.phase!=="finished"
+    &&S.view.players[S.view.you].alive&&!S.exitConfirm){
     S.exitConfirm=true;render();return;
   }
   S.exitConfirm=false;
   if(S.screen==="cpu"&&S.cpu){
     if(S.cpu.timer)clearTimeout(S.cpu.timer);
-    /* leaving a rated bot game mid-match counts as a loss */
-    if(S.cpu.mode==="rated-bot"&&S.cpu.state.phase!=="finished")settleBotGame(false);
-    if(S.cpu.bot)S.cpu.bot.busy=false;
   }
   S.cpu=null;
   if(S.screen==="online")leaveOnline(true);
@@ -3296,25 +3918,37 @@ function startOnlineFlow(kind){
     return;
   }
   if(kind==="rated")checkSeason();
-  if(kind==="private"||kind==="create-private"||kind==="join-private"){
+  if(kind==="private"){
     err=validatePassphrase()||validateResume();
     if(err){S.menuError=err;render();return;}
   }
   S.menuError=null;
-  var pass=S.passphrase.trim().normalize("NFC");
-  var resume=S.resumeInput.trim().toUpperCase();
-  if(kind==="random"){
-    S.connecting="random";render();randomMatch();
+  if(kind==="normal"){
+    S.connecting="normal";render();normalMatch();
   }else if(kind==="rated"){
     S.connecting="rated";render();ratedMatch();
-  }else if(kind==="create-public"){
-    S.connecting="public";render();
-    createRoom("public","","公開部屋で相手を待っています");
-  }else if(kind==="private"||kind==="create-private"||kind==="join-private"){
+  }else if(kind==="private"){
     S.connecting="private";render();
-    privateMatch(pass,resume);
+    privateMatch(S.passphrase.trim().normalize("NFC"),
+      S.resumeInput.trim().toUpperCase());
   }
 }
+/* Turn timer display + CPU timeout. Online timeouts are enforced by
+   the host; this only updates the countdown text there. */
+setInterval(function(){
+  var secEl=document.getElementById("turnTimerSec");
+  if(secEl&&S.turnDeadlineLocal){
+    var remain=Math.max(0,Math.ceil((S.turnDeadlineLocal-Date.now())/1000));
+    secEl.textContent=remain;
+    var pill=document.getElementById("turnTimer");
+    if(pill)pill.classList.toggle("urgent",remain<=10);
+  }
+  if(S.screen==="cpu"&&S.cpu&&S.cpu.state.phase!=="finished"
+    &&S.cpu.deadline&&Date.now()>=S.cpu.deadline&&!S.suspense){
+    var result=applyTimeout(S.cpu.state,S.cpu.state.turn);
+    if(result.ok)cpuTransition(result.state);
+  }
+},250);
 app.addEventListener("click",function(ev){
   var btn=ev.target.closest("[data-action]");
   if(!btn||btn.disabled)return;
@@ -3333,29 +3967,43 @@ app.addEventListener("click",function(ev){
     case "unregister-confirm":unregisterName();break;
     case "difficulty":S.difficulty=btn.getAttribute("data-value");render();break;
     case "start-cpu":startCpu();break;
-    case "random-match":startOnlineFlow("random");break;
+    case "normal-match":startOnlineFlow("normal");break;
     case "rated-match":startOnlineFlow("rated");break;
-    case "bot-now":
-      if(S.online&&S.online.kind==="rated"&&S.online.phase==="waiting")startBotFromWaiting(S.online);
-      break;
-    case "create-public":startOnlineFlow("create-public");break;
     case "private-match":startOnlineFlow("private");break;
-    case "create-private":startOnlineFlow("private");break;
-    case "join-private":startOnlineFlow("private");break;
-    case "join-public": {
-      var err=validateName();
-      if(err){S.menuError=err;render();break;}
-      S.menuError=null;S.connecting="join-public";render();
-      joinRoom("public","","",btn.getAttribute("data-id"),null);
+    case "bot-now":
+      if(S.online&&S.online.role==="host"&&S.online.kind==="rated"
+        &&S.online.phase==="waiting")startGame(S.online);
+      break;
+    case "add-bot":
+      if(S.online&&S.online.role==="host"&&S.online.phase==="waiting"
+        &&S.online.kind!=="rated"&&S.online.seats.length<ROOM_MAX){
+        fillBots(S.online,1);
+        broadcastLobby(S.online);
+      }
+      break;
+    case "remove-bot": {
+      var o=S.online,idx=Number(btn.getAttribute("data-index"));
+      if(o&&o.role==="host"&&o.phase==="waiting"&&o.seats[idx]
+        &&o.seats[idx].type==="bot"){
+        var bot=botById(o.seats[idx].botId);
+        if(bot)bot.busy=false;
+        o.seats.splice(idx,1);o.wins.splice(idx,1);
+        broadcastLobby(o);
+      }
       break;
     }
+    case "start-game":
+      if(S.online&&S.online.role==="host")startGame(S.online);
+      break;
     case "select-card": {
-      var idx=Number(btn.getAttribute("data-index"));
-      S.selected=S.selected===idx?null:idx;
+      var sel={player:Number(btn.getAttribute("data-player")),
+        index:Number(btn.getAttribute("data-index"))};
+      S.selected=(S.selected&&S.selected.player===sel.player
+        &&S.selected.index===sel.index)?null:sel;
       render();
       break;
     }
-    case "guess":doGuess(S.selected,Number(btn.getAttribute("data-num")));break;
+    case "guess":doGuess(Number(btn.getAttribute("data-num")));break;
     case "stop":doStop();break;
     case "resign-ask":S.resignConfirm=true;render();break;
     case "resign-cancel":S.resignConfirm=false;render();break;
@@ -3365,6 +4013,7 @@ app.addEventListener("click",function(ev){
     case "dismiss-notice":S.notice=null;render();break;
   }
 });
+
 app.addEventListener("input",function(ev){
   var field=ev.target.getAttribute&&ev.target.getAttribute("data-field");
   if(!field)return;
