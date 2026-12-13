@@ -1237,10 +1237,14 @@ var DIFFICULTIES=[
 var IDLE_CLOSE_MS=30000;
 /* Version numbering: β + 2-digit year . month . nth update that month.
    The update log keeps the current version plus the previous three. */
-var APP_VERSION="β26.12.2";
+var APP_VERSION="β26.12.3";
 var VERSION_MISMATCH_MSG="バージョンが違います。再読み込みしてください";
 var UPDATE_LOG=[
   {version:APP_VERSION,items:[
+    "名前の登録日が表示されるようになりました。ランキングの各行と、自分のレート表示のところに、名前を登録した日が出ます。これから登録する人はその日が記録され、引き継ぎをした場合は元の登録日がそのまま引き継がれます。すでに登録済みで登録日が記録されていない人は、登録日が2026/12/13と表示されます。",
+    "ルール説明のランク一覧の表記を直しました。「アイアンⅠ 1001〜1200」のようにランク全体の範囲にⅠが付いていたのを、「アイアン 1001〜1200」のようにⅠなしに直しました。"
+  ]},
+  {version:"β26.12.2",items:[
     "対戦への復帰は名前だけになりました。対戦時と同じ名前（初期名を除く）で入り直すと、元の席に戻れます。再入室コードは廃止し、表示も入力欄もなくなりました。",
     "入室時に互いのバージョンを照合するようになりました。バージョンが違う相手とは対戦できず、「バージョンが違います。再読み込みしてください」と表示されます。",
     "「履歴」タブが増えました。自分の対戦履歴（日時・モード・順位・レート変動・対戦相手）を直近100戦まで、このブラウザに保存して見返せます。",
@@ -1260,9 +1264,6 @@ var UPDATE_LOG=[
     "レートの基本変動を全体的に-6し、宣言を当てて開けたカード1枚につき+1されるようにしました（同レート同士なら基本は1位+20、2位+3、3位-14、4位-30）。結果に内訳が表示されます。",
     "対戦中の狭いログは直近2行だけ表示し、「ログ」ボタンで直近20行分を見られるようにしました。",
     "引いたカードがない手番では、カードの動きを表示しないようにしました。"
-  ]},
-  {version:"さらに前のアプデ（番号付け前）",items:[
-    "回線が途切れた時に部屋が2つに分かれてしまい、対戦に復帰できない不具合を修正しました。再接続すると元の部屋に戻れます。"
   ]}
 ];
 function updatesHTML(){
@@ -1293,6 +1294,22 @@ function clampGames(g){
   g=Math.floor(Number(g));
   if(!isFinite(g)||g<0)return 0;
   return Math.min(g,100000);
+}
+/* Registration date (名前の登録日): recorded from β26.12.3 on, as a
+   millisecond timestamp in the identity/ranking records. Players who
+   registered before that have no recorded date (0); they are shown
+   with the fixed legacy date below instead of a blank. */
+var LEGACY_REGISTERED_LABEL="2026/12/13";
+function clampRegisteredAt(v){
+  v=Math.floor(Number(v));
+  if(!isFinite(v)||v<1577836800000||v>Date.now()+86400000)return 0;
+  return v;
+}
+function formatRegisteredAt(ms){
+  ms=clampRegisteredAt(ms);
+  if(!ms)return LEGACY_REGISTERED_LABEL;
+  var d=new Date(ms);
+  return d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate();
 }
 /* Rank tiers by rating (material names): プラスチック <=1000,
    アイアン 1001-1200, ブロンズ 1201-1400, シルバー 1401-1600
@@ -1351,7 +1368,9 @@ function rankTier(rating,opts){
     var t=RANK_TIERS[i];
     if(rating>=t.min){
       var label=t.label;
-      if(t.div){
+      /* opts.noDivision: the bare rank name for a whole-range label
+         (the rules list), e.g. アイアン for 1001-1200, not アイアンⅠ */
+      if(t.div&&!(opts&&opts.noDivision)){
         var d=Math.floor((rating-t.min)/50);
         if(d<0)d=0;if(d>3)d=3;
         label+=RANK_DIVISIONS[d];
@@ -1690,9 +1709,12 @@ function formatHistoryDate(ms){
 
 /* Registered identity: a name claimed with an auto-generated password.
    The password itself stays in this browser (so it can be shown/copied);
-   only a salted hash of it is published in the retained records. */
+   only a salted hash of it is published in the retained records.
+   registeredAt is when the name was first registered (0 = registered
+   before dates were recorded, shown as LEGACY_REGISTERED_LABEL). */
 var PLAYER_ID_KEY="arugo-url-player-id-v1",NAME_KEY="arugo-url-name-v1",
-  PASSWORD_KEY="arugo-url-password-v1",PWHASH_KEY="arugo-url-pwhash-v1";
+  PASSWORD_KEY="arugo-url-password-v1",PWHASH_KEY="arugo-url-pwhash-v1",
+  REGISTERED_AT_KEY="arugo-url-registered-at-v1";
 var identityStore=(function(){
   var id=storageGet(PLAYER_ID_KEY);
   if(typeof id!=="string"||!/^[a-z0-9]{8,64}$/.test(id)){
@@ -1708,6 +1730,7 @@ var identityStore=(function(){
   if(typeof password!=="string"||password.length>64)password="";
   var pw=storageGet(PWHASH_KEY)||{};
   return{playerId:id,name:name,password:password,
+    registeredAt:name?clampRegisteredAt(storageGet(REGISTERED_AT_KEY)):0,
     salt:/^[0-9a-f]{16,64}$/.test(pw.salt||"")?pw.salt:"",
     hash:/^[0-9a-f]{32,128}$/.test(pw.hash||"")?pw.hash:"",
     alg:typeof pw.alg==="string"?pw.alg:""};
@@ -1716,6 +1739,7 @@ function saveIdentity(){
   storageSet(PLAYER_ID_KEY,identityStore.playerId);
   storageSet(NAME_KEY,identityStore.name);
   storageSet(PASSWORD_KEY,identityStore.password);
+  storageSet(REGISTERED_AT_KEY,identityStore.registeredAt||0);
   storageSet(PWHASH_KEY,{salt:identityStore.salt,hash:identityStore.hash,alg:identityStore.alg});
 }
 var S={
@@ -2344,7 +2368,8 @@ function ratedHTML(){
     +'<span class="rating-num">'+ratingStore.rating+'</span>'
     +rankBadgeHTML(ratingStore.rating,{self:true})
     +'<span class="rating-record">'+ratingStore.wins+'勝 '+ratingStore.losses+'敗（'+ratingStore.games+'戦）'
-    +' · 勝率 '+winRateText(ratingStore.wins,ratingStore.wins+ratingStore.losses)+'</span></div>';
+    +' · 勝率 '+winRateText(ratingStore.wins,ratingStore.wins+ratingStore.losses)
+    +' · 登録日 '+(identityStore.name?formatRegisteredAt(identityStore.registeredAt):"—")+'</span></div>';
   html+='<p class="field-note">今週のシーズン（'+seasonLabel(ratingStore.season)+'）。'
     +'毎週月曜9:00（日本時間）に新しいシーズンになり、レートは1500、勝敗数は0にリセットされます。</p>';
   html+='<p class="field-note">4人そろうまで待ち、30秒経ったら不足分をレートの近い相手で埋めて開始します（待機中にすぐ開始することもできます）。'
@@ -2382,10 +2407,19 @@ function rankingEntries(){return rankingEntriesFor(S.rankingSeasonOffset);}
 function rankingEntriesFor(seasonOffset){
   var seasonId=seasonOffset?prevSeasonId():currentSeasonId();
   var map=S.lobby.ranking[seasonId]||{};
+  /* Registration dates also live in the identity records; use them to
+     fill in ranking records published before dates were recorded
+     (e.g. last week's). Still unknown stays 0 = legacy label. */
+  var regById={};
+  Object.keys(S.lobby.identities).forEach(function(k){
+    var rec=S.lobby.identities[k];
+    if(rec&&rec.id&&rec.registeredAt)regById[rec.id]=rec.registeredAt;
+  });
   var list=[];
   Object.keys(map).forEach(function(id){
     var e=map[id];
     list.push({id:id,name:e.name,rating:e.rating,wins:e.wins,losses:e.losses,
+      registeredAt:e.registeredAt||regById[id]||0,
       self:id===identityStore.playerId});
   });
   if(!seasonOffset&&identityStore.name){
@@ -2394,9 +2428,11 @@ function rankingEntriesFor(seasonOffset){
     if(mine){
       mine.name=identityStore.name;mine.rating=ratingStore.rating;
       mine.wins=ratingStore.wins;mine.losses=ratingStore.losses;
+      mine.registeredAt=identityStore.registeredAt||mine.registeredAt||0;
     }else{
       list.push({id:identityStore.playerId,name:identityStore.name,
-        rating:ratingStore.rating,wins:ratingStore.wins,losses:ratingStore.losses,self:true});
+        rating:ratingStore.rating,wins:ratingStore.wins,losses:ratingStore.losses,
+        registeredAt:identityStore.registeredAt||0,self:true});
     }
   }
   list.sort(function(a,b){
@@ -2426,17 +2462,19 @@ function rankingHTML(){
     }
     return html;
   }
-  html+='<div class="ranking-head" aria-hidden="true"><span>順位</span><span>名前・勝敗</span><span class="rh-rating">レート</span></div>';
+  html+='<div class="ranking-head" aria-hidden="true"><span>順位</span><span>名前・勝敗・登録日</span><span class="rh-rating">レート</span></div>';
   html+='<ol class="ranking-list" aria-label="ランキング">';
   entries.forEach(function(e){
     var badgeOpts={rank:e.rank,population:entries.length};
-    html+='<li'+(e.self?' class="self" aria-label="'+e.rank+'位 あなた '+esc(e.name)+' レート'+e.rating+' '+rankTier(e.rating,badgeOpts).label+' '+e.wins+'勝'+e.losses+'敗 勝率'+winRateText(e.wins,e.wins+e.losses)+'"'
-      :' aria-label="'+e.rank+'位 '+esc(e.name)+' レート'+e.rating+' '+rankTier(e.rating,badgeOpts).label+' '+e.wins+'勝'+e.losses+'敗 勝率'+winRateText(e.wins,e.wins+e.losses)+'"')+'>'
+    var regText=formatRegisteredAt(e.registeredAt);
+    html+='<li'+(e.self?' class="self" aria-label="'+e.rank+'位 あなた '+esc(e.name)+' レート'+e.rating+' '+rankTier(e.rating,badgeOpts).label+' '+e.wins+'勝'+e.losses+'敗 勝率'+winRateText(e.wins,e.wins+e.losses)+' 登録日'+regText+'"'
+      :' aria-label="'+e.rank+'位 '+esc(e.name)+' レート'+e.rating+' '+rankTier(e.rating,badgeOpts).label+' '+e.wins+'勝'+e.losses+'敗 勝率'+winRateText(e.wins,e.wins+e.losses)+' 登録日'+regText+'"')+'>'
       +'<span class="rank-num'+(e.rank<=3?" rank-"+e.rank:"")+'" aria-hidden="true">'+e.rank+'</span>'
       +'<span class="rk-main"><span class="rk-name"><span class="rk-nametext">'+esc(e.name)+'</span>'
       +(e.self?'<span class="you-badge">あなた</span>':"")+'</span>'
       +'<span class="rk-record">'+rankBadgeHTML(e.rating,badgeOpts)+'<span>'+e.wins+'勝 '+e.losses+'敗'
-      +' · 勝率 '+winRateText(e.wins,e.wins+e.losses)+'</span></span></span>'
+      +' · 勝率 '+winRateText(e.wins,e.wins+e.losses)
+      +' · 登録日 '+regText+'</span></span></span>'
       +'<span class="rk-rating">'+e.rating+'</span></li>';
   });
   html+='</ol>';
@@ -2732,10 +2770,10 @@ function menuHTML(){
     +'<li>ランキングタブには、名前を登録したプレイヤーがレート順に表示されます（オフラインの人も含みます。ボットと名前未設定の人は表示されません）。先週のランキングも見られます。</li>'
     +'<li>名前を登録すると引き継ぎ用パスワード（英数字8文字）が自動で作られ、名前の欄の下にいつでも表示されます。他の端末・ブラウザで同じ名前を設定する時にそのパスワードを入力すると、その名前の記録（レート・勝敗数）を引き継げます。パスワード自体は送信されず、記録にはハッシュだけが含まれます。対戦への復帰は名前だけで行うため、名前の登録は復帰には関係ありません。</li>'
     +'<li>ランキングの記録は公開ブローカーに保存されるため、改ざん・なりすましは防げません。目安として見てください。</li>'
-    +'<li>ランクはレートで決まります：'+rankBadgeHTML(1000)+' 1000以下、'
-    +rankBadgeHTML(1200)+' 1001〜1200、'+rankBadgeHTML(1400)+' 1201〜1400、'
-    +rankBadgeHTML(1600)+' 1401〜1600、'+rankBadgeHTML(1800)+' 1601〜1800、'
-    +rankBadgeHTML(2000)+' 1801〜2000、'+rankBadgeHTML(2200)+' 2001〜2200。'
+    +'<li>ランクはレートで決まります：'+rankBadgeHTML(1000,{noDivision:true})+' 1000以下、'
+    +rankBadgeHTML(1200,{noDivision:true})+' 1001〜1200、'+rankBadgeHTML(1400,{noDivision:true})+' 1201〜1400、'
+    +rankBadgeHTML(1600,{noDivision:true})+' 1401〜1600、'+rankBadgeHTML(1800,{noDivision:true})+' 1601〜1800、'
+    +rankBadgeHTML(2000,{noDivision:true})+' 1801〜2000、'+rankBadgeHTML(2200,{noDivision:true})+' 2001〜2200。'
     +rankBadgeHTML(2201,{rank:1,population:1})+' はレート2201以上で、かつ名前を登録しているプレイヤー全体の上位0.1%（繰り上げ・最低1人）だけです。バッジには「オリハルコン 1位」のように順位が表示されます。2201以上でも上位0.1%に入らなければダイヤモンドⅠです。アイアン〜ダイヤモンドは各ランク内が50刻みでⅣ→Ⅲ→Ⅱ→Ⅰに分かれます（例：シルバーは1401〜1450がⅣ、1451〜1500がⅢ、1501〜1550がⅡ、1551〜1600がⅠ）。初期レート1500はシルバーⅢです。自分のレート表示・対戦相手の表示・ランキングにランク名が表示されます。</li>'
     +'</ul></details>';
   html+='</main>';
@@ -3189,6 +3227,7 @@ function ensureRankingSubscriptions(){
 function recordPayload(){
   return{id:identityStore.playerId,name:identityStore.name,
     rating:ratingStore.rating,wins:ratingStore.wins,losses:ratingStore.losses,
+    registeredAt:identityStore.registeredAt||0,
     season:ratingStore.season,salt:identityStore.salt,hash:identityStore.hash,
     alg:identityStore.alg,updatedAt:Date.now()};
 }
@@ -3247,6 +3286,7 @@ function onRankingMessage(topic,text){
   S.lobby.ranking[seasonId][playerId]={id:playerId,name:name,
     rating:clampRating(msg.rating),wins:clampGames(msg.wins),
     losses:clampGames(msg.losses),
+    registeredAt:clampRegisteredAt(msg.registeredAt),
     updatedAt:typeof msg.updatedAt==="number"?msg.updatedAt:0};
   refreshLobbyUI();
 }
@@ -3268,6 +3308,7 @@ function onIdentityMessage(topic,text){
     salt:msg.salt,hash:msg.hash,alg:typeof msg.alg==="string"?msg.alg:"",
     rating:clampRating(msg.rating),wins:clampGames(msg.wins),
     losses:clampGames(msg.losses),
+    registeredAt:clampRegisteredAt(msg.registeredAt),
     season:typeof msg.season==="string"?msg.season:"",
     updatedAt:typeof msg.updatedAt==="number"?msg.updatedAt:0};
   runNameCheck();
@@ -3359,6 +3400,7 @@ function rememberIdentityLocal(){
     id:identityStore.playerId,name:identityStore.name,key:"",
     salt:identityStore.salt,hash:identityStore.hash,alg:identityStore.alg,
     rating:ratingStore.rating,wins:ratingStore.wins,losses:ratingStore.losses,
+    registeredAt:identityStore.registeredAt||0,
     season:ratingStore.season,updatedAt:Date.now()};
 }
 function ensurePasswordHash(){
@@ -3383,6 +3425,9 @@ function registerName(){
   S.nameBusy=true;refreshNameUI();
   var oldName=identityStore.name;
   ensurePasswordHash().then(function(){
+    /* A first registration stamps today's date; renaming keeps the
+       original registration date (0 stays 0 for legacy players). */
+    if(!oldName)identityStore.registeredAt=Date.now();
     identityStore.name=draft;saveIdentity();
     S.name=draft;S.nameBusy=false;S.unregisterConfirm=false;S.copyMsg=null;
     S.nameCheck={status:"mine",name:draft};
@@ -3444,7 +3489,10 @@ function takeoverName(){
     }
     ratingStore.season=seasonId;saveRating();
     identityStore.playerId=record.id;identityStore.name=record.name;
-    
+    /* The registration date belongs to the name, so it carries over. */
+    identityStore.registeredAt=record.registeredAt
+      ||(entry&&entry.registeredAt)||0;
+
     identityStore.password=pw;identityStore.salt=record.salt;
     identityStore.hash=record.hash;identityStore.alg=record.alg;
     saveIdentity();
@@ -3487,6 +3535,7 @@ function unregisterName(){
   var map=S.lobby.ranking[currentSeasonId()];
   if(map)delete map[identityStore.playerId];
   identityStore.name="";identityStore.password="";
+  identityStore.registeredAt=0;
   identityStore.salt="";identityStore.hash="";identityStore.alg="";
   saveIdentity();
   S.name="";S.unregisterConfirm=false;S.copyMsg=null;
