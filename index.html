@@ -1092,7 +1092,7 @@ function ratedHTML(){
     +'<span class="rating-record">'+ratingStore.wins+'勝 '+ratingStore.losses+'敗（'+ratingStore.games+'戦）</span></div>';
   html+='<p class="field-note">今週のシーズン（'+seasonLabel(ratingStore.season)+'）。'
     +'毎週月曜9:00（日本時間）に新しいシーズンになり、レートは1500、勝敗数は0にリセットされます。</p>';
-  html+='<p class="field-note">近いレートの相手と優先的に対戦します。10秒待っても相手が見つからなければ、レートの近いボットと対戦が始まります（待機中にすぐボット戦を始めることもできます）。'
+  html+='<p class="field-note">近いレートの相手と優先的に対戦します。30秒待っても相手が見つからなければ、レートの近いボットと対戦が始まります（待機中にすぐボット戦を始めることもできます）。'
     +'ボットのレートは固定で勝敗では変動せず、表示レートの人間より手強く作られています。'
     +'あなたのレートと勝敗数はこのブラウザに保存されるため、端末やブラウザを変えると引き継げません。</p>';
   html+='<p class="field-note" id="ratedNameWarn" style="color:var(--accent);display:'
@@ -1272,7 +1272,7 @@ function lobbyHTML(){
   }else{
     html+='<p class="lobby-status" role="status">いま対戦相手を待っている人はいません</p>';
   }
-  html+='<p class="field-note" style="text-align:center">ランダムマッチは、5秒待っても相手が見つからなければボットと対戦が始まります</p>';
+  html+='<p class="field-note" style="text-align:center">ランダムマッチは、30秒待っても相手が見つからなければボットと対戦が始まります</p>';
   var dis=S.connecting?" disabled":"";
   html+='<button type="button" class="big-btn btn-ink mt" data-action="random-match"'+dis+'>'
     +(S.connecting==="random"?"相手を探しています…":"ランダムマッチ（おまかせ）")+'</button>';
@@ -1359,7 +1359,7 @@ function menuHTML(){
     +'<li>あいことば対戦は、ボタンを押した時にそのあいことばの部屋があれば入室し、なければ部屋を作って待機します。2人そろったら対戦が始まり、対戦中に3人目が同じあいことばで押しても入れません。</li>'
     +'<li>後から入った側は、閉じてしまっても30秒以内なら、あいことばと再入室コードで入り直して対戦に戻れます。先に待っていた側が画面を閉じると対戦を続けられません。</li>'
     +'<li>レート戦は専用のレートマッチだけが対象です。初期レートは1500で、イロレーティング方式（最初の10戦はK=40、それ以降はK=24）で勝敗に応じて増減します。格上に勝つと大きく増え、格下に負けると大きく減ります。あいことば部屋・公開部屋・通常のランダムマッチ・CPU戦ではレートは変動しません。</li>'
-    +'<li>レートマッチでは近いレート同士が優先され、待つほど許容範囲が広がります。10秒待っても相手が見つからなければレートの近いボットと、通常のランダムマッチでは5秒待っても見つからなければ手の空いているボットからランダムに選ばれた相手と対戦が始まります。ボット戦もレートマッチならあなたのレートが変動します。ボットのレートは固定で、勝っても負けても変動しません。ボットは表示レートの人間より手強く作られています。</li>'
+    +'<li>レートマッチでは近いレート同士が優先され、待つほど許容範囲が広がります。30秒待っても相手が見つからなければレートの近いボットと、通常のランダムマッチでは30秒待っても見つからなければ手の空いているボットからランダムに選ばれた相手と対戦が始まります。ボット戦もレートマッチならあなたのレートが変動します。ボットのレートは固定で、勝っても負けても変動しません。ボットは表示レートの人間より手強く作られています。</li>'
     +'<li>投了は負けです。30秒以上離れて部屋が閉じた場合は、離れた側の負けとしてレートが計算されます。再戦も1戦ずつ計算されます。</li>'
     +'<li>あなたのレートと勝敗数はこのブラウザに保存されます。端末やブラウザを変えると引き継げません。毎週月曜9:00（日本時間）に新しいシーズンになり、レートは1500、勝敗数は0にリセットされます。ボットのレートは固定で、シーズンが変わっても変わりません。</li>'
     +'<li>ランキングタブには、名前を登録したプレイヤーがレート順に表示されます（オフラインの人も含みます。ボットと名前未設定の人は表示されません）。先週のランキングも見られます。</li>'
@@ -1433,7 +1433,7 @@ function startBotMatch(bot,mode){
   return true;
 }
 function botLabel(){
-  return S.cpu.bot?S.cpu.bot.name+"（ボット）":"CPU";
+  return S.cpu.bot?S.cpu.bot.name:"CPU";
 }
 function cpuView(){
   var oppName=S.cpu.bot?botLabel():"CPU（"+S.cpu.label+"）";
@@ -1498,14 +1498,14 @@ function renderCpu(){
   var view=S.view,c=S.cpu;
   var finished=view.phase==="finished"&&!S.suspense;
   var foot=(finished?rateResultHTML(c.rated):"")+(finished?endActionsHTML(false):resignHTML(!!S.suspense));
-  var title=c.mode==="rated-bot"?"レート戦（ボット）"
-    :c.mode==="random-bot"?"ランダムマッチ（ボット）":"CPU戦（"+c.label+"）";
+  var title=c.mode==="rated-bot"?"レート戦"
+    :c.mode==="random-bot"?"オンライン対戦":"CPU戦（"+c.label+"）";
   var extra="";
   if(c.mode==="rated-bot"&&c.rated){
     extra='<p class="rate-line">レート戦 · あなた '+c.rated.myStart+' '+rankBadgeHTML(c.rated.myStart)
-      +' <span class="vs">vs</span> '+esc(c.bot.name)+'（ボット） '+c.rated.oppStart+' '+rankBadgeHTML(c.rated.oppStart)+'</p>';
+      +' <span class="vs">vs</span> '+esc(c.bot.name)+' '+c.rated.oppStart+' '+rankBadgeHTML(c.rated.oppStart)+'</p>';
   }else if(c.mode==="random-bot"){
-    extra='<p class="rate-line">'+esc(c.bot.name)+'（ボット） '+rankBadgeHTML(c.bot.rating)+' と対戦中 · レート変動なし</p>';
+    extra='<p class="rate-line">'+esc(c.bot.name)+' '+rankBadgeHTML(c.bot.rating)+' と対戦中 · レート変動なし</p>';
   }
   app.innerHTML=gameShellHTML(title,
     boardHTML(view,c.bot?botLabel():"CPU",view.turn!==0),foot,extra);
@@ -1631,118 +1631,151 @@ var RATED_TOPIC="arugo-url-v1/rated-lobby";
    standings, identity/<name hash> for name ownership across seasons. */
 var RANKING_PREFIX="arugo-url-v1/ranking";
 var IDENTITY_PREFIX="arugo-url-v1/identity";
+/* Ordered broker list: EMQX first (the most reliable public broker),
+   then HiveMQ, ConnectMQ and Mosquitto. Both sides use the SAME list
+   in the SAME order and mirror every message to every broker they can
+   reach, subscribing on all of them and deduplicating by message id.
+   That guarantees the two sides meet on any broker both networks can
+   reach: if EMQX is reachable from both, they meet there; if one
+   network blocks EMQX's port but both can reach HiveMQ, they meet
+   there instead. Picking a single broker per device could strand the
+   two sides on different brokers when only one network blocks the
+   primary. */
 var BROKERS=[
-  "wss://broker.emqx.io:8084/mqtt",
-  "wss://broker.hivemq.com:8884/mqtt",
-  "wss://test.mosquitto.org:8081/mqtt"
+  {name:"EMQX",url:"wss://broker.emqx.io:8084/mqtt"},
+  {name:"HiveMQ",url:"wss://broker.hivemq.com:8884/mqtt"},
+  {name:"ConnectMQ",url:"wss://broker.connectmq.com:8084/mqtt"},
+  {name:"Mosquitto",url:"wss://test.mosquitto.org:8081/mqtt"}
 ];
-var mqttClient=null,brokerIndex=0;
+var mqttClients=[];
+function lobbyConnectedCount(){
+  return mqttClients.filter(function(c){return c._arugoConnected;}).length;
+}
+function lobbyPublish(topic,payload,opts){
+  mqttClients.forEach(function(c){
+    if(c._arugoConnected){try{c.publish(topic,payload,opts);}catch(e){}}
+  });
+}
+var lobbyDeadlineTimer=null;
+function armLobbyDeadline(){
+  if(lobbyDeadlineTimer)clearTimeout(lobbyDeadlineTimer);
+  lobbyDeadlineTimer=setTimeout(function(){
+    lobbyDeadlineTimer=null;
+    if(lobbyConnectedCount()===0){
+      S.lobby.connected=false;
+      lobbyFailed();
+    }
+  },12000);
+}
 function connectLobby(){
   if(typeof mqtt==="undefined"){S.lobby.failed=true;refreshLobbyUI();return;}
-  var url=BROKERS[brokerIndex];
-  var client;
-  try{
-    client=mqtt.connect(url,{
-      clientId:"arugo-"+Math.random().toString(36).slice(2,12),
-      connectTimeout:8000,reconnectPeriod:0,clean:true
-    });
-  }catch(e){lobbyFailed();return;}
-  mqttClient=client;
-  var settled=false;
-  client.on("connect",function(){
-    settled=true;
-    S.lobby.connected=true;S.lobby.failed=false;
-    /* retained records arrive right after subscribing; give them a
-       grace period before treating a name as unregistered */
-    S.lobby.identitiesReadyAt=Date.now()+2500;
-    S.lobby.rankingReadyAt=Date.now()+2500;
-    S.lobby.subscribedRanking={};
-    /* start from the broker's retained set again, so records deleted
-       while we were away do not linger as ghosts */
-    S.lobby.ranking={};S.lobby.identities={};
-    client.subscribe(LOBBY_TOPIC,{qos:0});
-    client.subscribe(RATED_TOPIC,{qos:0});
-    client.subscribe(IDENTITY_PREFIX+"/+",{qos:1});
-    ensureRankingSubscriptions();
-    publishPresence();
-    publishRankingRecord();
-    /* identity publish waits until existing records have arrived, so a
-       duplicate registration is not overwritten blindly */
-    setTimeout(function(){
-      if(mqttClient===client&&S.lobby.connected){
-        publishIdentityRecord();runNameCheck();refreshLobbyUI();
-      }
-    },2600);
-    runNameCheck();
-    refreshLobbyUI();
-  });
-  client.on("message",function(topic,payload){
+  var firstConnectDone=false;
+  armLobbyDeadline();
+  BROKERS.forEach(function(broker,index){
+    var client;
     try{
-      var text=payload.toString();
-      if(topic.indexOf(RANKING_PREFIX+"/")===0){onRankingMessage(topic,text);return;}
-      if(topic.indexOf(IDENTITY_PREFIX+"/")===0){onIdentityMessage(topic,text);return;}
-      var msg=JSON.parse(text);
-      if(!msg||typeof msg.id!=="string")return;
-      var dict=topic===RATED_TOPIC?S.lobby.ratedRooms:S.lobby.rooms;
-      if(msg.gone){delete dict[msg.id];}
-      else if(typeof msg.name==="string"){
-        var prev=dict[msg.id];
-        dict[msg.id]={id:msg.id,name:sanitizePeerName(msg.name),ts:Date.now(),
-          firstSeen:prev?prev.firstSeen:Date.now(),
-          rating:clampRating(msg.rating),games:clampGames(msg.games)};
+      client=mqtt.connect(broker.url,{
+        clientId:"arugo-lobby-"+index+"-"+Math.random().toString(36).slice(2,12),
+        connectTimeout:8000,reconnectPeriod:5000,clean:true,keepalive:30
+      });
+    }catch(e){return;}
+    client._arugoConnected=false;
+    client._arugoBrokerName=broker.name;
+    mqttClients.push(client);
+    client.on("connect",function(){
+      client._arugoConnected=true;
+      if(lobbyDeadlineTimer){clearTimeout(lobbyDeadlineTimer);lobbyDeadlineTimer=null;}
+      S.lobby.connected=true;S.lobby.failed=false;
+      client.subscribe(LOBBY_TOPIC,{qos:0});
+      client.subscribe(RATED_TOPIC,{qos:0});
+      client.subscribe(IDENTITY_PREFIX+"/+",{qos:1});
+      [currentSeasonId(),prevSeasonId()].forEach(function(seasonId){
+        try{client.subscribe(RANKING_PREFIX+"/"+seasonId+"/+",{qos:1});}catch(e){}
+      });
+      S.lobby.subscribedRanking={};
+      ensureRankingSubscriptions();
+      if(!firstConnectDone){
+        firstConnectDone=true;
+        /* retained records arrive right after subscribing; give them a
+           grace period before treating a name as unregistered */
+        S.lobby.identitiesReadyAt=Date.now()+2500;
+        S.lobby.rankingReadyAt=Date.now()+2500;
+        /* identity publish waits until existing records have arrived, so a
+           duplicate registration is not overwritten blindly */
+        setTimeout(function(){
+          if(S.lobby.connected){
+            publishIdentityRecord();runNameCheck();refreshLobbyUI();
+          }
+        },2600);
       }
+      publishPresence();
+      publishRankingRecord();
+      runNameCheck();
       refreshLobbyUI();
-    }catch(e){/* ignore malformed presence */}
-  });
-  function onFail(){
-    if(settled){
-      /* was connected: try to reconnect to the same broker shortly */
-      S.lobby.connected=false;refreshLobbyUI();
-      if(!client._arugoReconnect){
-        client._arugoReconnect=setTimeout(function(){
-          client._arugoReconnect=null;
-          if(mqttClient===client){try{client.reconnect();}catch(e){}}
-        },3000);
+    });
+    client.on("message",function(topic,payload){
+      try{
+        var text=payload.toString();
+        if(topic.indexOf(RANKING_PREFIX+"/")===0){onRankingMessage(topic,text);return;}
+        if(topic.indexOf(IDENTITY_PREFIX+"/")===0){onIdentityMessage(topic,text);return;}
+        var msg=JSON.parse(text);
+        if(!msg||typeof msg.id!=="string")return;
+        var dict=topic===RATED_TOPIC?S.lobby.ratedRooms:S.lobby.rooms;
+        if(msg.gone){delete dict[msg.id];}
+        else if(typeof msg.name==="string"){
+          var prev=dict[msg.id];
+          dict[msg.id]={id:msg.id,name:sanitizePeerName(msg.name),ts:Date.now(),
+            firstSeen:prev?prev.firstSeen:Date.now(),
+            rating:clampRating(msg.rating),games:clampGames(msg.games)};
+        }
+        refreshLobbyUI();
+      }catch(e){/* ignore malformed presence */}
+    });
+    function onDown(){
+      var wasConnected=client._arugoConnected;
+      client._arugoConnected=false;
+      if(lobbyConnectedCount()===0){
+        S.lobby.connected=false;
+        armLobbyDeadline();
       }
-      return;
+      if(wasConnected||!S.lobby.connected)refreshLobbyUI();
     }
-    settled=true;
-    try{client.end(true);}catch(e){}
-    brokerIndex+=1;
-    if(brokerIndex<BROKERS.length)connectLobby();
-    else lobbyFailed();
-  }
-  client.on("error",onFail);
-  client.on("close",function(){if(!S.lobby.connected)onFail();else{S.lobby.connected=false;refreshLobbyUI();}});
+    client.on("error",function(){});
+    client.on("close",onDown);
+    client.on("offline",onDown);
+  });
+  if(mqttClients.length===0)lobbyFailed();
 }
 function lobbyFailed(){
   S.lobby.failed=true;S.lobby.connected=false;runNameCheck();refreshLobbyUI();
 }
 function publishPresence(){
   var o=S.online;
-  if(!mqttClient||!S.lobby.connected)return;
+  if(!S.lobby.connected)return;
   if(o&&o.role==="host"&&o.kind!=="private"&&o.phase==="waiting"&&o.peerId){
     var topic=o.kind==="rated"?RATED_TOPIC:LOBBY_TOPIC;
     var msg={id:o.peerId,name:o.myName,ts:Date.now()};
     if(o.kind==="rated"){msg.rating=ratingStore.rating;msg.games=ratingStore.games;}
-    try{mqttClient.publish(topic,JSON.stringify(msg),{qos:0});}catch(e){}
+    lobbyPublish(topic,JSON.stringify(msg),{qos:0});
   }
 }
 function publishGone(peerId){
   if(!peerId)return;
   delete S.lobby.rooms[peerId];
   delete S.lobby.ratedRooms[peerId];
-  if(!mqttClient||!S.lobby.connected)return;
-  try{mqttClient.publish(LOBBY_TOPIC,JSON.stringify({id:peerId,gone:true}),{qos:0});}catch(e){}
-  try{mqttClient.publish(RATED_TOPIC,JSON.stringify({id:peerId,gone:true}),{qos:0});}catch(e){}
+  if(!S.lobby.connected)return;
+  lobbyPublish(LOBBY_TOPIC,JSON.stringify({id:peerId,gone:true}),{qos:0});
+  lobbyPublish(RATED_TOPIC,JSON.stringify({id:peerId,gone:true}),{qos:0});
 }
 /* ---- retained ranking / identity records ---- */
 function ensureRankingSubscriptions(){
-  if(!mqttClient||!S.lobby.connected)return;
+  if(!S.lobby.connected)return;
   [currentSeasonId(),prevSeasonId()].forEach(function(seasonId){
     if(!S.lobby.subscribedRanking[seasonId]){
       S.lobby.subscribedRanking[seasonId]=true;
-      try{mqttClient.subscribe(RANKING_PREFIX+"/"+seasonId+"/+",{qos:1});}catch(e){}
+      mqttClients.forEach(function(c){
+        if(c._arugoConnected){try{c.subscribe(RANKING_PREFIX+"/"+seasonId+"/+",{qos:1});}catch(e){}}
+      });
     }
   });
 }
@@ -1753,8 +1786,8 @@ function recordPayload(){
     alg:identityStore.alg,updatedAt:Date.now()};
 }
 function publishRetained(topic,payload){
-  if(!mqttClient||!S.lobby.connected)return;
-  try{mqttClient.publish(topic,payload,{qos:1,retain:true});}catch(e){}
+  if(!S.lobby.connected)return;
+  lobbyPublish(topic,payload,{qos:1,retain:true});
 }
 function publishRankingRecord(){
   if(!identityStore.name)return;
@@ -1766,7 +1799,7 @@ function identityRecordFor(name){
   return S.lobby.identities[normalizeName(name)]||null;
 }
 function publishIdentityRecord(){
-  if(!identityStore.name||!mqttClient||!S.lobby.connected)return;
+  if(!identityStore.name||!S.lobby.connected)return;
   var existing=identityRecordFor(identityStore.name);
   if(existing&&existing.id!==identityStore.playerId
     &&Date.now()>=S.lobby.identitiesReadyAt){
@@ -1847,10 +1880,12 @@ function refreshLobbyUI(){
     if(rbox)rbox.innerHTML=ratedHTML();
     var rankBox=document.getElementById("rankingBox");
     if(rankBox)rankBox.innerHTML=rankingHTML();
+    refreshNameUI();
   }
   if(S.screen==="online"&&S.online&&S.online.phase==="waiting"){
     var el=document.getElementById("waitingCount");
     if(el)el.innerHTML=waitingCountText(S.online);
+    refreshConnStatus(S.online);
   }
 }
 setInterval(function(){
@@ -1899,6 +1934,12 @@ function runNameCheck(){
   if(draft===identityStore.name){set("mine");return;}
   if(S.lobby.failed){set("offline");return;}
   if(!S.lobby.connected||Date.now()<S.lobby.identitiesReadyAt){
+    /* give up checking after 15s so the UI moves to an error state
+       instead of spinning on "名前を確認中…" forever */
+    if(!S.nameCheckSince||S.nameCheckSinceName!==draft){
+      S.nameCheckSince=Date.now();S.nameCheckSinceName=draft;
+    }
+    if(Date.now()-S.nameCheckSince>15000){set("offline");return;}
     set("checking");
     if(!nameCheckTimer){
       nameCheckTimer=setTimeout(function(){nameCheckTimer=null;runNameCheck();},700);
@@ -2082,7 +2123,8 @@ function randomToken(len){
 }
 function makeResumeCode(){return randomToken(4)+"-"+randomToken(4);}
 function hashPassphrase(passphrase){
-  var text="arugo-url-v1:"+String(passphrase).trim().normalize("NFC");
+  var text="arugo-url-v1:"+String(passphrase).trim().normalize("NFC")
+    .replace(/[\u200B-\u200D\uFEFF]/g,"");
   if(window.crypto&&crypto.subtle&&window.TextEncoder){
     return crypto.subtle.digest("SHA-256",new TextEncoder().encode(text)).then(function(buf){
       var hex="";
@@ -2136,7 +2178,7 @@ function startOnlineTimers(o){
   if(o.role==="host"&&o.kind!=="private"){
     o.presenceTimer=setInterval(publishPresence,4000);
   }else if(o.role==="host"&&o.transport){
-    o.presenceTimer=setInterval(function(){publishRoomPresence(o);},1200);
+    o.presenceTimer=setInterval(function(){publishRoomPresence(o);},1000);
   }
 }
 function stopOnlineTimers(o){
@@ -2157,13 +2199,13 @@ function settleRatedOnline(o,won){
 }
 function ratedTolerance(elapsedMs){
   /* close ratings first; the acceptable range widens while waiting */
-  if(elapsedMs<2000)return 100;
-  if(elapsedMs<4000)return 200;
-  if(elapsedMs<6000)return 350;
-  if(elapsedMs<8000)return 550;
+  if(elapsedMs<5000)return 100;
+  if(elapsedMs<10000)return 200;
+  if(elapsedMs<15000)return 350;
+  if(elapsedMs<20000)return 550;
   return 800;
 }
-function botWaitMs(kind){return kind==="rated"?10000:5000;}
+function botWaitMs(kind){return 30000;}
 function startBotFromWaiting(o){
   var kind=o.kind;
   leaveOnline(false);
@@ -2478,6 +2520,9 @@ function destroyTransport(o){
 function destroyTransportDelayed(o){
   if(o&&o.transport){
     var t=o.transport;o.transport=null;
+    /* announce departure (and clear our retained presence if we were
+       the host) before the sockets go away */
+    t.publishGone();
     setTimeout(function(){t.destroy();},700);
   }
 }
@@ -2485,6 +2530,29 @@ function publishRoomPresence(o){
   if(o&&o.transport&&o.role==="host"&&o.phase!=="closed"){
     o.transport.publishPresence(o.state?"playing":"waiting");
   }
+}
+/* Connection status line for the waiting / connecting screens, so it
+   is visible whether the relay brokers are reachable at all and which
+   ones connected (both sides must share at least one). */
+function connStatusHTML(o){
+  var states=o&&o.transport?o.transport.brokerStates()
+    :mqttClients.map(function(c){
+        return{name:c._arugoBrokerName,connected:!!c._arugoConnected};
+      });
+  if(states.length===0){
+    return '仲介サーバーに接続しています…';
+  }
+  var parts=states.map(function(b){
+    return b.name+(b.connected?" 接続済み":" 接続中…");
+  });
+  if(!states.some(function(b){return b.connected;})){
+    return '仲介サーバーに接続できていません（'+parts.join(" · ")+'）。通信環境を確認してください';
+  }
+  return '仲介サーバー接続済み（'+parts.join(" · ")+'）· 相手を探しています';
+}
+function refreshConnStatus(o){
+  var el=document.getElementById("connStatus");
+  if(el&&S.online===o)el.textContent=connStatusHTML(o);
 }
 function makeMqttConn(o,targetSessionId,topic){
   var conn={open:true,_handlers:{},_closed:false,
@@ -2512,19 +2580,44 @@ function createRoomTransport(o,peerId){
   var topics={presence:base+"/presence",toHost:base+"/to-host",toGuest:base+"/to-guest"};
   var counter=0,seen={},seenCount=0;
   var transport={clients:[],connectedCount:0,onConnect:null,destroyed:false,
-    publishRaw:function(topic,payload,qos){
-      var text=JSON.stringify(payload);
+    brokerStates:function(){
+      return transport.clients.map(function(c){
+        return{name:c._arugoBrokerName,connected:!!c._arugoConnected};
+      });
+    },
+    publishRaw:function(topic,payload,qos,retain){
+      var text=typeof payload==="string"?payload:JSON.stringify(payload);
       transport.clients.forEach(function(c){
-        if(c._arugoConnected){try{c.publish(topic,text,{qos:qos});}catch(e){}}
+        if(c._arugoConnected){
+          try{c.publish(topic,text,{qos:qos,retain:!!retain});}catch(e){}
+        }
       });
     },
     publishPresence:function(state){
+      /* The host's presence is also retained, so a guest who arrives
+         later learns about the room immediately on subscribing, even
+         between the host's periodic re-announcements. Seekers do not
+         retain (they would overwrite the host's retained presence).
+         Receivers judge retained presence by its timestamp, so a
+         stale retained record from a room that already closed is
+         ignored. */
+      var retain=(state==="waiting"||state==="playing");
       transport.publishRaw(topics.presence,
-        {mid:o.sessionId+"-p"+(++counter),from:o.sessionId,state:state,ts:Date.now()},1);
+        {mid:o.sessionId+"-p"+(++counter),from:o.sessionId,state:state,ts:Date.now()},
+        1,retain);
+    },
+    publishGone:function(){
+      transport.publishRaw(topics.presence,
+        {mid:o.sessionId+"-p"+(++counter),from:o.sessionId,state:"gone",ts:Date.now()},1,false);
+      if(o.role==="host"){
+        /* clear the retained host presence so later arrivals do not
+           chase a room that no longer exists */
+        transport.publishRaw(topics.presence,"",1,true);
+      }
     },
     publishGame:function(topic,to,msg){
       transport.publishRaw(topic,
-        {mid:o.sessionId+"-"+(++counter),from:o.sessionId,to:to||null,msg:msg},1);
+        {mid:o.sessionId+"-"+(++counter),from:o.sessionId,to:to||null,msg:msg},1,false);
     },
     destroy:function(){
       if(transport.destroyed)return;
@@ -2539,6 +2632,7 @@ function createRoomTransport(o,peerId){
     var n=transport.clients.filter(function(c){return c._arugoConnected;}).length;
     var was=transport.connectedCount;
     transport.connectedCount=n;
+    refreshConnStatus(o);
     if(n>0&&was===0&&transport.onConnect)transport.onConnect();
     if(n===0&&was>0&&o.role==="guest"&&o.phase==="playing"&&o.conn&&!o.intentionalLeave){
       /* every broker dropped: treat like a connection loss; the guest
@@ -2548,9 +2642,10 @@ function createRoomTransport(o,peerId){
       guestScheduleReconnect(o);
     }
   }
-  function route(topic,text){
+  function route(topic,text,packet){
     if(transport.destroyed||o.phase==="closed"||o.intentionalLeave)return;
     if(text.length>65536)return;
+    if(text==="")return; /* retained presence cleared */
     var env;
     try{env=JSON.parse(text);}catch(e){return;}
     if(!env||typeof env.from!=="string"||env.from===o.sessionId)return;
@@ -2563,7 +2658,18 @@ function createRoomTransport(o,peerId){
     }
     if(topic===topics.presence){
       if(["seeking","waiting","playing","gone"].indexOf(env.state)<0)return;
-      if(o.onPresence)o.onPresence({from:env.from,state:env.state,ts:Date.now()});
+      var now=Date.now();
+      var retained=!!(packet&&packet.retain);
+      /* Live presence is fresh by definition. Retained presence is
+         judged by the sender's timestamp (clamped against clock skew):
+         a record older than 8 seconds is a leftover from a closed
+         room and must not trigger a join or a "対戦中" error. */
+      var ts=now;
+      if(retained){
+        ts=typeof env.ts==="number"?Math.min(env.ts,now):0;
+        if(now-ts>8000)return;
+      }
+      if(o.onPresence)o.onPresence({from:env.from,state:env.state,ts:ts,retained:retained});
       return;
     }
     var msg=env.msg;
@@ -2586,15 +2692,21 @@ function createRoomTransport(o,peerId){
       if(o.conn&&!o.conn._closed)o.conn.emit("data",msg);
     }
   }
-  BROKERS.forEach(function(url,index){
+  BROKERS.forEach(function(broker,index){
     var client;
     try{
-      client=mqtt.connect(url,{
+      client=mqtt.connect(broker.url,{
         clientId:"arugo-room-"+o.sessionId+"-"+index+"-"+Math.random().toString(36).slice(2,8),
-        connectTimeout:8000,reconnectPeriod:3000,clean:true,keepalive:20
+        connectTimeout:8000,reconnectPeriod:3000,clean:true,keepalive:20,
+        /* if this socket drops ungracefully, the broker announces our
+           departure for us */
+        will:{topic:topics.presence,qos:1,retain:false,
+          payload:JSON.stringify({mid:o.sessionId+"-will-"+index,
+            from:o.sessionId,state:"gone",ts:Date.now()})}
       });
     }catch(e){return;}
     client._arugoConnected=false;
+    client._arugoBrokerName=broker.name;
     transport.clients.push(client);
     client.on("connect",function(){
       client._arugoConnected=true;
@@ -2607,7 +2719,9 @@ function createRoomTransport(o,peerId){
       else if(o.role==="host")publishRoomPresence(o);
       else if(o.role==="guest"&&o.phase==="connecting")sendPrivateHello(o);
     });
-    client.on("message",function(topic,payload){route(topic,payload.toString());});
+    client.on("message",function(topic,payload,packet){
+      route(topic,payload.toString(),packet);
+    });
     client.on("close",function(){client._arugoConnected=false;recount();});
     client.on("offline",function(){client._arugoConnected=false;recount();});
     client.on("error",function(){});
@@ -2633,6 +2747,7 @@ function becomePrivateHost(o){
   render();
 }
 function becomePrivateGuest(o,hostSessionId){
+  if(o.role==="host"&&o.transport)o.transport.publishGone();
   o.discovery=false;o.role="guest";o.hostSessionId=hostSessionId;
   o.phase="connecting";o.connectLabel="部屋に入っています…";
   if(o.discoveryTimer){clearInterval(o.discoveryTimer);o.discoveryTimer=null;}
@@ -2654,8 +2769,17 @@ function becomePrivateGuest(o,hostSessionId){
     var lastSeen=seen?seen.ts:guestSince;
     if(o.transport&&o.transport.connectedCount>0
       &&Date.now()-guestSince>7000&&Date.now()-lastSeen>5000){
-      /* the host stopped announcing itself: it left before we got in */
-      joinFailed(o,"そのあいことばの部屋が見つかりません。相手が離れたのかもしれません。もう一度試してください",null);
+      /* The host stopped announcing itself (it left, or we only saw a
+         stale retained presence): take over as host and wait instead
+         of erroring out, unless we are trying to resume a game. */
+      if(o.myResumeCode){
+        joinFailed(o,"そのあいことばの部屋が見つかりません。相手が離れたのかもしれません。もう一度試してください",null);
+      }else{
+        if(o.helloTimer){clearInterval(o.helloTimer);o.helloTimer=null;}
+        if(o.joinTimeout){clearTimeout(o.joinTimeout);o.joinTimeout=null;}
+        if(o.conn){try{o.conn.close();}catch(e){}o.conn=null;}
+        becomePrivateHost(o);
+      }
       return;
     }
     sendPrivateHello(o);
@@ -2701,7 +2825,8 @@ function privateMatch(passphrase,resumeCode){
       }).sort();
     }
     function fail(message){
-      if(decided)return;decided=true;
+      if(o.phase==="closed"||o.phase==="playing")return;
+      decided=true;
       joinFailed(o,message,null);
     }
     o.onPresence=function(p){
@@ -2785,7 +2910,7 @@ function privateMatch(passphrase,resumeCode){
         becomePrivateGuest(o,waiting[0]);
         return;
       }
-      var decideAt=Math.max(startedAt+3500,firstConnectAt+2500);
+      var decideAt=Math.max(startedAt+4000,firstConnectAt+3000);
       if(now<decideAt)return;
       if(waiting.length>0){
         decided=true;
@@ -3026,6 +3151,7 @@ function renderOnline(){
   if(o.phase==="connecting"){
     app.innerHTML=gameShellHTML("オンライン対戦",
       '<div class="center-screen"><p class="big-status" role="status">'+esc(o.connectLabel||"部屋に接続中…")+'</p>'
+      +(o.kind==="private"?'<p class="pill" id="connStatus" role="status">'+esc(connStatusHTML(o))+'</p>':"")
       +'<button type="button" class="big-btn btn-outline" data-action="exit" style="max-width:20rem">やめる</button></div>',"","");
     return;
   }
@@ -3054,6 +3180,7 @@ function renderOnline(){
       +'<p>相手が入ると自動で対戦が始まります<br>この画面を閉じて30秒以上離れると、部屋が閉じられます</p>'
       +(o.kind==="rated"?'<p class="rate-line" style="padding:0">あなたのレート '+ratingStore.rating+' '+rankBadgeHTML(ratingStore.rating)+' · 近いレートの相手を優先します（待つほど範囲が広がります）</p>':"")
       +(o.kind!=="private"?'<p class="pill" id="waitingCount" role="status">'+waitingCountText(o)+'</p>':"")
+      +'<p class="pill" id="connStatus" role="status">'+esc(connStatusHTML(o))+'</p>'
       +(o.autoBot?'<p class="pill" id="botCountdown" role="status">あと'+remainSec+'秒でボットと対戦が始まります</p>':"")
       +(o.kind==="rated"?'<button type="button" class="big-btn btn-accent" data-action="bot-now" style="max-width:20rem">ボットと対戦</button>':"")
       +'<button type="button" class="big-btn btn-outline" data-action="exit" style="max-width:20rem">待機をやめる</button>'
