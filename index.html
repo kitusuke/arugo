@@ -1299,7 +1299,8 @@ var UPDATE_LOG=[
     "チャットに文字数制限が付きました。1メッセージ50文字までです。入力欄の下に「50文字まで」と現在の文字数が表示され、50文字を超える分は入力・送信できません。",
     "チャットにスタンプ機能が増えました。待機中と対戦中のチャットで「スタンプ」ボタンから選んで送ると、参加者全員のチャット欄にスタンプが表示されます。スタンプは「よろしく！」「ナイス！」「すごい！」「やった！」「くやしい…」「まって！」「ごめん」「ありがとう」の8種類です。",
     "同じアカウントで、複数端末・複数タブから同時にオンライン対戦に参加できなくなりました。引き継ぎコードで同じアカウントを別の端末・タブで開いていても、オンライン対戦に参加できるのは1つだけで、後から参加しようとした方は拒否されます。参加中の端末・タブを閉じるか対戦を終えてから、少し待って入り直してください。",
-    "管理者が、対象アカウントの接続を切断できるようになりました。乗っ取りが疑われる時に、管理者コードで切断（パスワード再発行でも切断されます）すると、そのアカウントは進行中・待機中の席から外れ、切断された端末と旧パスワードでは参加できなくなります。参加するには、新しい引き継ぎパスワードで再度引き継いでください。"
+    "管理者が、対象アカウントの接続を切断できるようになりました。乗っ取りが疑われる時に、管理者コードで切断（パスワード再発行でも切断されます）すると、そのアカウントは進行中・待機中の席から外れ、切断された端末と旧パスワードでは参加できなくなります。参加するには、新しい引き継ぎパスワードで再度引き継いでください。",
+    "管理者が、対象プレイヤーのレートを変更できるようになりました。管理者欄に対象の名前・新しいレート（100〜4000の整数）・管理者コードを入力して「レートを変更する」を押すと、そのプレイヤーのレートが変更され、ランキングと対象の画面に反映されます。勝敗記録はそのまま残ります。"
   ]},
   {version:"β26.12.3",items:[
     "名前の登録日が表示されるようになりました。ランキングの各行と、自分のレート表示のところに、名前を登録した日が出ます。これから登録する人はその日が記録され、引き継ぎをした場合は元の登録日がそのまま引き継がれます。すでに登録済みで登録日が記録されていない人は、登録日が2026/12/13と表示されます。",
@@ -2077,7 +2078,8 @@ var S={
   nameCheck:{status:"idle",name:""},nameBusy:false,nameNotice:null,
   takeoverPassword:"",takeoverError:null,copyMsg:null,deleteAccountStep:0,
   passwordUpdateStep:0,passwordBusy:false,recordPublishHoldUntil:0,
-  adminReissueOpen:false,adminReissueName:"",adminCode:"",adminReissueError:null,
+  adminReissueOpen:false,adminReissueName:"",adminCode:"",adminNewRating:"",
+  adminReissueError:null,
   adminReissuedName:"",adminReissuedPassword:"",adminReissueBusy:false,adminCopyMsg:null,
   adminActionMsg:null,
   menuError:null,connecting:null,
@@ -2965,19 +2967,24 @@ function nameStatusHTML(){
     box+='</div>';
     sections.push(box);
   }
-  /* Admin password reissue / disconnect (see adminAccountAction):
-     visible to everyone, usable only with the admin code. */
+  /* Admin password reissue / disconnect / rating change (see
+     adminAccountAction): visible to everyone, usable only with
+     the admin code. */
   var adminBox='<div class="name-box">';
   if(!S.adminReissueOpen){
-    adminBox+='<button type="button" class="link-btn" data-action="admin-reissue-open">管理者用：パスワード再発行・接続切断</button>';
+    adminBox+='<button type="button" class="link-btn" data-action="admin-reissue-open">管理者用：パスワード再発行・接続切断・レート変更</button>';
   }else{
-    adminBox+='<p>管理者用：パスワード再発行・接続切断</p>'
+    adminBox+='<p>管理者用：パスワード再発行・接続切断・レート変更</p>'
       +'<p class="sub-note">対象の名前と管理者コードをセットで'
       +'入力してください。管理者コードを持つ管理者だけが、その名前の'
-      +'引き継ぎパスワードの再発行と、接続の切断ができます。'
+      +'引き継ぎパスワードの再発行、接続の切断、レートの変更ができます。'
+      +'レート変更の時は、新しいレート（100〜4000の整数）も'
+      +'入力してください。勝敗記録はそのまま残り、ランキングと'
+      +'対象の画面に反映されます（対戦中の場合は対戦終了時の精算で'
+      +'上書きされることがあるので、対戦中ではない時に変更してください）。'
       +'切断すると進行中・待機中の席から外れ、再発行後は旧パスワード・'
       +'旧接続では参加できません（再度引き継ぎが必要です）。'
-      +'レートと記録はそのまま残ります</p>';
+      +'再発行・切断ではレートと記録はそのまま残ります</p>';
     if(S.adminReissuedPassword){
       adminBox+='<p style="margin-top:.5rem">「'+esc(S.adminReissuedName)
         +'」の新しい引き継ぎパスワードを発行しました。本人に伝えてください</p>'
@@ -2998,6 +3005,10 @@ function nameStatusHTML(){
         +esc(S.adminReissueName)+'" placeholder="対象の名前" autocomplete="off" '
         +'autocapitalize="off" autocorrect="off" spellcheck="false" '
         +'aria-label="対象の名前"></div>'
+        +'<div class="pw-row" style="margin-top:.375rem"><input id="adminNewRating" data-field="adminNewRating" value="'
+        +esc(S.adminNewRating)+'" placeholder="新しいレート（レート変更時のみ）" inputmode="numeric" autocomplete="off" '
+        +'autocapitalize="off" autocorrect="off" spellcheck="false" '
+        +'aria-label="新しいレート"></div>'
         +'<div class="pw-row" style="margin-top:.375rem"><input id="adminCode" type="password" data-field="adminCode" value="'
         +esc(S.adminCode)+'" placeholder="管理者コード" autocomplete="off" '
         +'autocapitalize="off" autocorrect="off" spellcheck="false" '
@@ -3008,6 +3019,8 @@ function nameStatusHTML(){
         +(S.adminReissueBusy?"処理中…":"再発行する")+'</button>'
         +'<button type="button" class="small-btn accent" data-action="admin-disconnect-submit"'
         +(S.adminReissueBusy?" disabled":"")+'>接続を切断する</button>'
+        +'<button type="button" class="small-btn accent" data-action="admin-rating-submit"'
+        +(S.adminReissueBusy?" disabled":"")+'>レートを変更する</button>'
         +'<button type="button" class="small-btn outline" data-action="admin-reissue-close">閉じる</button></div>';
     }
   }
@@ -3264,7 +3277,7 @@ function menuHTML(){
     +'<li>あなたのレートと勝敗数はこのブラウザに保存されます。端末やブラウザを変えると引き継げません。毎週月曜9:00（日本時間）に新しいシーズンになり、レートは1500、勝敗数は0にリセットされます。履歴タブの「今シーズンの戦績」も0から数え直します。月曜9:00をまたぐ対戦（待機中の部屋も含む）は強制終了され、レート・勝敗には記録されません。ボットのレートは固定で、シーズンが変わっても変わりません。</li>'
     +'<li>ランキングタブには、名前を登録したプレイヤーがレート順に表示されます（オフラインの人も含みます。ボットと名前未設定の人は表示されません）。先週のランキングも見られます。</li>'
     +'<li>名前を登録すると引き継ぎ用パスワード（英数字8文字）が自動で作られ、名前の欄の下にいつでも表示されます。他の端末・ブラウザで同じ名前を設定する時にそのパスワードを入力すると、その名前の記録（レート・勝敗数）を引き継げます。パスワード自体は送信されず、記録にはハッシュだけが含まれます。名前の欄の下の「パスワードを新しく発行する」からいつでも新しいパスワードを発行でき、表示されたパスワードで引き継げます（古いパスワードは使えなくなります）。管理者に再発行してもらった後も、ここから発行し直して表示できます。オンライン対戦（通常マッチ・あいことば対戦・レート戦）には名前の登録が必要で、参加できるのは登録済みの自分の名前だけです。他の人が登録している名前や登録していない名前では参加できません。CPU戦は登録なしで遊べます。対戦への復帰は、対戦時と同じ登録名で入り直してください。同じアカウントで複数端末・複数タブから同時にオンライン対戦に参加することはできません（後から参加しようとした方は拒否されます）。</li>'
-    +'<li>登録名は名前の欄から変更できますが、一度変更すると1か月間は変更できません。次に変更できる日が名前の欄の下に表示されます。名前の欄の下の「アカウントを削除する」からアカウントを削除できます。消していいか2回確認され、削除すると名前・レート・勝敗・対戦履歴・棋譜・ランキングと登録の記録がすべて消えてリセットされ、元に戻せません。最終プレイ（CPU戦・オンライン対戦のいずれか）から1年経ったアカウントも、同じくすべて消えて自動削除されます。引き継ぎパスワードを忘れた場合は、管理者に再発行を依頼できます（レート・記録はそのままです）。乗っ取りが疑われる場合は、管理者が管理者コードで対象アカウントの接続を切断し、パスワードを再発行できます。切断された端末・旧パスワードでは参加できず、再度引き継ぎが必要です。</li>'
+    +'<li>登録名は名前の欄から変更できますが、一度変更すると1か月間は変更できません。次に変更できる日が名前の欄の下に表示されます。名前の欄の下の「アカウントを削除する」からアカウントを削除できます。消していいか2回確認され、削除すると名前・レート・勝敗・対戦履歴・棋譜・ランキングと登録の記録がすべて消えてリセットされ、元に戻せません。最終プレイ（CPU戦・オンライン対戦のいずれか）から1年経ったアカウントも、同じくすべて消えて自動削除されます。引き継ぎパスワードを忘れた場合は、管理者に再発行を依頼できます（レート・記録はそのままです）。乗っ取りが疑われる場合は、管理者が管理者コードで対象アカウントの接続を切断し、パスワードを再発行できます。切断された端末・旧パスワードでは参加できず、再度引き継ぎが必要です。管理者は管理者コードで、対象プレイヤーのレートを変更することもできます（勝敗記録はそのまま残ります）。</li>'
     +'<li>ランキングの記録は公開ブローカーに保存されるため、改ざん・なりすましは防げません。目安として見てください。</li>'
     +'<li>ランクはレートで決まります：'+rankBadgeHTML(1000,{noDivision:true})+' 1000以下、'
     +rankBadgeHTML(1200,{noDivision:true})+' 1001〜1200、'+rankBadgeHTML(1400,{noDivision:true})+' 1201〜1400、'
@@ -5432,9 +5445,10 @@ function deleteAccount(auto,opts){
   syncNameInput();refreshNameUI();refreshLobbyUI();
   return true;
 }
-/* Admin password reissue: only the holder of the admin code can
-   reissue the takeover password, for whichever registered name is
-   entered together with the code. The code
+/* Admin actions: only the holder of the admin code can reissue
+   the takeover password, disconnect the account, or change its
+   rating, for whichever registered name is entered together with
+   the code. The code
    itself is never in the page — only its PBKDF2 hash — and failed
    attempts are throttled, so other players cannot reissue someone
    else's password. Rating and records are preserved: the identity
@@ -5449,12 +5463,21 @@ function normalizeAdminCode(v){
 }
 function adminReissuePassword(){adminAccountAction("reissue");}
 function adminDisconnectAccount(){adminAccountAction("disconnect");}
-/* Both actions stamp disconnectAt on the identity record: the
-   account's current sessions are invalidated (seats are removed by
-   hosts, the target's own clients drop their registration and must
-   take the account over again), so after a reissue neither the old
-   password nor the old connection can get back in. Disconnect-only
-   keeps the password, for kicking a session without changing it. */
+function adminSetRating(){adminAccountAction("rating");}
+/* Reissue and disconnect stamp disconnectAt on the identity record:
+   the account's current sessions are invalidated (seats are removed
+   by hosts, the target's own clients drop their registration and
+   must take the account over again), so after a reissue neither the
+   old password nor the old connection can get back in.
+   Disconnect-only keeps the password, for kicking a session without
+   changing it. Rating change instead republishes the identity and
+   current-season ranking records with the new rating and a fresh
+   ratingUpdatedAt (win/loss figures preserved from the newest known
+   record), so the target's clients adopt it as newer figures rather
+   than republishing their old rating over it; the password and the
+   current connection are untouched. A rated game already running
+   on the target's device still settles from its frozen start
+   rating, so rating changes are meant for players not mid-game. */
 function adminAccountAction(mode){
   if(S.adminReissueBusy)return;
   function fail(message){
@@ -5468,6 +5491,7 @@ function adminAccountAction(mode){
   var targetName=S.adminReissueName.trim();
   if(!targetName){
     fail(mode==="disconnect"?"切断する名前を入力してください"
+      :mode==="rating"?"レートを変更する名前を入力してください"
       :"再発行する名前を入力してください");
     return;
   }
@@ -5475,9 +5499,20 @@ function adminAccountAction(mode){
     fail("その名前は登録名として使えない名前です");
     return;
   }
+  var newRating=null;
+  if(mode==="rating"){
+    var ratingText=String(S.adminNewRating||"").trim();
+    if(!/^\d+$/.test(ratingText)
+      ||Number(ratingText)<100||Number(ratingText)>4000){
+      fail("新しいレートは100〜4000の整数で入力してください");
+      return;
+    }
+    newRating=Number(ratingText);
+  }
   var code=normalizeAdminCode(S.adminCode);
   if(!code){fail("管理者コードを入力してください");return;}
-  if(!S.lobby.connected||Date.now()<S.lobby.identitiesReadyAt){
+  if(!S.lobby.connected||Date.now()<S.lobby.identitiesReadyAt
+    ||(mode==="rating"&&Date.now()<S.lobby.rankingReadyAt)){
     fail("接続して登録記録を確認してから試してください");
     return;
   }
@@ -5508,24 +5543,59 @@ function adminAccountAction(mode){
     return hashReady.then(function(newHash){
       var now=Date.now();
       var isSelf=record.id===identityStore.playerId;
+      var ratingMode=mode==="rating";
+      var seasonId=currentSeasonId();
+      if(ratingMode&&isSelf)checkSeason();
+      /* Figures the change starts from: for a rating change, the
+         newest current-season figures known (identity record vs
+         ranking entry), so win/loss counts are preserved as they
+         stand; a player with no current-season record yet starts
+         from the season reset (1500, 0 wins/losses). */
+      var baseRating,baseWins,baseLosses;
+      if(isSelf){
+        baseRating=ratingStore.rating;
+        baseWins=ratingStore.wins;baseLosses=ratingStore.losses;
+      }else if(ratingMode){
+        var rankingEntry=(S.lobby.ranking[seasonId]||{})[record.id]
+          ||null;
+        var identityCurrent=record.season===seasonId?record:null;
+        var newest=null;
+        [identityCurrent,rankingEntry].forEach(function(src){
+          if(src&&(!newest
+            ||(src.ratingUpdatedAt||0)>(newest.ratingUpdatedAt||0)))
+            newest=src;
+        });
+        if(newest){
+          baseRating=newest.rating;
+          baseWins=newest.wins;baseLosses=newest.losses;
+        }else{
+          baseRating=1500;baseWins=0;baseLosses=0;
+        }
+      }else{
+        baseRating=record.rating;
+        baseWins=record.wins;baseLosses=record.losses;
+      }
       var passwordResetAt=mode==="reissue"
         ?now:(record.passwordResetAt||0);
+      var disconnectAt=ratingMode?(record.disconnectAt||0):now;
       var payload={id:record.id,name:record.name,
-        rating:isSelf?ratingStore.rating:record.rating,
-        wins:isSelf?ratingStore.wins:record.wins,
-        losses:isSelf?ratingStore.losses:record.losses,
+        rating:ratingMode?newRating:baseRating,
+        wins:baseWins,losses:baseLosses,
         registeredAt:record.registeredAt||0,
         nameChangedAt:record.nameChangedAt||0,
         lastPlayedAt:record.lastPlayedAt||0,
         passwordResetAt:passwordResetAt,
-        disconnectAt:now,
-        ratingUpdatedAt:isSelf?(ratingStore.ratingUpdatedAt||0)
+        disconnectAt:disconnectAt,
+        ratingUpdatedAt:ratingMode?now
+          :isSelf?(ratingStore.ratingUpdatedAt||0)
           :(record.ratingUpdatedAt||0),
-        season:isSelf?ratingStore.season
-          :(record.season||currentSeasonId()),
+        season:ratingMode?seasonId
+          :isSelf?ratingStore.season
+          :(record.season||seasonId),
         salt:salt,hash:newHash,alg:alg,updatedAt:now};
       noteRecordMeta(record.id,{passwordResetAt:passwordResetAt,
-        nameChangedAt:0,disconnectAt:now,ratingUpdatedAt:null});
+        nameChangedAt:0,disconnectAt:ratingMode?0:now,
+        ratingUpdatedAt:ratingMode?now:null});
       if(record.key){
         publishRetained(IDENTITY_PREFIX+"/"+record.key,
           JSON.stringify(payload));
@@ -5536,25 +5606,54 @@ function adminAccountAction(mode){
         }).catch(function(){});
       }
       var entry=Object.assign({},record,{salt:salt,hash:newHash,
-        alg:alg,passwordResetAt:passwordResetAt,disconnectAt:now,
-        updatedAt:now});
+        alg:alg,passwordResetAt:passwordResetAt,
+        disconnectAt:disconnectAt,updatedAt:now});
+      if(ratingMode){
+        entry.rating=newRating;entry.wins=baseWins;
+        entry.losses=baseLosses;entry.ratingUpdatedAt=now;
+        entry.season=seasonId;
+        /* The ranking record too, so the ranking shows the new
+           rating at once instead of waiting for the target's own
+           device to republish. */
+        var rankEntry={id:record.id,name:record.name,
+          rating:newRating,wins:baseWins,losses:baseLosses,
+          registeredAt:record.registeredAt||0,
+          nameChangedAt:record.nameChangedAt||0,
+          lastPlayedAt:record.lastPlayedAt||0,
+          passwordResetAt:passwordResetAt,
+          ratingUpdatedAt:now,season:seasonId,updatedAt:now};
+        if(!S.lobby.ranking[seasonId])S.lobby.ranking[seasonId]={};
+        S.lobby.ranking[seasonId][record.id]=rankEntry;
+        publishRetained(RANKING_PREFIX+"/"+seasonId+"/"+record.id,
+          JSON.stringify(rankEntry));
+        if(isSelf){
+          ratingStore.rating=newRating;
+          ratingStore.ratingUpdatedAt=now;
+          saveRating();
+        }
+      }
       S.lobby.identities[normalizeName(record.name)]=entry;
-      hostRemoveDisconnectedSeat(record.id,now);
+      if(!ratingMode)hostRemoveDisconnectedSeat(record.id,now);
       if(mode==="reissue"){
         S.adminReissuedName=record.name;
         S.adminReissuedPassword=newPassword;
+      }else if(ratingMode){
+        S.adminActionMsg="「"+record.name+"」のレートを"
+          +baseRating+"から"+newRating+"に変更しました。"
+          +"ランキングと対象の画面に反映されます";
       }else{
         S.adminActionMsg="「"+record.name+"」の接続を切断しました。"
           +"進行中・待機中の席から外れ、再度引き継ぐまで"
           +"オンライン対戦に参加できません";
       }
-      S.adminReissueName="";S.adminCode="";S.adminCopyMsg=null;
+      S.adminReissueName="";S.adminCode="";S.adminNewRating="";
+      S.adminCopyMsg=null;
       S.adminReissueError=null;S.adminReissueBusy=false;
       refreshNameUI();refreshLobbyUI();
       /* Disconnecting my own account drops this device's
          registration too (the new password above stays displayed
          so it can be used to take the account back over). */
-      if(isSelf)handleOwnDisconnect(entry);
+      if(isSelf&&!ratingMode)handleOwnDisconnect(entry);
     });
   }).catch(function(){
     fail("この環境では管理者コードを照合できません");
@@ -8419,11 +8518,13 @@ app.addEventListener("click",function(ev){
       break;
     case "admin-reissue-close":
       S.adminReissueOpen=false;S.adminReissueName="";S.adminCode="";
+      S.adminNewRating="";
       S.adminReissuedName="";S.adminReissuedPassword="";S.adminReissueError=null;
       S.adminCopyMsg=null;S.adminActionMsg=null;refreshNameUI();
       break;
     case "admin-reissue-submit":adminReissuePassword();break;
     case "admin-disconnect-submit":adminDisconnectAccount();break;
+    case "admin-rating-submit":adminSetRating();break;
     case "copy-admin-password":copyAdminPassword();break;
     case "difficulty":S.difficulty=btn.getAttribute("data-value");render();break;
     case "start-cpu":startCpu();break;
@@ -8622,6 +8723,7 @@ app.addEventListener("keydown",function(ev){
   var field=ev.target.getAttribute&&ev.target.getAttribute("data-field");
   if(field==="chatDraft"){ev.preventDefault();sendChat();}
   else if(field==="takeoverPassword"){ev.preventDefault();takeoverName();}
+  else if(field==="adminNewRating"){ev.preventDefault();adminSetRating();}
   else if(field==="adminReissueName"||field==="adminCode"){ev.preventDefault();adminReissuePassword();}
   else if(field==="name"&&S.nameCheck.status==="available"
     &&S.nameCheck.name===S.name.trim()){ev.preventDefault();registerName();}
