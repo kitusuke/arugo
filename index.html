@@ -43,7 +43,7 @@ button:disabled{cursor:default;opacity:.45}
 .menu{padding-top:1.5rem;padding-bottom:2rem}
 .hero{text-align:center;display:flex;flex-direction:column;align-items:center}
 .hero-cards{display:flex;align-items:flex-end;justify-content:center;margin-bottom:.75rem}
-.hero h1{font-size:3rem;font-weight:800;letter-spacing:.04em;margin:0;line-height:1.1}
+.hero h1{font-size:3rem;font-weight:800;letter-spacing:.04em;margin:0;line-height:1.1;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .hero p{margin:.5rem 0 0;font-size:.875rem;font-weight:700;color:var(--dim)}
 .hero .version{margin-top:.375rem;font-size:.8125rem;font-weight:800;color:var(--gold);letter-spacing:.06em}
 details.updates{margin-top:.875rem;width:100%;text-align:left;background:var(--surface);border-radius:1.25rem;padding:.625rem 1rem;box-shadow:0 1px 3px rgba(0,0,0,.08)}
@@ -204,6 +204,11 @@ button.card.selected:active{transform:translateY(-.5rem) scale(.95)}
 .hand-head{margin-bottom:.375rem;display:flex;align-items:center;justify-content:space-between;font-size:.875rem;font-weight:800}
 .hand-head .meta{color:var(--dim)}
 .turn-dot{margin-right:.375rem;display:inline-block;height:.625rem;width:.625rem;border-radius:999px;background:var(--accent);vertical-align:middle}
+.turn-order{margin-right:.375rem;display:inline-flex;align-items:center;justify-content:center;width:1.375rem;height:1.375rem;border-radius:999px;border:2px solid;background:var(--surface);font-size:.8125rem;font-weight:800;line-height:1;vertical-align:middle;font-variant-numeric:tabular-nums}
+.turn-order.s0{color:var(--seat0);border-color:var(--seat0)}
+.turn-order.s1{color:var(--seat1);border-color:var(--seat1)}
+.turn-order.s2{color:var(--seat2);border-color:var(--seat2)}
+.turn-order.s3{color:var(--seat3);border-color:var(--seat3)}
 .card-row{display:flex;width:100%;align-items:flex-end;justify-content:center;gap:6px;
   font-size:min(34px,calc((min(100vw,36rem) - 4.5rem)/var(--count,4)/1.45))}
 .card-slot{flex-shrink:0;width:min(72px,calc((100% - (var(--count,4) - 1)*6px)/var(--count,4)))}
@@ -387,6 +392,7 @@ button.card.selected:active{transform:translateY(-.5rem) scale(.95)}
 .board-4p .hand-head{margin-bottom:min(.25rem,.35dvh);font-size:.75rem;line-height:1.3;gap:.5rem}
 .board-4p .hand-head>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .board-4p .hand-head .meta{flex:none;font-size:.75rem;white-space:nowrap}
+.board-4p .turn-order{width:1.125rem;height:1.125rem;font-size:.6875rem;margin-right:.3125rem}
 .board-4p .opp-box .card-slot{width:min(42px,4.4dvh,calc((100% - (var(--count,4) - 1)*6px)/var(--count,4)))}
 .board-4p .opp-box .card-row{font-size:min(21px,2.2dvh,calc((min(100vw,36rem) - 4.5rem)/var(--count,4)/1.45))}
 .board-4p .hand-box:not(.opp-box) .card-slot{width:min(56px,5.9dvh,calc((100% - (var(--count,4) - 1)*6px)/var(--count,4)))}
@@ -576,7 +582,9 @@ function insertSorted(hand,card){
 }
 function newGame(playerCount,firstPlayer){
   var deck=shuffledDeck(),hands=[],i;
-  for(i=0;i<playerCount;i++)hands.push(sortedHand(deck.splice(0,4)));
+  /* Initial hand: 2 players 4 cards, 3 players 3, 4 players 2. */
+  var handSize=playerCount===3?3:playerCount===4?2:4;
+  for(i=0;i<playerCount;i++)hands.push(sortedHand(deck.splice(0,handSize)));
   if(!(firstPlayer>=0&&firstPlayer<playerCount))firstPlayer=0;
   var drawn=deck.shift()||null;
   return{hands:hands,deck:deck,turn:firstPlayer,drawn:drawn,phase:"attack",
@@ -1386,10 +1394,16 @@ var DIFFICULTIES=[
 var IDLE_CLOSE_MS=30000;
 /* Version numbering: β + 2-digit year . month . nth update that month.
    The update log keeps the current version plus the previous three. */
-var APP_VERSION="β26.12.5";
+var APP_VERSION="β26.12.6";
 var VERSION_MISMATCH_MSG="バージョンが違います。再読み込みしてください";
 var UPDATE_LOG=[
   {version:APP_VERSION,items:[
+    "最初の手札の枚数を変えました。3人対戦は3枚、4人対戦は2枚ずつ配られます（2人対戦・CPU戦は今までどおり4枚です）。その分、山札が増えます。また、対戦画面で各プレイヤーの名前の左にターンの順番（1〜4の数字）が表示されるようになりました。1が先攻で、数字の順に手番が回ります。",
+    "対戦履歴と棋譜も、別端末へ引き継げるようになりました。登録済みのアカウントでプレイした対戦の履歴（直近100戦）と棋譜（直近30戦分）が保存され、別の端末・ブラウザで引き継ぎパスワードを使って引き継ぐと、履歴タブにそのまま残ります。同じアカウントを2つの端末で使っている場合も、どちらの端末でプレイした対戦も履歴に合流します。保存される履歴・棋譜は引き継ぎパスワードで暗号化されるので、パスワードを知らない人は中身を読めません。",
+    "これまでの履歴・棋譜を引き継ぐには、履歴が残っている端末でこのバージョンを一度開いてください。その端末の履歴（直近100戦）と棋譜（直近30戦分）が保存され、以後は別端末へ引き継げるようになります。両方の端末でこのバージョンを開いてください（古いバージョンでプレイした対戦は、その端末を新しいバージョンで開くまで引き継がれません）。",
+    "引き継ぎ用パスワードが表示されていない間は、新しいパスワードを発行し直すまで、履歴・棋譜の引き継ぎは止まります（暗号化に使うパスワードが変わるためです）。アカウントを削除すると、保存された履歴・棋譜も一緒に消えます。",
+  ]},
+  {version:"β26.12.5",items:[
     "対戦ログと棋譜を読みやすくしました。1件ずつ行に分かれ、左に手数、宣言した人→宣言された相手（名前の横の色の点は人ごとに同じ色です）、宣言したカードは実際の色のミニカードで表示され、右端に「当たり！」「はずれ」などの結果ラベルが付きます。名前が長くても結果が途中で切れることはありません。手番が変わるごとに背景の色と間隔が変わるので、誰の手番の流れか追いやすくなりました。棋譜では最後の手札も大きく表示され、順位・レート・宣言の回数（当たり／はずれの内訳）も見られます。",
     "4人対戦の画面を、スクロールしなくても1画面に収まるように調整しました。画面の高さに合わせてカードや余白の大きさが自動で変わり、全員のカード・宣言バナー・数字パッド・ログ・チャットボタンが一度に見えます。数字パッドを開いている時と結果表示の時は、カードが少し小さくなり、ログは直近1件だけの表示になります（「ログ」ボタンで全件見られます）。",
     "チャットのスタンプを改善しました。これまでのカード風のスタンプから、いろんな感情を表す絵文字のスタンプに変わり、種類も8種類から20種類に増えました。「👋よろしく！」「👍ナイス！」「🤩すごい！」「🥳やった！」「😆うれしい！」「🤣わらえる」「😲びっくり！」「😳ドキドキ」「🤔なやむ…」「😰ふあん…」「😖くやしい…」「😢かなしい…」「😠おこった！」「😞ざんねん…」「🥱ねむい…」「😤やる気！」「✋まって！」「🎉おめでとう！」「🙏ごめん」「🥰ありがとう」の20種類です。スタンプ一覧はスクロールして選べます。"
@@ -1401,7 +1415,6 @@ var UPDATE_LOG=[
     "アカウント削除ボタンが増えました。名前の欄の下からアカウントを削除できます。消していいか2回確認され、名前・レート・勝敗・対戦履歴・棋譜・ランキングと登録の記録がすべて消えてリセットされます。",
     "最終プレイから1年経ったアカウントは、自動で削除されるようになりました（履歴・棋譜も含めてすべて消えます）。対戦（CPU戦・オンライン対戦）をプレイすると最終プレイ日が更新されます。",
     "レート戦の待機画面で、自分のレート表示が古いまま（1500など）更新されないことがあったのを直しました。対戦後の新しいレートが待機画面にも正しく表示されます。",
-    "管理者用のパスワード再発行の仕組みを追加しました。対象の名前と管理者コードをセットで入力すると、管理者コードを持つ管理者だけが、レートや記録はそのままに、その名前の引き継ぎパスワードを新しいコードに再発行できます。",
     "ボット追加の強さ選択に、プラチナ級（レート1801〜2000）とダイヤモンド級（レート2001〜2200）を追加しました。ゴールド級はレート1601〜1800で、プラチナ級・ダイヤモンド級もⅣ〜Ⅰの細分と固定レートで選べます。これまで最強ボット（オリハルコン級）の固定レートが1800で、追加するとゴールド帯の表示になっていたのを、レート2225に直しました。",
     "ダイヤモンド級のボットが、宣言のブラフ（自分の手札にある数字をあえて宣言する騙し）の可能性を少しだけ考慮するようになりました。宣言をほぼ鵜呑みにせず、ブラフだった場合の可能性も少し残して推理するので、騙しが前ほど効かなくなります。相手ごとのブラフ傾向まで推定するのは、今までどおりオリハルコン級だけです。",
     "レート戦の結果で、自分のレート変動だけ、表示されている対戦開始時のレートと食い違うことがあったのを直しました。結果画面の内訳は、対戦後に再入室・再読み込みしても同じものが表示されます。",
@@ -1411,7 +1424,7 @@ var UPDATE_LOG=[
     "レートの計算式の説明を非表示にしました。ルール説明などに計算式の詳細は出ません。結果画面の内訳表示は今までどおりです。",
     "名前の登録が、CPU戦以外の対戦（通常マッチ・あいことば対戦・レート戦）で必須になりました。参加できるのは登録済みの自分の名前だけです。他の人が登録している名前や、登録していない名前では参加できません。CPU戦は今までどおり登録なしで遊べます。対戦への復帰は、対戦時と同じ登録名で入り直してください。",
     "毎週月曜9:00（日本時間）のシーズン切り替えで、対戦中の試合（待機中の部屋も含む）を強制終了するようになりました。強制終了した試合はレート・勝敗に記録されません。新しいシーズンはレート1500・勝敗0から始まります。",
-    "引き継ぎ用パスワードを、名前の欄の下からいつでも新しく発行できるようになりました。管理者に再発行してもらった後や名前を変更した後でも、画面に表示されるパスワードと保存されている記録が対応し、表示されたパスワードで引き継げます。新しく発行すると、古いパスワードは使えなくなります。",
+    "引き継ぎ用パスワードを、名前の欄の下からいつでも新しく発行できるようになりました。名前を変更した後でも、画面に表示されるパスワードと保存されている記録が対応し、表示されたパスワードで引き継げます。新しく発行すると、古いパスワードは使えなくなります。",
     "ボット追加の「おまかせ」は、部屋の平均レートの前後200以内（小さいランク4つ分）から選ぶようになりました。平均レートから離れたボットや、範囲外の最強ボット（レート2225）が「おまかせ」で混ざることはありません。",
     "古い記録が後から届いても、削除したアカウントや古いパスワード・古いレートが復活しないようにしました。記録の新旧を見分けて、古いものは受け付けません。",
     "古い盤面データが遅れて届いて盤面が巻き戻ることがないようにしました。チャットで自分のメッセージの判定も直し、同じ名前の相手のメッセージを自分のものと間違えなくなりました。",
@@ -1421,23 +1434,10 @@ var UPDATE_LOG=[
     "チャットに文字数制限が付きました。1メッセージ50文字までです。入力欄の下に「50文字まで」と現在の文字数が表示され、50文字を超える分は入力・送信できません。",
     "チャットにスタンプ機能が増えました。待機中と対戦中のチャットで「スタンプ」ボタンから選んで送ると、参加者全員のチャット欄にスタンプが表示されます。スタンプは「よろしく！」「ナイス！」「すごい！」「やった！」「くやしい…」「まって！」「ごめん」「ありがとう」の8種類です。",
     "同じアカウントで、複数端末・複数タブから同時にオンライン対戦に参加できなくなりました。引き継ぎコードで同じアカウントを別の端末・タブで開いていても、オンライン対戦に参加できるのは1つだけで、後から参加しようとした方は拒否されます。参加中の端末・タブを閉じるか対戦を終えてから、少し待って入り直してください。",
-    "管理者が、対象アカウントの接続を切断できるようになりました。乗っ取りが疑われる時に、管理者コードで切断（パスワード再発行でも切断されます）すると、そのアカウントは進行中・待機中の席から外れ、切断された端末と旧パスワードでは参加できなくなります。参加するには、新しい引き継ぎパスワードで再度引き継いでください。",
-    "管理者が、対象プレイヤーのレートを変更できるようになりました。管理者欄に対象の名前・新しいレート（100〜4000の整数）・管理者コードを入力して「レートを変更する」を押すと、そのプレイヤーのレートが変更され、ランキングと対象の画面に反映されます。勝敗記録はそのまま残ります。"
   ]},
   {version:"β26.12.3",items:[
     "名前の登録日が表示されるようになりました。ランキングの各行と、自分のレート表示のところに、名前を登録した日が出ます。これから登録する人はその日が記録され、引き継ぎをした場合は元の登録日がそのまま引き継がれます。すでに登録済みで登録日が記録されていない人は、登録日が2026/12/13と表示されます。",
     "ルール説明のランク一覧の表記を直しました。「アイアンⅠ 1001〜1200」のようにランク全体の範囲にⅠが付いていたのを、「アイアン 1001〜1200」のようにⅠなしに直しました。"
-  ]},
-  {version:"β26.12.2",items:[
-    "対戦への復帰は名前だけになりました。対戦時と同じ名前（初期名を除く）で入り直すと、元の席に戻れます。再入室コードは廃止し、表示も入力欄もなくなりました。",
-    "入室時に互いのバージョンを照合するようになりました。バージョンが違う相手とは対戦できず、「バージョンが違います。再読み込みしてください」と表示されます。",
-    "「履歴」タブが増えました。自分の対戦履歴（日時・モード・順位・レート変動・対戦相手）を直近100戦まで、このブラウザに保存して見返せます。",
-    "勝率が表示されるようになりました。履歴タブで1位率と順位別の内訳、レート戦の勝率が見られ、ランキングとレート表示にも勝率が出ます。",
-    "棋譜が保存されるようになりました。履歴から開くと、宣言の流れと最後の手札を見返せます。",
-    "チャットが使えるようになりました。待機中と対戦中に、参加者同士でテキストを送り合えます。送信したメッセージはすぐ自分のチャット欄にも表示されます。",
-    "部屋にボットを追加する時に、強さ（レート帯）を選べるようになりました。おまかせのほか、プラスチック級からオリハルコン級（最強）までのレート帯、Ⅳ〜Ⅰの細分、固定レートごとに選べます。",
-    "ボットの強さの勾配を滑らかにしました。レート帯の境目で急に強くなることがなく、隣り合うレートのボット同士は少しずつ強くなります。",
-    "最強のボットがオリハルコン級になりました。カードは見えないまま（公開情報だけ）、相手ごとのブラフ傾向（過去の宣言と結果から推定）も考慮して、常に期待値が最も高い宣言・ステイを選びます。ボット同士は連携せず、各ボットが自分の順位だけを最大化します。"
   ]}
 ];
 function updatesHTML(){
@@ -1949,7 +1949,7 @@ function settleMyPlacement(myStart,oppRatings,rank,myGamesStart,gameId,openedCou
 }
 
 
-/* ================= match history / win rate / kifu (this browser only) =================
+/* ================= match history / win rate / kifu =================
    Every finished match (and every match where my placement is decided
    or I leave) is kept here, newest first. The numeric history (date,
    mode, placement, rating change, opponents) is capped at the latest
@@ -1959,7 +1959,12 @@ function settleMyPlacement(myStart,oppRatings,rank,myGamesStart,gameId,openedCou
    stripped, so storage stays light. At the finish everything is
    revealed, while a match I left early keeps unknown cards unknown.
    Records are keyed by gameId, so a placement saved early is replaced
-   by the complete record when the match finishes. */
+   by the complete record when the match finishes. For a registered
+   account the records are also synced through the brokers, encrypted
+   with the takeover password (see the history-sync section below), so
+   taking the account over on another device brings the latest 100
+   history entries and 30 kifu with it; unregistered play stays in
+   this browser only until the name is registered. */
 var HISTORY_KEY="arugo-url-history-v1";
 /* One-time history reset shipped with β26.12.4: the first time this
    version (or a later one, if β26.12.4 was skipped) is opened on a
@@ -1974,14 +1979,33 @@ var KIFU_MAX=30;
 function hasKifu(r){
   return !!(r&&Array.isArray(r.players)&&Array.isArray(r.log));
 }
-function stripOldKifu(list){
-  var changed=false;
-  list.forEach(function(r,i){
-    if(i>=KIFU_MAX&&(r.players||r.log)){
+/* Newest first, with the 100-history / 30-kifu caps applied per
+   account (ownerId): records merged in from another device, or left
+   behind by a previous account on this browser, must not push the
+   current account's records out of its own caps. Returns the kept
+   list plus the evicted records, so the caller can also delete the
+   evicted ones from the brokers. */
+function normalizeHistoryList(list){
+  var sorted=list.slice().sort(function(a,b){
+    var d=(b.endedAt||b.startedAt||0)-(a.endedAt||a.startedAt||0);
+    if(d)return d;
+    return a.id<b.id?-1:a.id>b.id?1:0;
+  });
+  var counts={},kept=[],evicted=[],changed=false;
+  sorted.forEach(function(r){
+    var owner=r.ownerId||"";
+    counts[owner]=(counts[owner]||0)+1;
+    if(counts[owner]>HISTORY_MAX){evicted.push(r);changed=true;return;}
+    if(counts[owner]>KIFU_MAX&&(r.players||r.log)){
       delete r.players;delete r.log;changed=true;
     }
+    kept.push(r);
   });
-  return changed;
+  if(kept.length!==list.length)changed=true;
+  else for(var i=0;i<kept.length;i++){
+    if(kept[i]!==list[i]){changed=true;break;}
+  }
+  return{list:kept,evicted:evicted,changed:changed};
 }
 var historyStore=(function(){
   if(!storageGet(HISTORY_RESET_KEY)){
@@ -1994,11 +2018,12 @@ var historyStore=(function(){
   var list=saved.filter(function(r){
     return r&&typeof r.id==="string"&&Array.isArray(r.opponents)
       &&typeof r.modeLabel==="string";
-  }).slice(0,HISTORY_MAX);
+  });
   /* Records saved before the kifu cap may carry up to 100 kifus:
      strip the older ones right away so storage actually shrinks. */
-  if(stripOldKifu(list))storageSet(HISTORY_KEY,list);
-  return list;
+  var normalized=normalizeHistoryList(list);
+  if(normalized.changed)storageSet(HISTORY_KEY,normalized.list);
+  return normalized.list;
 })();
 function saveHistory(){storageSet(HISTORY_KEY,historyStore);}
 function modeLabelFor(mode,cpuLabel){
@@ -2062,9 +2087,13 @@ function recordHistory(view,opts){
       &&(!r.ownerId||r.ownerId===identityStore.playerId));
   });
   historyStore.unshift(record);
-  historyStore=historyStore.slice(0,HISTORY_MAX);
-  stripOldKifu(historyStore);
+  var normalized=normalizeHistoryList(historyStore);
+  historyStore=normalized.list;
   saveHistory();
+  /* Sync to the account's other devices (a no-op while unregistered
+     or offline; the next publish cycle picks the record up). */
+  queueHistoryEvictionDeletes(normalized.evicted);
+  scheduleHistoryPublish();
 }
 function winRateText(wins,total){
   if(!total)return"—";
@@ -2306,6 +2335,21 @@ function cardRowHTML(cards,opts){
 function playerLabel(view,p){
   return p===view.you?"あなた":view.players[p].name;
 }
+/* Turn order badge shown left of each name on the board: 1 is the
+   first player, then turns pass in seat order (skipping eliminated
+   players), so the number is fixed for the whole game. The first
+   player comes from the start entry of the public log. */
+function turnOrderHTML(view,p){
+  var n=view.players.length,first=null;
+  for(var i=0;i<view.log.length;i++){
+    if(view.log[i].type==="start"){first=view.log[i].firstPlayer;break;}
+  }
+  if(!(first>=0&&first<n))return "";
+  var order=((p-first)%n+n)%n+1;
+  return '<span class="turn-order s'+(p%4)+'" title="'+order+'番手">'
+    +'<span aria-hidden="true">'+order+'</span>'
+    +'<span class="sr-only">'+order+'番手</span></span>';
+}
 function logText(entry,view){
   function who(p){return playerLabel(view,p);}
   switch(entry.type){
@@ -2536,6 +2580,7 @@ function boardHTML(view,busy,opts){
     html+='<section class="hand-box opp-box'+(pl.alive?"":" out")+'" aria-label="'
       +esc(pl.name)+'のカード">';
     html+='<div class="hand-head"><span>'
+      +turnOrderHTML(display,p)
       +((display.turn===p&&display.phase!=="finished"&&pl.alive)
         ?'<span class="turn-dot" aria-label="'+esc(pl.name)+'のターン"></span>':"")
       +esc(pl.name)+(pl.host?' <span class="host-badge">ホスト</span>':"")
@@ -2641,6 +2686,7 @@ function boardHTML(view,busy,opts){
   var myOpts=rowOpts(display.you);
   html+='<section class="hand-box'+(me.alive?"":" out")+'" aria-label="あなたのカード">';
   html+='<div class="hand-head"><span>'
+    +turnOrderHTML(display,display.you)
     +(myTurn?'<span class="turn-dot" aria-label="あなたのターン"></span>':"")
     +'あなた'+(me.host?' <span class="host-badge">ホスト</span>':"")
     +'</span><span class="meta">'+seatMetaHTML(display,display.you,opts.showRating)+'</span></div>';
@@ -2975,7 +3021,7 @@ function ratedHTML(){
     +'順位などの対戦結果でレートが変動します。'
     +'1位・2位が勝ち、3位・4位が負けとして記録されます。'
     +'ボットのレートは固定で勝敗では変動せず、表示レートの人間より少し手強く作られています。'
-    +'あなたのレートと勝敗数はこのブラウザに保存されるため、端末やブラウザを変えると引き継げません。</p>';
+    +'あなたのレートと勝敗数は、名前を登録して引き継ぎパスワードを使えば、端末やブラウザを変えても引き継げます。</p>';
   html+='<p class="field-note" id="ratedNameWarn" style="color:var(--accent);display:'
     +(onlineNameBlocked()?"":"none")+'">'+esc(onlineNameError()||"")+'</p>';
   if(!S.lobby.connected&&!S.lobby.failed){
@@ -3112,7 +3158,7 @@ function nameStatusHTML(){
         +(S.nameBusy?" disabled":"")+'>'+(S.nameBusy?"処理中…":(identityStore.name?"この名前に変更する":"この名前で登録する"))+'</button></div></div>');
     }else if(check.status==="taken"){
       sections.push('<div class="name-box"><p>この名前は登録されています。パスワードを入力して引き継ぎますか？</p>'
-        +'<p class="sub-note">その名前で登録した時に表示された引き継ぎ用パスワードを入力してください。合えば、その名前の記録（レート・勝敗数）をこのブラウザに引き継げます</p>'
+        +'<p class="sub-note">その名前で登録した時に表示された引き継ぎ用パスワードを入力してください。合えば、その名前の記録（レート・勝敗数・対戦履歴・棋譜）をこのブラウザに引き継げます</p>'
         +(S.takeoverError?'<p style="color:var(--accent);margin-top:.375rem" role="alert">'+esc(S.takeoverError)+'</p>':"")
         +'<div class="pw-row"><input id="takeoverPassword" data-field="takeoverPassword" value="'+esc(S.takeoverPassword)
         +'" placeholder="引き継ぎ用パスワード" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="引き継ぎ用パスワード"></div>'
@@ -3136,7 +3182,7 @@ function nameStatusHTML(){
     if(S.copyMsg)box+='<p class="sub-note" role="status" style="margin-top:.375rem">'+esc(S.copyMsg)+'</p>';
     if(!identityStore.password){
       box+='<p class="sub-note" style="margin-top:.375rem">'
-        +'今はパスワードが表示されていません（管理者による再発行後など）。'
+        +'今はパスワードが表示されていません。'
         +'新しく発行すると、表示されたパスワードで引き継げるようになります</p>';
     }
     if(S.passwordUpdateStep===1){
@@ -3175,12 +3221,12 @@ function nameStatusHTML(){
     sections.push(box);
   }
   /* Admin password reissue / disconnect / rating change (see
-     adminAccountAction): visible to everyone, usable only with
-     the admin code. */
-  var adminBox='<div class="name-box">';
-  if(!S.adminReissueOpen){
-    adminBox+='<button type="button" class="link-btn" data-action="admin-reissue-open">管理者用：パスワード再発行・接続切断・レート変更</button>';
-  }else{
+     adminAccountAction). There is no visible entry point: the panel
+     only appears after the hidden long-press + flick gesture on the
+     title (see the pointer handlers near the click wiring), and
+     still needs the admin code to use. */
+  if(S.adminReissueOpen){
+    var adminBox='<div class="name-box" id="adminBox">';
     adminBox+='<p>管理者用：パスワード再発行・接続切断・レート変更</p>'
       +'<p class="sub-note">対象の名前と管理者コードをセットで'
       +'入力してください。管理者コードを持つ管理者だけが、その名前の'
@@ -3230,9 +3276,9 @@ function nameStatusHTML(){
         +(S.adminReissueBusy?" disabled":"")+'>レートを変更する</button>'
         +'<button type="button" class="small-btn outline" data-action="admin-reissue-close">閉じる</button></div>';
     }
+    adminBox+='</div>';
+    sections.push(adminBox);
   }
-  adminBox+='</div>';
-  sections.push(adminBox);
   return sections.map(function(s,i){
     return i===0?s:s.replace('class="name-box"','class="name-box" style="margin-top:.5rem"');
   }).join("");
@@ -3338,7 +3384,11 @@ function historyPanelHTML(){
   var season=seasonHistoryStats();
   var ratedTotal=ratingStore.wins+ratingStore.losses;
   var html='<section class="panel" aria-label="履歴"><h2>履歴・勝率</h2>'
-    +'<p class="sub">自分の対戦履歴を直近'+HISTORY_MAX+'戦まで、このブラウザに保存しています。棋譜（宣言の流れと最後の手札）は直近'+KIFU_MAX+'戦分だけ残ります</p>';
+    +'<p class="sub">自分の対戦履歴を直近'+HISTORY_MAX+'戦まで保存しています。棋譜（宣言の流れと最後の手札）は直近'+KIFU_MAX+'戦分だけ残ります。'
+    +(identityStore.name
+      ?'引き継ぎパスワードで別の端末・ブラウザに引き継いでも、履歴と棋譜はそのまま残ります'
+      :'名前を登録すると、引き継ぎパスワードで別の端末・ブラウザに引き継いだ時も履歴と棋譜が残るようになります')
+    +'</p>';
   html+='<h3 class="box-title" style="margin-top:1rem">今シーズンの戦績（'
     +seasonLabel(currentSeasonId())+'）</h3>';
   html+='<div class="stats-grid">'
@@ -3425,7 +3475,7 @@ function menuHTML(){
     +heroCard("black",3,-12,62,36,false)
     +heroCard("white",null,0,72,42,true)
     +heroCard("black",11,12,62,36,false)
-    +'</div><h1>アルゴ</h1>'
+    +'</div><h1 id="heroTitle">アルゴ</h1>'
     +'<p>相手の伏せカードを推理して開け合う、2〜4人対戦</p>'
     +'<p class="version">'+APP_VERSION+'</p>'
     +updatesHTML()
@@ -3474,7 +3524,7 @@ function menuHTML(){
   html+='</section>';
   /* rules */
   html+='<details class="rules"><summary>ルール</summary><ul>'
-    +'<li>カードは黒・白それぞれ0〜11の24枚。オンライン対戦は2〜4人、CPU戦は2人です。最初に4枚ずつ配られ、4人戦では山札が8枚残ります。</li>'
+    +'<li>カードは黒・白それぞれ0〜11の24枚。オンライン対戦は2〜4人、CPU戦は2人です。最初に配られる手札は、2人戦・CPU戦が4枚、3人戦が3枚、4人戦が2枚です。対戦画面では各プレイヤーの名前の左にターンの順番が表示され、1が先攻で、数字の順に手番が回ります。</li>'
     +'<li>自分のカードは左から小さい順に伏せて並べます。同じ数字は黒が左、白が右です。</li>'
     +'<li>自分のターンでは山札から1枚引いて見て、他の誰かの伏せカード1枚の数字を宣言します。宣言する相手は自由に選べます。</li>'
     +'<li>当たればそのカードが開きます。続けて攻撃しても、引いたカードを伏せて自分の列に入れて終了（ステイ）してもOKです。</li>'
@@ -3491,15 +3541,15 @@ function menuHTML(){
     +'<li>あいことば対戦も上限4人で、ホスト操作は同じです。満員の部屋や対戦中の部屋には新たに入れません。回線が途切れたり閉じてしまっても、30秒以内なら対戦に戻れます。復帰は登録名で行います。対戦時と同じ登録名で同じあいことばを入れて入り直してください。</li>'
     +'<li>入室時に互いのバージョンを照合します。バージョンが違う相手とは対戦できず、「バージョンが違います。再読み込みしてください」と表示されます。全員が最新版を開いてください。</li>'
     +'<li>待機中と対戦中は、参加者同士でチャットできます。対戦中は「チャット」ボタンから開きます。</li>'
-    +'<li>対戦が終わると、履歴タブに日時・モード・順位・レート変動・対戦相手が残り、棋譜（宣言の流れと最後の手札）も見返せます。履歴は直近100戦まで、棋譜は直近30戦分だけこのブラウザに保存されます（31戦以上前の対戦は履歴だけが残ります）。履歴タブでは1位率・順位の内訳・レート戦の勝率も見られます。</li>'
+    +'<li>対戦が終わると、履歴タブに日時・モード・順位・レート変動・対戦相手が残り、棋譜（宣言の流れと最後の手札）も見返せます。履歴は直近100戦まで、棋譜は直近30戦分だけ保存されます（31戦以上前の対戦は履歴だけが残ります）。名前を登録していれば、引き継ぎパスワードで別の端末・ブラウザに引き継いだ時も履歴と棋譜が残ります。履歴タブでは1位率・順位の内訳・レート戦の勝率も見られます。</li>'
     +'<li>オンライン対戦は全員がページを開いている必要があります。対戦中に30秒以上離れた人や投了した人は、その時点で残っている中で最下位として脱落します。待機中に30秒以上離れた人は部屋から外れます。</li>'
     +'<li>レート戦は4人対戦です。4人そろうまで待ち、30秒経ったら不足分をレートの近いボットで埋めて開始します（待機中にすぐ開始することもできます）。初期レートは1500です。</li>'
     +'<li>レートは順位などの対戦結果で変動します。1位・2位が勝ち、3位・4位が負けとして記録されます。投了や30秒以上の放置は最下位扱いになります。再戦も1戦ずつ記録されます。</li>'
     +'<li>ボットのレートは固定で、勝っても負けても変動しません。ボットは表示レートの人間より少し手強く作られていて、プラスチック級からダイヤモンド級までレート帯ごとにいます。最強のボットはオリハルコン級（レート2225）です。ダイヤモンド級のボットは、宣言がブラフ（自分の手札にある数字をあえて宣言する騙し）の可能性も少しだけ考慮して推理します。オリハルコン級はカードは見えないまま（公開情報だけ）、相手ごとのブラフ傾向（過去の宣言と結果から推定）も考慮して、常に期待値が最も高い宣言・ステイを選びます。ボット同士は連携・情報共有せず、各ボットが自分の順位・期待値だけを最大化します（同じ相手を狙うことがあっても、それぞれ独立に最善と判断した結果です）。通常マッチ・あいことば・CPU戦ではレートは変動しません。</li>'
-    +'<li>あなたのレートと勝敗数はこのブラウザに保存されます。端末やブラウザを変えると引き継げません。毎週月曜9:00（日本時間）に新しいシーズンになり、レートは1500、勝敗数は0にリセットされます。履歴タブの「今シーズンの戦績」も0から数え直します。月曜9:00をまたぐ対戦（待機中の部屋も含む）は強制終了され、レート・勝敗には記録されません。ボットのレートは固定で、シーズンが変わっても変わりません。</li>'
+    +'<li>あなたのレートと勝敗数は、名前を登録して引き継ぎパスワードを使えば、端末やブラウザを変えても引き継げます。毎週月曜9:00（日本時間）に新しいシーズンになり、レートは1500、勝敗数は0にリセットされます。履歴タブの「今シーズンの戦績」も0から数え直します。月曜9:00をまたぐ対戦（待機中の部屋も含む）は強制終了され、レート・勝敗には記録されません。ボットのレートは固定で、シーズンが変わっても変わりません。</li>'
     +'<li>ランキングタブには、名前を登録したプレイヤーがレート順に表示されます（オフラインの人も含みます。ボットと名前未設定の人は表示されません）。先週のランキングも見られます。</li>'
-    +'<li>名前を登録すると引き継ぎ用パスワード（英数字8文字）が自動で作られ、名前の欄の下にいつでも表示されます。他の端末・ブラウザで同じ名前を設定する時にそのパスワードを入力すると、その名前の記録（レート・勝敗数）を引き継げます。パスワード自体は送信されず、記録にはハッシュだけが含まれます。名前の欄の下の「パスワードを新しく発行する」からいつでも新しいパスワードを発行でき、表示されたパスワードで引き継げます（古いパスワードは使えなくなります）。管理者に再発行してもらった後も、ここから発行し直して表示できます。オンライン対戦（通常マッチ・あいことば対戦・レート戦）には名前の登録が必要で、参加できるのは登録済みの自分の名前だけです。他の人が登録している名前や登録していない名前では参加できません。CPU戦は登録なしで遊べます。対戦への復帰は、対戦時と同じ登録名で入り直してください。同じアカウントで複数端末・複数タブから同時にオンライン対戦に参加することはできません（後から参加しようとした方は拒否されます）。</li>'
-    +'<li>登録名は名前の欄から変更できますが、一度変更すると1か月間は変更できません。次に変更できる日が名前の欄の下に表示されます。名前の欄の下の「アカウントを削除する」からアカウントを削除できます。消していいか2回確認され、削除すると名前・レート・勝敗・対戦履歴・棋譜・ランキングと登録の記録がすべて消えてリセットされ、元に戻せません。最終プレイ（CPU戦・オンライン対戦のいずれか）から1年経ったアカウントも、同じくすべて消えて自動削除されます。引き継ぎパスワードを忘れた場合は、管理者に再発行を依頼できます（レート・記録はそのままです）。乗っ取りが疑われる場合は、管理者が管理者コードで対象アカウントの接続を切断し、パスワードを再発行できます。切断された端末・旧パスワードでは参加できず、再度引き継ぎが必要です。管理者は管理者コードで、対象プレイヤーのレートを変更することもできます（勝敗記録はそのまま残ります）。</li>'
+    +'<li>名前を登録すると引き継ぎ用パスワード（英数字8文字）が自動で作られ、名前の欄の下にいつでも表示されます。他の端末・ブラウザで同じ名前を設定する時にそのパスワードを入力すると、その名前の記録（レート・勝敗数・対戦履歴・棋譜）を引き継げます。パスワード自体は送信されず、記録にはハッシュだけが含まれます。名前の欄の下の「パスワードを新しく発行する」からいつでも新しいパスワードを発行でき、表示されたパスワードで引き継げます（古いパスワードは使えなくなります）。パスワードが表示されていない時も、ここから発行し直して表示できます。オンライン対戦（通常マッチ・あいことば対戦・レート戦）には名前の登録が必要で、参加できるのは登録済みの自分の名前だけです。他の人が登録している名前や登録していない名前では参加できません。CPU戦は登録なしで遊べます。対戦への復帰は、対戦時と同じ登録名で入り直してください。同じアカウントで複数端末・複数タブから同時にオンライン対戦に参加することはできません（後から参加しようとした方は拒否されます）。</li>'
+    +'<li>登録名は名前の欄から変更できますが、一度変更すると1か月間は変更できません。次に変更できる日が名前の欄の下に表示されます。名前の欄の下の「アカウントを削除する」からアカウントを削除できます。消していいか2回確認され、削除すると名前・レート・勝敗・対戦履歴・棋譜・ランキングと登録の記録がすべて消えてリセットされ、元に戻せません。最終プレイ（CPU戦・オンライン対戦のいずれか）から1年経ったアカウントも、同じくすべて消えて自動削除されます。接続が切断された端末・旧パスワードでは参加できず、再度引き継ぎが必要です。</li>'
     +'<li>ランキングの記録は公開ブローカーに保存されるため、改ざん・なりすましは防げません。目安として見てください。</li>'
     +'<li>ランクはレートで決まります：'+rankBadgeHTML(1000,{noDivision:true})+' 1000以下、'
     +rankBadgeHTML(1200,{noDivision:true})+' 1001〜1200、'+rankBadgeHTML(1400,{noDivision:true})+' 1201〜1400、'
@@ -4358,6 +4408,8 @@ function connectLobby(){
       client.subscribe(RATED_TOPIC,{qos:0});
       client.subscribe(accountClaimTopic(),{qos:1});
       accountClaim.subscribedTopic=accountClaimTopic();
+      client.subscribe(historyTopic(),{qos:1});
+      historySync.subscribedTopic=historyTopic();
       client.subscribe(IDENTITY_PREFIX+"/+",{qos:1});
       client.subscribe(TOMBSTONE_PREFIX+"/+",{qos:1});
       [currentSeasonId(),prevSeasonId()].forEach(function(seasonId){
@@ -4393,6 +4445,7 @@ function connectLobby(){
         if(topic.indexOf(IDENTITY_PREFIX+"/")===0){onIdentityMessage(topic,text);return;}
         if(topic.indexOf(TOMBSTONE_PREFIX+"/")===0){onTombstoneMessage(topic,text);return;}
         if(topic.indexOf(ACCOUNT_PRESENCE_PREFIX+"/")===0){onAccountClaimMessage(topic,text);return;}
+        if(topic.indexOf(HISTORY_PREFIX+"/")===0){onHistoryMessage(topic,text);return;}
         if(text.length>2048)return;
         var msg=JSON.parse(text);
         if(!msg||typeof msg.id!=="string"||msg.id.length>64
@@ -4819,7 +4872,8 @@ function adoptOwnPasswordReset(msg){
   identityStore.password="";
   saveIdentity();
   S.nameNotice="引き継ぎパスワードが新しく発行されました。"
-    +"名前の欄の下から、新しいパスワードを発行して表示できます";
+    +"名前の欄の下から、新しいパスワードを発行して表示できます。"
+    +"履歴・棋譜の引き継ぎも、新しいパスワードを発行すると再開します";
   refreshNameUI();
 }
 /* Admin disconnect (hijack response): the identity record carries
@@ -4851,6 +4905,10 @@ function handleOwnDisconnect(entry){
   saveRating();
   storageRemove(RESUME_TOKENS_KEY);
   ensureAccountClaimSubscription();
+  /* Local history stays and reattaches when the same account is
+     taken over again; stop following its synced records until then. */
+  historySync.published={};
+  ensureHistorySubscription();
   S.name="";S.nameCheck={status:"idle",name:""};
   S.nameNotice=null;S.menuError=ADMIN_DISCONNECT_MSG;
   render();
@@ -4961,8 +5019,313 @@ function publishIdentityRecord(){
 }
 function publishRecords(){
   if(checkOwnAccountExpiry())return;
+  flushHistoryDeletes();
   publishRankingRecord();
   publishIdentityRecord();
+  publishHistoryRecords();
+}
+
+/* ---- history / kifu sync across devices ----
+   Each history record of a registered account is kept as its own
+   retained MQTT message on history/<playerId>/<gameId>, mirroring
+   the ranking/identity records, so taking the account over on
+   another device (or playing on a second device) merges the latest
+   100 history entries and 30 kifu from every device. One message
+   per record keeps each payload small and lets records merge by
+   gameId: a finished record beats a partial one, otherwise the
+   newer save wins, and a copy with kifu beats a stripped copy of
+   the same save. The caps are then re-applied per account, and
+   records pushed past the 100 cap are deleted from the brokers.
+   The brokers are public, so every record is encrypted with
+   AES-GCM under a key derived from the takeover password: only a
+   device that knows the password (the one that registered, or one
+   that took the account over with it) can read or write the
+   history. Issuing a new password re-encrypts and republishes
+   everything this device holds; after an admin reissue this
+   device no longer knows the password, so sync pauses until the
+   owner issues a fresh one here — and a device that never had the
+   history cannot recover records encrypted under the old
+   password. Without WebCrypto (a non-secure context) nothing is
+   published rather than sending the history in the clear. */
+var HISTORY_PREFIX="arugo-url-v1/history";
+var historySync={
+  subscribedTopic:null,
+  published:{},      /* gameId -> signature last published this session */
+  pendingDeletes:{}, /* "<playerId>/<gameId>" -> true, flushed when connected */
+  keyFor:"",keyPromise:null
+};
+function historyTopic(){
+  return HISTORY_PREFIX+"/"+identityStore.playerId+"/+";
+}
+function ensureHistorySubscription(){
+  var topic=historyTopic();
+  if(historySync.subscribedTopic===topic)return;
+  var old=historySync.subscribedTopic;
+  historySync.subscribedTopic=topic;
+  mqttClients.forEach(function(c){
+    if(!c._arugoConnected)return;
+    try{if(old)c.unsubscribe(old);}catch(e){}
+    try{c.subscribe(topic,{qos:1});}catch(e){}
+  });
+}
+function historyCryptoAvailable(){
+  return !!(window.crypto&&crypto.subtle&&window.TextEncoder
+    &&window.TextDecoder);
+}
+function bytesToBase64(bytes){
+  var out="";
+  for(var i=0;i<bytes.length;i+=8192)
+    out+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+  return btoa(out);
+}
+function base64ToBytes(text){
+  var raw=atob(text),out=new Uint8Array(raw.length);
+  for(var i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);
+  return out;
+}
+function historyKey(password,salt){
+  var cacheId=salt+":"+password;
+  if(historySync.keyFor===cacheId&&historySync.keyPromise)
+    return historySync.keyPromise;
+  var saltBytes=hexToBytes(salt);
+  var label=new TextEncoder().encode("arugo-url-history-v1");
+  var fullSalt=new Uint8Array(saltBytes.length+label.length);
+  fullSalt.set(saltBytes);fullSalt.set(label,saltBytes.length);
+  historySync.keyFor=cacheId;
+  historySync.keyPromise=crypto.subtle.importKey("raw",
+    new TextEncoder().encode(password),{name:"PBKDF2"},false,
+    ["deriveKey"]).then(function(base){
+    return crypto.subtle.deriveKey(
+      {name:"PBKDF2",salt:fullSalt,iterations:120000,hash:"SHA-256"},
+      base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+  });
+  return historySync.keyPromise;
+}
+function encryptHistoryText(text,password,salt){
+  var iv=new Uint8Array(12);
+  crypto.getRandomValues(iv);
+  return historyKey(password,salt).then(function(key){
+    return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},key,
+      new TextEncoder().encode(text));
+  }).then(function(buf){
+    return JSON.stringify({v:1,iv:bytesToBase64(iv),
+      data:bytesToBase64(new Uint8Array(buf))});
+  });
+}
+function decryptHistoryText(msg,password,salt){
+  return historyKey(password,salt).then(function(key){
+    return crypto.subtle.decrypt(
+      {name:"AES-GCM",iv:base64ToBytes(msg.iv)},key,
+      base64ToBytes(msg.data));
+  }).then(function(buf){
+    return new TextDecoder().decode(buf);
+  });
+}
+/* Cheap content signature, so the periodic publish cycle only sends
+   records that actually changed. The salt is part of it: issuing a
+   new password changes the salt, so everything is re-encrypted and
+   republished under the new password. */
+function historyRecordSignature(record,salt){
+  var json=JSON.stringify(record),h=5381;
+  for(var i=0;i<json.length;i++)
+    h=((h<<5)+h+json.charCodeAt(i))|0;
+  return salt+":"+json.length+":"+(h>>>0).toString(36);
+}
+var historyPublishTimer=null;
+function scheduleHistoryPublish(){
+  if(historyPublishTimer)return;
+  historyPublishTimer=setTimeout(function(){
+    historyPublishTimer=null;publishHistoryRecords();
+  },800);
+}
+function publishHistoryRecords(){
+  if(!identityStore.name||!identityStore.password
+      ||!identityStore.salt||!historyCryptoAvailable())return;
+  /* Same gate as the ranking/identity records: wait for retained
+     records and tombstones after connecting, never publish a
+     deleted or taken-over account's history back to life. The gate
+     may adopt a reissued password (clearing the local display), so
+     re-check afterwards. */
+  if(recordsPublishBlocked())return;
+  if(!identityStore.name||!identityStore.password
+      ||!identityStore.salt)return;
+  var owner=identityStore.playerId;
+  var password=identityStore.password,salt=identityStore.salt;
+  ownHistory().forEach(function(record){
+    if(!/^[A-Za-z0-9-]{4,64}$/.test(record.id))return;
+    var sig=historyRecordSignature(record,salt);
+    if(historySync.published[record.id]===sig)return;
+    historySync.published[record.id]=sig;
+    encryptHistoryText(JSON.stringify(record),password,salt)
+      .then(function(payload){
+        if(identityStore.playerId!==owner)return;
+        publishRetained(HISTORY_PREFIX+"/"+owner+"/"+record.id,payload);
+      }).catch(function(){
+        if(historySync.published[record.id]===sig)
+          delete historySync.published[record.id];
+      });
+  });
+}
+function deleteHistoryRecords(ownerId,ids){
+  ids.forEach(function(id){
+    if(!/^[A-Za-z0-9-]{4,64}$/.test(id))return;
+    delete historySync.published[id];
+    if(S.lobby.connected)
+      publishRetained(HISTORY_PREFIX+"/"+ownerId+"/"+id,"");
+    else historySync.pendingDeletes[ownerId+"/"+id]=true;
+  });
+}
+function flushHistoryDeletes(){
+  if(!S.lobby.connected)return;
+  Object.keys(historySync.pendingDeletes).forEach(function(key){
+    delete historySync.pendingDeletes[key];
+    publishRetained(HISTORY_PREFIX+"/"+key,"");
+  });
+}
+/* Records pushed past the 100 cap leave the brokers too, so a new
+   device is not handed an ever-growing pile of stale records.
+   Eviction is decided from the union of records a device knows, so
+   a record another device evicted is past the cap here as well. */
+function queueHistoryEvictionDeletes(evicted){
+  var ids=[];
+  (evicted||[]).forEach(function(r){
+    if(r.ownerId===identityStore.playerId)ids.push(r.id);
+  });
+  if(ids.length)deleteHistoryRecords(identityStore.playerId,ids);
+}
+function sanitizeHistoryRecord(msg,ownerId,recordId){
+  if(!msg||typeof msg!=="object"||msg.id!==recordId)return null;
+  if(!isIntIn(msg.playerCount,2,4))return null;
+  var playerCount=msg.playerCount;
+  var opponents=Array.isArray(msg.opponents)
+    ?msg.opponents.slice(0,3).map(function(n){
+        return String(n||"").slice(0,24);})
+    :[];
+  var record={
+    id:recordId,ownerId:ownerId,
+    startedAt:clampRegisteredAt(msg.startedAt),
+    endedAt:clampRegisteredAt(msg.endedAt),
+    mode:["rated","private","public","cpu"].indexOf(msg.mode)>=0
+      ?msg.mode:"public",
+    modeLabel:typeof msg.modeLabel==="string"&&msg.modeLabel
+      ?msg.modeLabel.slice(0,40):"対戦",
+    playerCount:playerCount,
+    you:isIntIn(msg.you,0,playerCount-1)?msg.you:0,
+    rank:isIntIn(msg.rank,1,playerCount)?msg.rank:null,
+    finished:!!msg.finished,
+    note:typeof msg.note==="string"?msg.note.slice(0,40):"",
+    ratingDelta:typeof msg.ratingDelta==="number"
+      &&isFinite(msg.ratingDelta)
+      ?Math.max(-1000,Math.min(1000,Math.round(msg.ratingDelta))):null,
+    ratingBefore:typeof msg.ratingBefore==="number"
+      &&isFinite(msg.ratingBefore)?clampRating(msg.ratingBefore):null,
+    opponents:opponents
+  };
+  if(Array.isArray(msg.players)&&msg.players.length===playerCount
+      &&Array.isArray(msg.log)){
+    var players=[],ok=true;
+    msg.players.forEach(function(pl){
+      if(!ok)return;
+      if(!pl||typeof pl!=="object"||!Array.isArray(pl.hand)
+          ||pl.hand.length>24){ok=false;return;}
+      var hand=[];
+      pl.hand.forEach(function(c){
+        var card=sanitizeViewCard(c);
+        if(!card)ok=false;else hand.push(card);
+      });
+      if(!ok)return;
+      players.push({
+        name:String(pl.name||"").slice(0,24),
+        rank:isIntIn(pl.rank,1,playerCount)?pl.rank:null,
+        rating:typeof pl.rating==="number"&&isFinite(pl.rating)
+          ?clampRating(pl.rating):null,
+        hand:hand});
+    });
+    var log=ok?sanitizeLogEntries(msg.log,playerCount):null;
+    if(ok&&log){record.players=players;record.log=log;}
+  }
+  return record;
+}
+var historyMergeTimer=null;
+function scheduleHistoryMergeFlush(){
+  if(historyMergeTimer)return;
+  historyMergeTimer=setTimeout(function(){
+    historyMergeTimer=null;
+    saveHistory();
+    if(S.screen==="menu"&&S.menuTab==="history")render();
+  },250);
+}
+function mergeHistoryRecord(incoming){
+  var existing=null,index=-1;
+  historyStore.forEach(function(r,i){
+    if(r.id===incoming.id
+        &&(r.ownerId||identityStore.playerId)===incoming.ownerId){
+      existing=r;index=i;
+    }
+  });
+  if(existing){
+    var take=false;
+    if(incoming.finished&&!existing.finished)take=true;
+    else if(!!incoming.finished===!!existing.finished){
+      if((incoming.endedAt||0)>(existing.endedAt||0))take=true;
+      else if((incoming.endedAt||0)===(existing.endedAt||0)
+          &&hasKifu(incoming)&&!hasKifu(existing))take=true;
+    }
+    if(!take)return;
+    historyStore[index]=incoming;
+  }else{
+    historyStore.push(incoming);
+  }
+  var normalized=normalizeHistoryList(historyStore);
+  historyStore=normalized.list;
+  queueHistoryEvictionDeletes(normalized.evicted);
+  /* The broker copy this came from is already current, so do not
+     republish it on the next cycle (unless it is stripped or
+     evicted later, which changes the signature / queues a delete). */
+  var still=null;
+  historyStore.forEach(function(r){
+    if(r.id===incoming.id&&r.ownerId===incoming.ownerId)still=r;
+  });
+  if(still&&identityStore.salt)
+    historySync.published[incoming.id]
+      =historyRecordSignature(still,identityStore.salt);
+  scheduleHistoryMergeFlush();
+}
+function onHistoryMessage(topic,text){
+  var parts=topic.split("/");
+  var ownerId=parts[2],recordId=parts[3];
+  if(parts.length!==4||ownerId!==identityStore.playerId)return;
+  if(!/^[A-Za-z0-9-]{4,64}$/.test(recordId||""))return;
+  if(text===""){
+    /* Deleted from the brokers: evicted past the cap, or the
+       account was deleted on another device. */
+    var before=historyStore.length;
+    historyStore=historyStore.filter(function(r){
+      return !(r.id===recordId&&r.ownerId===ownerId);
+    });
+    delete historySync.published[recordId];
+    if(historyStore.length!==before)scheduleHistoryMergeFlush();
+    return;
+  }
+  if(text.length>131072)return;
+  if(!identityStore.password||!identityStore.salt
+      ||!historyCryptoAvailable())return;
+  var msg;
+  try{msg=JSON.parse(text);}catch(e){return;}
+  if(!msg||msg.v!==1||typeof msg.iv!=="string"
+      ||typeof msg.data!=="string")return;
+  var password=identityStore.password,salt=identityStore.salt;
+  decryptHistoryText(msg,password,salt).then(function(json){
+    if(identityStore.playerId!==ownerId)return;
+    var parsed;
+    try{parsed=JSON.parse(json);}catch(e){return;}
+    var record=sanitizeHistoryRecord(parsed,ownerId,recordId);
+    if(record)mergeHistoryRecord(record);
+  }).catch(function(){
+    /* Encrypted under an older password (e.g. before an admin
+       reissue): unreadable here until a device that holds the
+       history issues a fresh password and republishes it. */
+  });
 }
 function checkOwnAccountExpiry(){
   if(!identityStore.name||!identityStore.lastPlayedAt)return false;
@@ -5572,6 +5935,10 @@ function takeoverName(){
     identityStore.hash=record.hash;identityStore.alg=record.alg;
     saveIdentity();
     ensureAccountClaimSubscription();accountClaim.foreign=null;
+    /* Follow the taken-over account's history: subscribing delivers
+       its retained records, which merge into the history tab. */
+    historySync.published={};
+    ensureHistorySubscription();
     S.name=record.name;S.takeoverPassword="";S.nameBusy=false;
     S.deleteAccountStep=0;S.copyMsg=null;S.passwordUpdateStep=0;
     S.nameCheck={status:"mine",name:record.name};
@@ -5590,6 +5957,11 @@ function takeoverName(){
       if(!sameName)delete S.lobby.identities[normalizeName(oldName)];
       deleteIdentityRecord(oldName,{id:oldId,kind:"account",
         reason:"takeover",exemptId:record.id,clearIdentity:!sameName});
+      /* The previous account is deleted, so its synced history goes
+         too (the records this device knows about). */
+      deleteHistoryRecords(oldId,historyStore.filter(function(r){
+        return r.ownerId===oldId;
+      }).map(function(r){return r.id;}));
     }
     /* Hold publishing briefly: if a newer current-season record for
        this account is still in flight, it is adopted on arrival
@@ -5628,6 +6000,12 @@ function deleteAccount(auto,opts){
     deleteRankingRecord(currentSeasonId(),oldId);
     deleteRankingRecord(prevSeasonId(),oldId);
   }
+  /* The synced history/kifu is deleted with the account (the
+     records this device knows about; queued if offline). */
+  deleteHistoryRecords(oldId,historyStore.filter(function(r){
+    return r.ownerId===oldId;
+  }).map(function(r){return r.id;}));
+  historySync.published={};
   delete S.lobby.identities[normalizeName(oldName)];
   [currentSeasonId(),prevSeasonId()].forEach(function(seasonId){
     if(S.lobby.ranking[seasonId])delete S.lobby.ranking[seasonId][oldId];
@@ -5640,6 +6018,7 @@ function deleteAccount(auto,opts){
   identityStore.salt="";identityStore.hash="";identityStore.alg="";
   saveIdentity();
   ensureAccountClaimSubscription();accountClaim.foreign=null;
+  ensureHistorySubscription();
   ratingStore.rating=1500;ratingStore.wins=0;ratingStore.losses=0;
   ratingStore.games=0;ratingStore.seasonWins=0;
   ratingStore.seasonLosses=0;ratingStore.seasonGames=0;
@@ -8732,6 +9111,75 @@ setInterval(function(){
     if(result.ok)cpuTransition(result.state);
   }
 },250);
+/* Hidden admin entry (no visible button anywhere): press and hold
+   the title for 1.5s without moving, then, still holding, flick up
+   at least 60px and back down to near the starting height. A short
+   vibration marks the long-press registering and each flick stage,
+   so there is no on-screen hint. Releasing early, moving before the
+   long-press registers, flicking sideways/down first, or taking
+   over 4s after the long-press all cancel the gesture. */
+var adminGesture=null;
+function openAdminPanel(){
+  S.adminReissueOpen=true;S.adminReissueError=null;
+  S.adminActionMsg=null;S.menuTab="ranking";S.kifuId=null;
+  render();
+  var box=document.getElementById("adminBox");
+  if(box&&box.scrollIntoView)
+    box.scrollIntoView({block:"center",
+      behavior:reducedMotion()?"auto":"smooth"});
+}
+function resetAdminGesture(){
+  if(adminGesture&&adminGesture.timer)clearTimeout(adminGesture.timer);
+  adminGesture=null;
+}
+app.addEventListener("contextmenu",function(ev){
+  if(ev.target&&ev.target.id==="heroTitle")ev.preventDefault();
+});
+app.addEventListener("pointerdown",function(ev){
+  if(!ev.target||ev.target.id!=="heroTitle")return;
+  if(adminGesture){resetAdminGesture();return;}
+  if(ev.pointerType==="mouse"&&ev.button!==0)return;
+  ev.preventDefault();
+  var g={pointerId:ev.pointerId,startX:ev.clientX,startY:ev.clientY,
+    x:ev.clientX,y:ev.clientY,anchorX:ev.clientX,anchorY:ev.clientY,
+    armed:false,up:false,armedAt:0,timer:null};
+  adminGesture=g;
+  try{ev.target.setPointerCapture(ev.pointerId);}catch(e){}
+  g.timer=setTimeout(function(){
+    if(adminGesture!==g)return;
+    g.armed=true;g.armedAt=Date.now();
+    g.anchorX=g.x;g.anchorY=g.y;
+    if(navigator.vibrate)navigator.vibrate(30);
+  },1500);
+});
+app.addEventListener("pointermove",function(ev){
+  var g=adminGesture;
+  if(!g||ev.pointerId!==g.pointerId)return;
+  g.x=ev.clientX;g.y=ev.clientY;
+  if(!g.armed){
+    if(Math.abs(ev.clientX-g.startX)>24
+      ||Math.abs(ev.clientY-g.startY)>24)resetAdminGesture();
+    return;
+  }
+  if(Date.now()-g.armedAt>4000){resetAdminGesture();return;}
+  var adx=ev.clientX-g.anchorX,ady=ev.clientY-g.anchorY;
+  if(!g.up){
+    if(ady<=-60&&Math.abs(adx)<=80){
+      g.up=true;
+      if(navigator.vibrate)navigator.vibrate(20);
+    }else if(Math.abs(adx)>110||ady>=60)resetAdminGesture();
+  }else if(ady>=-24&&Math.abs(adx)<=110){
+    resetAdminGesture();
+    if(navigator.vibrate)navigator.vibrate([30,40,30]);
+    openAdminPanel();
+  }
+});
+function adminGestureEnd(ev){
+  if(adminGesture&&ev.pointerId===adminGesture.pointerId)
+    resetAdminGesture();
+}
+app.addEventListener("pointerup",adminGestureEnd);
+app.addEventListener("pointercancel",adminGestureEnd);
 app.addEventListener("click",function(ev){
   var btn=ev.target.closest("[data-action]");
   if(!btn||btn.disabled)return;
@@ -8752,10 +9200,6 @@ app.addEventListener("click",function(ev){
     case "delete-account-confirm":S.deleteAccountStep=2;refreshNameUI();break;
     case "delete-account-cancel":S.deleteAccountStep=0;refreshNameUI();break;
     case "delete-account-final":deleteAccount(false);break;
-    case "admin-reissue-open":
-      S.adminReissueOpen=true;S.adminReissueError=null;
-      S.adminActionMsg=null;refreshNameUI();
-      break;
     case "admin-reissue-close":
       S.adminReissueOpen=false;S.adminReissueName="";S.adminCode="";
       S.adminNewRating="";
