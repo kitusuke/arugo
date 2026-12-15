@@ -17,12 +17,14 @@
   --border:#d5d0c2; --accent:#d63a41; --on-accent:#fff; --gold:#b9822e;
   --declare:#1d6ff2; --added:#e03131; --table:#ddd8ca; --green:#059669;
   --ink:#1b1d24; --paper:#f7f5ef;
+  --seat0:#c92a3a; --seat1:#1769c9; --seat2:#0b7a5c; --seat3:#9a6206;
 }
 @media (prefers-color-scheme:dark){
   :root{
     --bg:#14161c; --surface:#23262f; --text:#f2f0e9; --dim:#9aa0ae;
     --border:#343945; --accent:#e5484d; --gold:#d9a441;
     --declare:#4da3ff; --added:#ff5c5c; --table:#1b1e26; --green:#10b981;
+    --seat0:#ff7a85; --seat1:#6cb2ff; --seat2:#3ecfa8; --seat3:#e8b34b;
   }
 }
 *{box-sizing:border-box}
@@ -244,20 +246,58 @@ button.card.selected:active{transform:translateY(-.5rem) scale(.95)}
 .cancel-btn{height:3rem;border:2px solid var(--declare);background:var(--surface);color:var(--declare);border-radius:1rem;font-size:1rem;font-weight:800;box-shadow:0 1px 3px rgba(0,0,0,.08);transition:transform .08s}
 .cancel-btn:active{transform:scale(.98)}
 .log-row{display:flex;gap:.5rem;align-items:stretch}
-.board>.log-row{flex:1 1 auto;min-height:3.68rem}
-.log{flex:1;min-width:0;min-height:3.68rem;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;border-radius:1rem;background:var(--surface);padding:.5rem .75rem;font-size:.8125rem;line-height:1.65;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.log p{margin:0;color:var(--dim);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.log p.last{color:var(--text);font-weight:800}
-.log-btn{flex-shrink:0;align-self:flex-end;height:3.68rem;width:3.75rem;border:2px solid var(--border);background:var(--surface);border-radius:1rem;font-size:.875rem;font-weight:800;min-height:2.75rem}
+.board>.log-row{flex:1 1 auto;min-height:4.5rem}
+.log{flex:1;min-width:0;min-height:4.5rem;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:.25rem;border-radius:1rem;background:var(--surface);padding:.375rem;font-size:.75rem;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.log-empty{margin:0;padding:.5rem;color:var(--dim);font-weight:700;line-height:1.6}
+.log-btn{flex-shrink:0;align-self:stretch;width:3.75rem;border:2px solid var(--border);background:var(--surface);border-radius:1rem;font-size:.875rem;font-weight:800;min-height:2.75rem}
 .log-btn:active{transform:scale(.96)}
+/* One log entry: 手数 | who → whom + declared card | result pill.
+   The result pill is always visible; long names ellipsize instead. */
+.log-entry{display:grid;grid-template-columns:1.125rem minmax(0,1fr) auto;align-items:center;gap:.3125rem;padding:.25rem .4375rem;border-radius:.75rem;line-height:1.35}
+.log .log-entry{opacity:.72}
+.log .log-entry.last{background:var(--table);opacity:1;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--gold) 60%,transparent)}
+.log-num{font-size:.6875rem;font-weight:800;color:var(--dim);text-align:center;font-variant-numeric:tabular-nums}
+.log-main{display:flex;align-items:center;gap:.25rem;min-width:0;flex-wrap:nowrap}
+/* In the compact strip the declarer's name gives up space first, so
+   the target's name stays readable. */
+.log-main>.log-name{flex:0 4 auto}
+.log-main>.log-name:nth-child(3){flex:0 .3 auto}
+.log-name{display:inline-flex;align-items:center;gap:.3125rem;min-width:0;font-weight:800}
+.log-name .nametext{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat-dot{flex:none;width:.5rem;height:.5rem;border-radius:999px;background:var(--dim)}
+.seat-dot.s0{background:var(--seat0)} .seat-dot.s1{background:var(--seat1)}
+.seat-dot.s2{background:var(--seat2)} .seat-dot.s3{background:var(--seat3)}
+.log-arrow{flex:none;color:var(--dim);font-weight:800}
+.log-sub{font-weight:700;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-card{flex:none;display:inline-flex;align-items:center;justify-content:center;width:1.5rem;height:2rem;border-radius:.3125rem;border:2px solid;font-size:.9375rem;font-weight:800;line-height:1}
+.mini-card.black{background:#1b1d24;color:#f7f5ef;border-color:rgba(0,0,0,.6)}
+.mini-card.white{background:#f7f5ef;color:#1b1d24;border-color:#b9b29c}
+.result-pill{flex:none;border-radius:999px;padding:.1875rem .5rem;font-size:.6875rem;font-weight:800;line-height:1.3;white-space:nowrap}
+.result-pill.hit{background:var(--green);color:#fff}
+.result-pill.miss{background:var(--accent);color:var(--on-accent)}
+.result-pill.pending{background:var(--table);color:var(--dim)}
+.result-pill.neutral{background:var(--table);color:var(--text)}
+.result-pill.warn{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.result-pill.event{background:color-mix(in srgb,var(--gold) 26%,transparent);color:var(--text)}
+.result-pill.win{background:var(--gold);color:#1b1d24}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .log-overlay{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(0,0,0,.45)}
 .log-dialog{width:100%;max-width:34rem;max-height:calc(100dvh - 2rem - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));display:flex;flex-direction:column;background:var(--surface);border-radius:1.25rem;padding:1rem;box-shadow:0 8px 32px rgba(0,0,0,.3)}
 .log-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.625rem}
 .log-dialog-head h3{margin:0;font-size:1.0625rem;font-weight:800}
+.log-count{margin-left:.5rem;font-size:.8125rem;font-weight:800;color:var(--dim)}
 .log-close{flex-shrink:0;border:2px solid var(--border);background:var(--bg);border-radius:.75rem;padding:.45rem .875rem;font-size:.875rem;font-weight:800;min-height:2.5rem}
-.log-full{height:min(calc(20*1.65em + 1rem),calc(100dvh - 9rem));overflow-y:auto;border-radius:1rem;background:var(--table);padding:.5rem .75rem;font-size:.875rem;line-height:1.65}
-.log-full p{margin:0;color:var(--dim);font-weight:500;overflow-wrap:anywhere}
-.log-full p.last{color:var(--text);font-weight:800}
+.log-full{height:min(36rem,calc(100dvh - 9.5rem));overflow-y:auto;border-radius:1rem;background:var(--table);padding:.5rem;display:flex;flex-direction:column;gap:.25rem;scrollbar-width:thin}
+/* Full log & kifu: bigger type, one row per entry, alternating tint
+   per turn with a wider gap where a new turn starts. */
+.log-full .log-entry,.kifu-log .log-entry{background:var(--surface);padding:.4375rem .625rem;font-size:.875rem}
+.log-full .log-entry.turn-alt,.kifu-log .log-entry.turn-alt{background:color-mix(in srgb,var(--surface) 52%,var(--table))}
+.log-full .log-entry.new-turn,.kifu-log .log-entry.new-turn{margin-top:.625rem}
+.log-full .log-main,.kifu-log .log-main{flex-wrap:wrap}
+.log-full .log-entry.last{box-shadow:inset 0 0 0 2px var(--gold)}
+.log-full .mini-card,.kifu-log .mini-card{width:1.375rem;height:1.875rem;font-size:.875rem}
+.log-full .result-pill,.kifu-log .result-pill{padding:.25rem .5rem;font-size:.6875rem}
+.log .mini-card{width:1.1875rem;height:1.625rem;font-size:.8125rem}
 .hand-note{margin:.375rem 0 0;text-align:center;font-size:.6875rem;font-weight:800;color:var(--dim);line-height:1.7}
 .hand-note .blue{color:var(--declare)} .hand-note .red{color:var(--added)}
 .game-foot{padding:.5rem 0 calc(.75rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));pointer-events:none}
@@ -338,19 +378,85 @@ button.card.selected:active{transform:translateY(-.5rem) scale(.95)}
 .bot-band-btn.tier-diamond,.bot-band-btn.tier-diamond[aria-checked="true"]{background:#b9d6ff}
 .bot-band-btn.tier-orichalcum,.bot-band-btn.tier-orichalcum[aria-checked="true"]{background:linear-gradient(120deg,#f5a83d,#e56b9a)}
 
-.board-4p{gap:.375rem}
-.board-4p .opp-box .card-slot{width:min(40px,calc((100% - (var(--count,4) - 1)*6px)/var(--count,4)))}
-.board-4p .opp-box .card-row{font-size:min(20px,calc((min(100vw,36rem) - 4.5rem)/var(--count,4)/1.45))}
-.board-4p .hand-box:not(.opp-box) .card-slot{width:min(54px,calc((100% - (var(--count,4) - 1)*6px)/var(--count,4)))}
-.board-4p .hand-box:not(.opp-box) .card-row{font-size:min(27px,calc((min(100vw,36rem) - 4.5rem)/var(--count,4)/1.45))}
+/* 4-player board: everything sizes off the viewport height (dvh) so
+   all four hands, the banner/pad and the log fit one screen without
+   scrolling, on short phones as well as tall ones. */
+.declare-row{display:contents}
+.board-4p{gap:min(.375rem,.55dvh)}
+.board-4p .hand-box{padding:min(.375rem,.55dvh) .625rem min(.5rem,.7dvh)}
+.board-4p .hand-head{margin-bottom:min(.25rem,.35dvh);font-size:.75rem;line-height:1.3;gap:.5rem}
+.board-4p .hand-head>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board-4p .hand-head .meta{flex:none;font-size:.75rem;white-space:nowrap}
+.board-4p .opp-box .card-slot{width:min(42px,4.4dvh,calc((100% - (var(--count,4) - 1)*6px)/var(--count,4)))}
+.board-4p .opp-box .card-row{font-size:min(21px,2.2dvh,calc((min(100vw,36rem) - 4.5rem)/var(--count,4)/1.45))}
+.board-4p .hand-box:not(.opp-box) .card-slot{width:min(56px,5.9dvh,calc((100% - (var(--count,4) - 1)*6px)/var(--count,4)))}
+.board-4p .hand-box:not(.opp-box) .card-row{font-size:min(28px,2.95dvh,calc((min(100vw,36rem) - 4.5rem)/var(--count,4)/1.45))}
+.board-4p .hand-note{display:none}
+.board-4p .center-row{gap:.625rem}
+.board-4p .deck-card{height:min(3rem,5dvh);width:min(2.25rem,4dvh);font-size:.9375rem}
+.board-4p .deck-meta{font-size:.6875rem;line-height:1.3}
+.board-4p .deck-meta .n{font-size:.9375rem}
+.board-4p .status{font-size:.875rem;line-height:1.35}
+.board-4p .drawn-box{width:4.25rem}
+.board-4p .drawn-box .dcard{width:min(40px,4.6dvh);font-size:min(24px,2.7dvh)}
+.board-4p .drawn-box .dlabel{font-size:.625rem;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.board-4p .turn-timer{padding:.125rem .75rem;font-size:.75rem;line-height:1.5}
+.board-4p .declare-row{display:flex;gap:.5rem;align-items:stretch}
+.board-4p .declare-row .banner{flex:1;min-width:0}
+.board-4p .banner{min-height:min(3.25rem,5.5dvh);padding:.3125rem .625rem;gap:.625rem}
+.board-4p .banner .chip{height:min(2.75rem,4.6dvh);width:min(2.25rem,4dvh);font-size:1.125rem}
+.board-4p .banner .bsub{font-size:.6875rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.board-4p .banner .bmain{font-size:1.1875rem}
+.board-4p .banner .result{font-size:.875rem;padding:.1875rem .625rem}
+.board-4p .stop-btn,.board-4p .cancel-btn{flex:none;width:8.75rem;height:auto;min-height:min(3.25rem,5.5dvh);font-size:.875rem;line-height:1.35;padding:.375rem .5rem}
+/* The status line already says to tap a card to continue. */
+.board-4p .hint-line{display:none}
+.board-4p .log-row{min-height:0}
+.board-4p .log{min-height:0;padding:.3125rem;gap:.1875rem;font-size:.75rem}
+.board-4p .log-entry{padding:.1875rem .4375rem;gap:.3125rem;grid-template-columns:1.125rem minmax(0,1fr) auto}
+.board-4p .mini-card{width:1.25rem;height:min(1.625rem,3.3dvh);font-size:.8125rem}
+.board-4p .result-pill{font-size:.6875rem;padding:.1875rem .5rem}
+.board-4p .log-btn{width:3.25rem;font-size:.8125rem}
 .board-pad .banner{display:none}
 .board-pad .pad{padding:.5rem .75rem}
 .board-pad .pad p{margin-bottom:.375rem}
 .board-pad .pad-grid button{height:2.5rem}
-.board-4p .hand-note{display:none}
-.board-4p .banner{min-height:3rem}
-.board-4p .banner .bmain{font-size:1.25rem}
-.board-4p .hand-head{margin-bottom:.25rem}
+/* While the number pad is open (or the results are showing), cards
+   shrink a step and the log strip keeps only the latest entry, so
+   the pad / results still fit without scrolling. */
+.board-4p.board-pad .pad{padding:min(.5rem,.7dvh) .625rem}
+.board-4p.board-pad .pad p{font-size:.8125rem;margin-bottom:min(.375rem,.5dvh)}
+.board-4p.board-pad .pad-grid{gap:.3125rem}
+.board-4p.board-pad .pad-grid button{height:min(2.5rem,4.8dvh);font-size:1rem}
+.board-4p.board-pad .opp-box .card-slot{width:min(38px,3.8dvh,calc((100% - (var(--count,4) - 1)*6px)/var(--count,4)))}
+.board-4p.board-finished .opp-box .card-slot{width:min(36px,3.5dvh,calc((100% - (var(--count,4) - 1)*6px)/var(--count,4)))}
+.board-4p.board-pad .opp-box .card-row,.board-4p.board-finished .opp-box .card-row{font-size:min(19px,2dvh,calc((min(100vw,36rem) - 4.5rem)/var(--count,4)/1.45))}
+.board-4p.board-pad .hand-box:not(.opp-box) .card-slot{width:min(50px,5.1dvh,calc((100% - (var(--count,4) - 1)*6px)/var(--count,4)))}
+.board-4p.board-finished .hand-box:not(.opp-box) .card-slot{width:min(46px,4.7dvh,calc((100% - (var(--count,4) - 1)*6px)/var(--count,4)))}
+.board-4p.board-pad .hand-box:not(.opp-box) .card-row,.board-4p.board-finished .hand-box:not(.opp-box) .card-row{font-size:min(25px,2.7dvh,calc((min(100vw,36rem) - 4.5rem)/var(--count,4)/1.45))}
+.board-4p.board-pad .log .log-entry:not(.last),.board-4p.board-finished .log .log-entry:not(.last){display:none}
+.board-4p.board-finished .banner{display:none}
+.board-4p.board-finished .center-row{display:none}
+.board-4p.board-finished .result-list .r-break{display:none}
+.board-4p.board-finished .results{padding:min(.5rem,.7dvh) .625rem}
+.board-4p.board-finished .results .box-title{margin-bottom:.375rem;font-size:.9375rem}
+.board-4p.board-finished .result-list{gap:.25rem}
+.board-4p.board-finished .result-list li{padding:.1875rem .5rem}
+.board-4p.board-finished .result-list .rank-num{width:1.625rem;height:1.625rem;font-size:.8125rem}
+.board-4p.board-finished .result-list .r-name{font-size:.875rem}
+.board-4p.board-finished .result-list .r-delta{font-size:.75rem}
+.board-4p.board-finished .result-list .r-break{font-size:.625rem}
+/* Chrome around a 4-player board stays compact too. */
+.game-4p .game-head{padding:.5rem 0 .375rem}
+.game-4p .back-btn{min-height:2.25rem;padding:.375rem .625rem}
+.game-4p .resume-line{padding-bottom:.375rem;font-size:.6875rem;line-height:1.5}
+.game-4p .notice,.game-4p .idle-banner{margin-bottom:.375rem;padding:.375rem .625rem;font-size:.75rem;line-height:1.45}
+.game-4p .game-foot{padding-top:.375rem}
+.game-4p .resign-wrap{min-height:2.25rem}
+.game-4p .resign-link{min-height:2.25rem;padding:.375rem .75rem}
+.game-4p .rate-result{margin-bottom:.375rem;padding:.4375rem .625rem;font-size:.875rem;line-height:1.45}
+.game-4p .rate-result .rate-break{display:inline;font-size:.75rem}
+.game-4p .end-actions .big-btn{min-height:2.625rem;padding:.5rem 1rem;font-size:1rem}
 
 /* ---- history / win rate / kifu ---- */
 .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:.75rem}
@@ -376,16 +482,28 @@ button.card.selected:active{transform:translateY(-.5rem) scale(.95)}
 .hist-delta.up{color:var(--green)} .hist-delta.down{color:var(--accent)}
 .kifu-btn{flex-shrink:0;border:2px solid var(--border);background:var(--surface);border-radius:.75rem;padding:.5rem .875rem;font-size:.875rem;font-weight:800;min-height:2.5rem}
 .kifu-none{flex-shrink:0;font-size:.8125rem;font-weight:800;color:var(--dim);padding:.5rem .25rem}
+.kifu-meta{display:flex;flex-wrap:wrap;gap:.375rem;margin-top:.625rem}
+.kifu-meta span{background:var(--table);border-radius:999px;padding:.25rem .75rem;font-size:.8125rem;font-weight:800}
+.kifu-meta .kifu-rank{background:var(--gold);color:#1b1d24}
 .kifu-hands{display:flex;flex-direction:column;gap:.5rem;margin-top:.75rem}
-.kifu-hand{background:var(--table);border-radius:1rem;padding:.5rem .75rem}
-.kifu-hand .kh-name{font-size:.875rem;font-weight:800;margin:0 0 .375rem}
-.kifu-cards{display:flex;flex-wrap:wrap;gap:.25rem}
-.kifu-card{display:inline-flex;align-items:center;justify-content:center;min-width:2rem;height:2.5rem;padding:0 .25rem;border-radius:.375rem;border:2px solid;font-size:.875rem;font-weight:800}
+.kifu-hand{background:var(--table);border-radius:1rem;padding:.625rem .75rem}
+.kifu-hand.self{box-shadow:inset 0 0 0 2px var(--gold)}
+.kifu-hand .kh-head{display:flex;align-items:center;gap:.5rem;margin:0 0 .5rem;min-width:0}
+.kifu-hand .kh-name{display:inline-flex;align-items:center;gap:.375rem;min-width:0;font-size:.9375rem;font-weight:800}
+.kifu-hand .kh-name .nametext{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kh-rank{flex:none;border-radius:999px;background:var(--surface);padding:.125rem .5625rem;font-size:.75rem;font-weight:800}
+.kh-rank.rank-1{background:var(--gold);color:#1b1d24}
+.kh-rating{margin-left:auto;flex:none;font-size:.8125rem;font-weight:800;color:var(--dim)}
+.kifu-cards{display:flex;flex-wrap:wrap;gap:.3125rem}
+.kifu-card{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:2.25rem;height:2.875rem;padding:0 .25rem;border-radius:.4375rem;border:2px solid;font-size:1rem;font-weight:800}
 .kifu-card.black{background:#1b1d24;color:#f7f5ef;border-color:rgba(0,0,0,.6)}
 .kifu-card.white{background:#f7f5ef;color:#1b1d24;border-color:#b9b29c}
-.kifu-card .dot{color:var(--gold);font-size:.625rem;margin-left:.125rem}
-.kifu-log{margin:.75rem 0 0;padding-left:1.75rem;font-size:.875rem;font-weight:500;line-height:1.8}
-.kifu-log li{margin:.125rem 0}
+.kifu-card .dot{position:absolute;right:.1875rem;top:.1875rem;width:.4375rem;height:.4375rem;border-radius:999px;background:var(--gold)}
+.kifu-legend{margin:.5rem 0 0;font-size:.75rem;font-weight:700;color:var(--dim)}
+.kifu-stats{display:flex;flex-wrap:wrap;gap:.375rem;margin-top:.5rem}
+.kifu-stats span{background:var(--table);border-radius:999px;padding:.25rem .75rem;font-size:.8125rem;font-weight:800}
+.kifu-stats .st-hit{color:var(--green)} .kifu-stats .st-miss{color:var(--accent)}
+.kifu-log{list-style:none;margin:.75rem 0 0;padding:.5rem;border-radius:1rem;background:var(--table);display:flex;flex-direction:column;gap:.25rem}
 /* ---- chat ---- */
 .chat-box{width:100%;max-width:24rem;background:var(--surface);border-radius:1rem;padding:.625rem .75rem;box-shadow:0 1px 3px rgba(0,0,0,.08);text-align:left}
 .chat-box .box-title{margin-bottom:.375rem}
@@ -404,33 +522,32 @@ button.card.selected:active{transform:translateY(-.5rem) scale(.95)}
 .chat-meta .chat-count{font-weight:800}
 .chat-count.full{color:var(--accent)}
 .stamp-toggle{flex-shrink:0}
-.stamp-picker{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin-top:.5rem}
-.stamp-option{border:2px solid var(--border);background:var(--bg);border-radius:1rem;padding:.5rem .25rem;display:flex;flex-direction:column;align-items:center;gap:.375rem;min-height:5.25rem;transition:transform .08s}
+.stamp-picker{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin-top:.5rem;max-height:14.75rem;overflow-y:auto;padding:.125rem;scrollbar-width:thin}
+.stamp-option{border:2px solid var(--border);background:var(--bg);border-radius:1rem;padding:.4375rem .125rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;min-height:4.375rem;transition:transform .08s,border-color .08s}
+.stamp-option:hover{border-color:var(--gold)}
+.stamp-option:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
 .stamp-option:active{transform:scale(.95)}
 .stamp-option .stamp-label{font-size:.75rem;font-weight:800;line-height:1.3;text-align:center}
-.stamp-tile{display:flex;align-items:center;justify-content:center;width:2.5rem;aspect-ratio:3/4.3;border-radius:.375rem;border:2px solid;font-size:1.375rem;font-weight:800;line-height:1;transform:rotate(-4deg)}
-.stamp-tile.black{background:#1b1d24;color:#f7f5ef;border-color:rgba(0,0,0,.6)}
-.stamp-tile.white{background:#f7f5ef;color:#1b1d24;border-color:#b9b29c}
+.stamp-emoji{display:flex;align-items:center;justify-content:center;font-size:1.875rem;line-height:1.15}
 .chat-list p.chat-stamp-line{display:flex;align-items:center;gap:.5rem}
-.chat-stamp{display:inline-flex;align-items:center;gap:.5rem;background:var(--table);border-radius:1rem;padding:.375rem .75rem .375rem .5rem}
+.chat-stamp{display:inline-flex;align-items:center;gap:.5rem;background:var(--table);border-radius:1rem;padding:.3125rem .75rem .3125rem .625rem}
 .chat-dialog-list .chat-stamp{background:var(--surface)}
-.chat-stamp .stamp-tile{width:2.25rem;font-size:1.25rem}
+.chat-stamp .stamp-emoji{font-size:1.75rem}
 .chat-stamp .stamp-label{font-size:1rem;font-weight:800}
-@media (prefers-reduced-motion:reduce){.stamp-option{transition:none}.stamp-tile{transform:none}}
+@media (prefers-reduced-motion:reduce){.stamp-option{transition:none}}
 
 @media (max-height:760px){
   .opp-box .card-slot{width:min(38px,calc((100% - (var(--count,4) - 1)*6px)/var(--count,4)))}
   .opp-box .card-row{font-size:min(20px,calc((min(100vw,36rem) - 4.5rem)/var(--count,4)/1.45))}
-  .board-4p .hand-box:not(.opp-box) .card-slot{width:min(48px,calc((100% - (var(--count,4) - 1)*6px)/var(--count,4)))}
-  .board-4p .hand-box:not(.opp-box) .card-row{font-size:min(24px,calc((min(100vw,36rem) - 4.5rem)/var(--count,4)/1.45))}
   .banner{min-height:3rem}
   .banner .bmain{font-size:1.25rem}
   .hand-note{display:none}
   .board{gap:.375rem}
   .board-pad .pad-grid button{height:2.375rem}
   .stop-btn{height:2.625rem}
-  .stamp-option{min-height:4.25rem;padding:.375rem .25rem}
-  .stamp-tile{width:2rem;font-size:1.125rem}
+  .stamp-picker{max-height:12.375rem}
+  .stamp-option{min-height:3.625rem;padding:.3125rem .125rem}
+  .stamp-emoji{font-size:1.5rem}
   .chat-dialog-list{min-height:5rem}
 }
 </style>
@@ -1269,10 +1386,15 @@ var DIFFICULTIES=[
 var IDLE_CLOSE_MS=30000;
 /* Version numbering: β + 2-digit year . month . nth update that month.
    The update log keeps the current version plus the previous three. */
-var APP_VERSION="β26.12.4";
+var APP_VERSION="β26.12.5";
 var VERSION_MISMATCH_MSG="バージョンが違います。再読み込みしてください";
 var UPDATE_LOG=[
   {version:APP_VERSION,items:[
+    "対戦ログと棋譜を読みやすくしました。1件ずつ行に分かれ、左に手数、宣言した人→宣言された相手（名前の横の色の点は人ごとに同じ色です）、宣言したカードは実際の色のミニカードで表示され、右端に「当たり！」「はずれ」などの結果ラベルが付きます。名前が長くても結果が途中で切れることはありません。手番が変わるごとに背景の色と間隔が変わるので、誰の手番の流れか追いやすくなりました。棋譜では最後の手札も大きく表示され、順位・レート・宣言の回数（当たり／はずれの内訳）も見られます。",
+    "4人対戦の画面を、スクロールしなくても1画面に収まるように調整しました。画面の高さに合わせてカードや余白の大きさが自動で変わり、全員のカード・宣言バナー・数字パッド・ログ・チャットボタンが一度に見えます。数字パッドを開いている時と結果表示の時は、カードが少し小さくなり、ログは直近1件だけの表示になります（「ログ」ボタンで全件見られます）。",
+    "チャットのスタンプを改善しました。これまでのカード風のスタンプから、いろんな感情を表す絵文字のスタンプに変わり、種類も8種類から20種類に増えました。「👋よろしく！」「👍ナイス！」「🤩すごい！」「🥳やった！」「😆うれしい！」「🤣わらえる」「😲びっくり！」「😳ドキドキ」「🤔なやむ…」「😰ふあん…」「😖くやしい…」「😢かなしい…」「😠おこった！」「😞ざんねん…」「🥱ねむい…」「😤やる気！」「✋まって！」「🎉おめでとう！」「🙏ごめん」「🥰ありがとう」の20種類です。スタンプ一覧はスクロールして選べます。"
+  ]},
+  {version:"β26.12.4",items:[
     "宣言のキャンセルができるようになりました。宣言してから結果（当たり・はずれ）が出るまでの間に「宣言をキャンセル」ボタンを押すと、その宣言を取り消して、同じ手番のまま宣言を選び直せます。引いたカードはそのままで、手番の残り時間は進み続けます。キャンセルした宣言は履歴・棋譜に残りません。オンライン対戦では、相手の画面でも宣言が取り消されて結果は表示されません。",
     "棋譜の保存を直近30戦分に減らしました。履歴（日時・モード・順位・レート変動・対戦相手など）は直近100戦まで残りますが、31戦以上前の対戦は履歴だけが残り、棋譜は見られなくなります。",
     "登録名の変更に制限が付きました。名前は変更できますが、一度変更すると1か月間は変更できません。次に変更できる日が、名前の欄の下に表示されます。",
@@ -1316,12 +1438,7 @@ var UPDATE_LOG=[
     "部屋にボットを追加する時に、強さ（レート帯）を選べるようになりました。おまかせのほか、プラスチック級からオリハルコン級（最強）までのレート帯、Ⅳ〜Ⅰの細分、固定レートごとに選べます。",
     "ボットの強さの勾配を滑らかにしました。レート帯の境目で急に強くなることがなく、隣り合うレートのボット同士は少しずつ強くなります。",
     "最強のボットがオリハルコン級になりました。カードは見えないまま（公開情報だけ）、相手ごとのブラフ傾向（過去の宣言と結果から推定）も考慮して、常に期待値が最も高い宣言・ステイを選びます。ボット同士は連携せず、各ボットが自分の順位だけを最大化します。"
-  ]},
-  {version:"β26.12.1",items:[
-    "アプデに番号を付けるようにしました（β＋年.月.その月の回数）。アプデ情報で直近4件分が見られます。",
-    "オリハルコンは、レート2201以上で、かつ名前を登録しているプレイヤー全体の上位0.1%（繰り上げ・最低1人）だけになりました。バッジには「オリハルコン 1位」のように順位が表示されます。2201以上でも上位0.1%に入らなければダイヤモンドⅠです。",
-    "名前を登録している人は、再入室コードなしで、あいことばだけで対戦に戻れるようになりました（登録したブラウザ、または引き継ぎ済みのブラウザから）。"
-  ]},
+  ]}
 ];
 function updatesHTML(){
   var html='<details class="updates"><summary>アプデ情報'
@@ -2193,8 +2310,10 @@ function logText(entry,view){
   function who(p){return playerLabel(view,p);}
   switch(entry.type){
     case "start":return "先攻は"+who(entry.firstPlayer);
-    case "guess":return who(entry.player)+"が"+who(entry.target)+"の "
-      +colorLabel(entry.color)+entry.num+" と宣言 → "+(entry.correct?"当たり！":"はずれ");
+    case "guess":return who(entry.player)+"が"+who(entry.target)+"の"
+      +colorLabel(entry.color)+"の"+entry.num+"と宣言 → "+(entry.correct?"当たり！":"はずれ");
+    case "pending":return who(entry.player)+"が"+who(entry.target)+"の"
+      +colorLabel(entry.color)+"の"+entry.num+"と宣言…";
     case "stop":return who(entry.player)+"は引いたカードを伏せて終了";
     case "resign":return who(entry.player)+"が投了";
     case "timeout":return who(entry.player)+"は時間切れで手番終了";
@@ -2202,6 +2321,87 @@ function logText(entry,view){
     case "win":return who(entry.player)+"の勝ち！";
   }
   return "";
+}
+/* Rich log rows shared by the in-game log (compact strip + full
+   dialog) and the kifu. Each seat keeps one dot colour everywhere, the
+   declared card is drawn as a mini card in its real colour, and the
+   result is a pill that stays visible even when names are long.
+   Entries are annotated with their turn so rows can alternate tint
+   per turn: a miss, a stay or a timeout ends the turn. */
+function seatDotHTML(p){
+  return '<span class="seat-dot s'+(p%4)+'" aria-hidden="true"></span>';
+}
+function logNameHTML(view,p){
+  return '<span class="log-name">'+seatDotHTML(p)
+    +'<span class="nametext">'+esc(playerLabel(view,p))+'</span></span>';
+}
+function miniCardHTML(color,num){
+  return '<span class="mini-card '+color+'"><span class="sr-only">'
+    +colorLabel(color)+'の</span>'+num+'</span>';
+}
+function annotateLog(entries){
+  var turn=0,needTurn=true,out=[];
+  entries.forEach(function(entry,i){
+    var acting=entry.type==="guess"||entry.type==="pending"
+      ||entry.type==="stop"||entry.type==="timeout";
+    var newTurn=false;
+    if(acting&&needTurn){turn+=1;newTurn=turn>1;needTurn=false;}
+    out.push({entry:entry,index:i,turn:turn,newTurn:newTurn});
+    if((entry.type==="guess"&&!entry.correct)||entry.type==="stop"
+      ||entry.type==="timeout")needTurn=true;
+  });
+  return out;
+}
+function logEntryHTML(item,view,opts){
+  opts=opts||{};
+  var entry=item.entry,tag=opts.tag||"div",main="",pill="";
+  function guessMain(){
+    return logNameHTML(view,entry.player)
+      +'<span class="log-arrow" aria-hidden="true">→</span>'
+      +logNameHTML(view,entry.target)+miniCardHTML(entry.color,entry.num);
+  }
+  switch(entry.type){
+    case "start":
+      main=logNameHTML(view,entry.firstPlayer)
+        +'<span class="log-sub">が先攻</span>';
+      pill='<span class="result-pill event">開始</span>';break;
+    case "guess":
+      main=guessMain();
+      pill=entry.correct?'<span class="result-pill hit">当たり！</span>'
+        :'<span class="result-pill miss">はずれ</span>';break;
+    case "pending":
+      main=guessMain();
+      pill='<span class="result-pill pending">宣言中…</span>';break;
+    case "stop":
+      main=logNameHTML(view,entry.player)
+        +'<span class="log-sub">引いたカードを伏せて終了</span>';
+      pill='<span class="result-pill neutral">ステイ</span>';break;
+    case "timeout":
+      main=logNameHTML(view,entry.player)
+        +'<span class="log-sub">手番終了</span>';
+      pill='<span class="result-pill warn">時間切れ</span>';break;
+    case "resign":
+      main=logNameHTML(view,entry.player)
+        +'<span class="log-sub">投了</span>';
+      pill='<span class="result-pill warn">投了</span>';break;
+    case "eliminate":
+      main=logNameHTML(view,entry.player)
+        +'<span class="log-sub">脱落</span>';
+      pill='<span class="result-pill event">'+entry.rank+'位</span>';break;
+    case "win":
+      main=logNameHTML(view,entry.player)
+        +'<span class="log-sub">の勝ち！</span>';
+      pill='<span class="result-pill win">1位</span>';break;
+    default:return "";
+  }
+  var cls="log-entry"+(item.turn%2===0&&item.turn>0?" turn-alt":"")
+    +(item.newTurn?" new-turn":"")+(opts.last?" last":"");
+  return '<'+tag+' class="'+cls+'" role="listitem" aria-label="'
+    +esc(logText(entry,view))+'">'
+    +'<span class="log-num" aria-hidden="true">'+(item.index+1)+'</span>'
+    +'<span class="log-main" aria-hidden="true">'+main+'</span>'
+    +pill.replace('class="result-pill','aria-hidden="true" class="result-pill')
+    +'</'+tag+'>';
 }
 function bannerHTML(view,selectedCard){
   if(selectedCard){
@@ -2324,8 +2524,11 @@ function boardHTML(view,busy,opts){
       declaredIndex:revealPending?highlight:null};
   }
   var padVisible=myTurn&&!revealPending&&!!S.selected&&!!selectedCard;
+  var stopVisible=myTurn&&!revealPending&&display.phase==="decide"&&!!display.drawn;
+  var cancelVisible=revealPending&&S.suspense.guess.player===display.you;
   var html='<div class="board'+(display.players.length>2?' board-4p':'')
-    +(padVisible?' board-pad':'')+'">';
+    +(padVisible?' board-pad':'')
+    +(display.phase==="finished"?' board-finished':'')+'">';
   /* opponents, in seat order */
   display.players.forEach(function(pl,p){
     if(p===display.you)return;
@@ -2373,16 +2576,23 @@ function boardHTML(view,busy,opts){
     html+='<p class="turn-timer'+(remainSec<=10?" urgent":"")+'" id="turnTimer" role="timer" aria-label="手番の残り時間">'
       +esc(playerLabel(display,display.turn))+'の手番 · 残り<span id="turnTimerSec">'+remainSec+'</span>秒</p>';
   }
-  /* declaration banner */
-  html+=bannerHTML(display,(myTurn&&!revealPending)?selectedCard:undefined);
-  /* While my declaration is waiting for its result, I can cancel it
+  /* Declaration banner, with the cancel / stay button beside it in
+     4-player games so the whole board fits one screen (the wrapper is
+     display:contents elsewhere, keeping the stacked layout).
+     While my declaration is waiting for its result, I can cancel it
      and choose again in the same turn (the drawn card stays, the turn
      clock keeps running). Opponents never see this button. */
-  if(revealPending&&S.suspense.guess.player===display.you){
+  html+='<div class="declare-row">'
+    +bannerHTML(display,(myTurn&&!revealPending)?selectedCard:undefined);
+  if(cancelVisible){
     html+='<button type="button" class="cancel-btn" data-action="cancel-guess"'
       +(S.cancelPending?" disabled":"")+'>'
       +(S.cancelPending?"キャンセルしています…":"宣言をキャンセル")+'</button>';
   }
+  if(stopVisible){
+    html+='<button type="button" class="stop-btn" data-action="stop">引いたカードを伏せて終了</button>';
+  }
+  html+='</div>';
   /* number pad / stop */
   if(myTurn&&!revealPending&&S.selected&&selectedCard){
     /* No pop animation and no disabled state on the pad: every number
@@ -2398,32 +2608,27 @@ function boardHTML(view,busy,opts){
   }else if(myTurn&&!revealPending&&display.phase==="decide"){
     html+='<p class="hint-line">続けるなら相手の伏せカードをタップ</p>';
   }
-  if(myTurn&&!revealPending&&display.phase==="decide"&&display.drawn){
-    html+='<button type="button" class="stop-btn" data-action="stop">引いたカードを伏せて終了</button>';
-  }
   if(!revealPending)html+=resultsHTML(display,opts.rated?ratedSnapshotFor(display):null);
-  /* log: the compact strip shows only the latest 2 lines; the full
-     log opens in a dialog that fits 20 lines at a time. */
-  var logLines=[];
-  display.log.forEach(function(entry){
-    var text=logText(entry,display);
-    if(text)logLines.push(text);
-  });
+  /* Log: the compact strip shows the latest 2 entries as rich rows;
+     the full log opens in a dialog. A declaration still waiting for
+     its result appears as a pending row. */
+  var logEntries=display.log.slice();
   if(S.suspense){
-    logLines.push(playerLabel(display,S.suspense.guess.player)
-      +"が"+playerLabel(display,S.suspense.guess.target)+"の "
-      +colorLabel(S.suspense.guess.color)+S.suspense.guess.num+" と宣言…");
+    logEntries.push({type:"pending",player:S.suspense.guess.player,
+      target:S.suspense.guess.target,color:S.suspense.guess.color,
+      num:S.suspense.guess.num});
   }
-  html+='<div class="log-row"><div class="log" id="gameLog" aria-label="対戦ログ（直近2行）">';
-  if(logLines.length===0){
-    html+='<p>対戦が始まるとここに記録されます</p>';
+  var annotatedLog=annotateLog(logEntries);
+  html+='<div class="log-row"><div class="log" id="gameLog" role="list" aria-label="対戦ログ（直近2件）">';
+  if(annotatedLog.length===0){
+    html+='<p class="log-empty">対戦が始まるとここに記録されます</p>';
   }else{
-    logLines.slice(-2).forEach(function(text,i,arr){
-      html+='<p'+(i===arr.length-1?' class="last"':"")+'>'+esc(text)+'</p>';
+    annotatedLog.slice(-2).forEach(function(item,i,arr){
+      html+=logEntryHTML(item,display,{last:i===arr.length-1});
     });
   }
   html+='</div><button type="button" class="log-btn" data-action="open-log" '
-    +'aria-label="ログを表示（20行分）">ログ</button>';
+    +'aria-label="ログをすべて表示">ログ</button>';
   if(opts.chat){
     html+='<button type="button" class="log-btn chat-btn" data-action="open-chat" '
       +'aria-label="チャットを開く'+(S.chatUnread?'（未読'+S.chatUnread+'件）':'')+'">チャット'
@@ -2449,14 +2654,16 @@ function boardHTML(view,busy,opts){
   if(S.logOpen){
     html+='<div class="log-overlay" data-action="close-log">'
       +'<div class="log-dialog" role="dialog" aria-modal="true" aria-label="対戦ログ">'
-      +'<div class="log-dialog-head"><h3>対戦ログ</h3>'
+      +'<div class="log-dialog-head"><h3>対戦ログ'
+      +(annotatedLog.length?'<span class="log-count">全'+annotatedLog.length+'件</span>':"")
+      +'</h3>'
       +'<button type="button" class="log-close" data-action="close-log">閉じる</button></div>'
-      +'<div class="log-full" id="fullLog">';
-    if(logLines.length===0){
-      html+='<p>対戦が始まるとここに記録されます</p>';
+      +'<div class="log-full" id="fullLog" role="list" aria-label="対戦ログの一覧">';
+    if(annotatedLog.length===0){
+      html+='<p class="log-empty">対戦が始まるとここに記録されます</p>';
     }else{
-      logLines.forEach(function(text,i){
-        html+='<p'+(i===logLines.length-1?' class="last"':"")+'>'+esc(text)+'</p>';
+      annotatedLog.forEach(function(item,i){
+        html+=logEntryHTML(item,display,{last:i===annotatedLog.length-1});
       });
     }
     html+='</div></div></div>';
@@ -3056,37 +3263,52 @@ function rankingPanelHTML(){
 function kifuHTML(record){
   var viewLike={you:record.you,players:record.players};
   var html='<section class="panel" aria-label="棋譜"><h2>棋譜</h2>'
-    +'<p class="sub">'+esc(formatHistoryDate(record.endedAt))+' · '
-    +esc(record.modeLabel)+' · '
-    +(record.rank!=null?record.rank+'位':'順位なし')
-    +(record.note?'（'+esc(record.note)+'）':'')
-    +(record.ratingDelta!=null?' · レート '+(record.ratingBefore!=null?record.ratingBefore+' → '+(record.ratingBefore+record.ratingDelta)+' ':'')
-      +'（'+signedDelta(record.ratingDelta)+'）':'')
-    +'</p>';
-  html+='<div class="kifu-hands" aria-label="最後の手札">';
+    +'<div class="kifu-meta">'
+    +'<span>'+esc(formatHistoryDate(record.endedAt))+'</span>'
+    +'<span>'+esc(record.modeLabel)+'</span>'
+    +'<span class="kifu-rank">'+(record.rank!=null?record.rank+'位':'順位なし')
+    +(record.note?'（'+esc(record.note)+'）':'')+'</span>'
+    +(record.ratingDelta!=null?'<span>レート '
+      +(record.ratingBefore!=null?record.ratingBefore+' → '+(record.ratingBefore+record.ratingDelta)+' ':'')
+      +'（'+signedDelta(record.ratingDelta)+'）</span>':'')
+    +'</div>';
+  html+='<h3 class="box-title" style="margin-top:1rem">最後の手札</h3>'
+    +'<div class="kifu-hands" aria-label="最後の手札">';
   record.players.forEach(function(pl,p){
-    html+='<div class="kifu-hand"><p class="kh-name">'
-      +esc(p===record.you?pl.name+'（あなた）':pl.name)
-      +(pl.rank!=null?' · '+pl.rank+'位':'')
-      +(pl.rating!=null?' · レート'+pl.rating:'')+'</p><div class="kifu-cards">';
+    html+='<div class="kifu-hand'+(p===record.you?' self':'')+'">'
+      +'<p class="kh-head"><span class="kh-name">'+seatDotHTML(p)
+      +'<span class="nametext">'+esc(pl.name)+'</span></span>'
+      +(p===record.you?'<span class="you-badge">あなた</span>':"")
+      +(pl.rank!=null?'<span class="kh-rank'+(pl.rank===1?' rank-1':'')+'">'+pl.rank+'位</span>':"")
+      +(pl.rating!=null?'<span class="kh-rating">レート '+pl.rating+'</span>':"")
+      +'</p><div class="kifu-cards">';
     pl.hand.forEach(function(c){
       html+='<span class="kifu-card '+c.color+'" role="img" aria-label="'
         +esc(colorLabel(c.color)+'の'+(c.num==null?'伏せカード':c.num)
           +(c.faceUp?'（開いている）':''))+'">'
         +(c.num==null?'?':c.num)
-        +(c.faceUp?'<span class="dot" aria-hidden="true">●</span>':'')
+        +(c.faceUp?'<span class="dot" aria-hidden="true"></span>':'')
         +'</span>';
     });
     html+='</div></div>';
   });
-  html+='</div>';
-  html+='<h3 class="box-title" style="margin-top:1rem">宣言の流れ</h3><ol class="kifu-log">';
-  var lines=0;
+  html+='</div>'
+    +'<p class="kifu-legend">金の点＝開いているカード · 名前の横の色の点は、下の宣言の流れでも同じ人の印です</p>';
+  var guesses=0,hits=0;
   record.log.forEach(function(entry){
-    var text=logText(entry,viewLike);
-    if(text){html+='<li>'+esc(text)+'</li>';lines+=1;}
+    if(entry.type==="guess"){guesses+=1;if(entry.correct)hits+=1;}
   });
-  if(!lines)html+='<li>記録がありません</li>';
+  html+='<h3 class="box-title" style="margin-top:1rem">宣言の流れ</h3>'
+    +'<div class="kifu-stats"><span>宣言 '+guesses+'回</span>'
+    +'<span class="st-hit">当たり '+hits+'回</span>'
+    +'<span class="st-miss">はずれ '+(guesses-hits)+'回</span></div>'
+    +'<ol class="kifu-log" aria-label="宣言の流れの一覧">';
+  var annotated=annotateLog(record.log),lines=0;
+  annotated.forEach(function(item){
+    var row=logEntryHTML(item,viewLike,{tag:"li"});
+    if(row){html+=row;lines+=1;}
+  });
+  if(!lines)html+='<li class="log-empty">記録がありません</li>';
   html+='</ol>';
   html+='<button type="button" class="big-btn btn-outline mt" data-action="kifu-back">履歴に戻る</button>';
   html+='</section>';
@@ -3303,8 +3525,8 @@ function endActionsHTML(busy){
     +'<button type="button" class="big-btn btn-accent" data-action="rematch"'+(busy?" disabled":"")+'>もう一戦</button>'
     +'<button type="button" class="big-btn btn-outline" data-action="exit">メニューへ</button></div>';
 }
-function gameShellHTML(title,bodyHTML,footHTML,extraTopHTML){
-  return '<div class="game">'
+function gameShellHTML(title,bodyHTML,footHTML,extraTopHTML,cls){
+  return '<div class="game'+(cls?' '+cls:'')+'">'
     +'<header class="game-head"><button type="button" class="back-btn" data-action="exit">← '
     +(S.exitConfirm?"本当に戻る？":"メニュー")+'</button>'
     +'<p class="game-title">'+esc(title)+'</p><span class="head-spacer" aria-hidden="true"></span></header>'
@@ -6747,17 +6969,29 @@ function hostAcceptHello(o,conn,msg,fromSession){
    at 50 and cleanChatText truncates anything longer (paste, a peer
    on another build) before it is shown or relayed. */
 var CHAT_MAX=50;
-/* Stamps: a tilted mini card with the phrase's first kana, plus the
-   phrase itself. Only these ids are ever relayed or rendered. */
+/* Stamps: an emoji expressing the feeling, plus the phrase itself.
+   Only these ids are ever relayed or rendered. */
 var STAMPS=[
-  {id:"yoroshiku",label:"よろしく！",glyph:"よ",color:"white"},
-  {id:"nice",label:"ナイス！",glyph:"ナ",color:"black"},
-  {id:"sugoi",label:"すごい！",glyph:"す",color:"black"},
-  {id:"yatta",label:"やった！",glyph:"や",color:"white"},
-  {id:"kuyashii",label:"くやしい…",glyph:"く",color:"white"},
-  {id:"matte",label:"まって！",glyph:"ま",color:"black"},
-  {id:"gomen",label:"ごめん",glyph:"ご",color:"black"},
-  {id:"arigatou",label:"ありがとう",glyph:"あ",color:"white"}
+  {id:"yoroshiku",label:"よろしく！",emoji:"👋"},
+  {id:"nice",label:"ナイス！",emoji:"👍"},
+  {id:"sugoi",label:"すごい！",emoji:"🤩"},
+  {id:"yatta",label:"やった！",emoji:"🥳"},
+  {id:"ureshii",label:"うれしい！",emoji:"😆"},
+  {id:"waraeru",label:"わらえる",emoji:"🤣"},
+  {id:"bikkuri",label:"びっくり！",emoji:"😲"},
+  {id:"dokidoki",label:"ドキドキ",emoji:"😳"},
+  {id:"nayamu",label:"なやむ…",emoji:"🤔"},
+  {id:"fuan",label:"ふあん…",emoji:"😰"},
+  {id:"kuyashii",label:"くやしい…",emoji:"😖"},
+  {id:"kanashii",label:"かなしい…",emoji:"😢"},
+  {id:"okotta",label:"おこった！",emoji:"😠"},
+  {id:"zannen",label:"ざんねん…",emoji:"😞"},
+  {id:"nemui",label:"ねむい…",emoji:"🥱"},
+  {id:"yaruki",label:"やる気！",emoji:"😤"},
+  {id:"matte",label:"まって！",emoji:"✋"},
+  {id:"omedetou",label:"おめでとう！",emoji:"🎉"},
+  {id:"gomen",label:"ごめん",emoji:"🙏"},
+  {id:"arigatou",label:"ありがとう",emoji:"🥰"}
 ];
 function stampById(id){
   if(typeof id!=="string")return null;
@@ -8011,8 +8245,8 @@ function chatListHTML(o,extraCls){
         +(mine?"（あなた）":"")+'：</span>';
       if(stamp){
         html+='<p class="chat-stamp-line">'+nameHTML
-          +'<span class="chat-stamp"><span class="stamp-tile '+stamp.color
-          +'" aria-hidden="true">'+esc(stamp.glyph)+'</span>'
+          +'<span class="chat-stamp"><span class="stamp-emoji" aria-hidden="true">'
+          +esc(stamp.emoji)+'</span>'
           +'<span class="stamp-label">'+esc(stamp.label)+'</span></span></p>';
       }else{
         html+='<p>'+nameHTML+esc(m.text)+'</p>';
@@ -8027,8 +8261,8 @@ function stampPickerHTML(){
   STAMPS.forEach(function(stamp){
     html+='<button type="button" class="stamp-option" data-action="send-stamp" '
       +'data-stamp="'+stamp.id+'" aria-label="スタンプ「'+esc(stamp.label)
-      +'」を送る"><span class="stamp-tile '+stamp.color
-      +'" aria-hidden="true">'+esc(stamp.glyph)+'</span>'
+      +'」を送る"><span class="stamp-emoji" aria-hidden="true">'
+      +esc(stamp.emoji)+'</span>'
       +'<span class="stamp-label">'+esc(stamp.label)+'</span></button>';
   });
   html+='</div>';
@@ -8155,12 +8389,17 @@ function waitingHTML(o){
     +'</div>';
   return gameShellHTML(title,html,"",waitingExtraHTML(o));
 }
-function waitingExtraHTML(o){
+function waitingExtraHTML(o,compact){
   var extra="";
-  if(o.kind==="private"&&o.passphrase){
+  if(compact&&o.kind==="private"&&o.passphrase){
+    /* During a 4-player game this stays one short line so the board
+       fits one screen; the full guidance shows while waiting. */
+    extra+='<p class="resume-line">あいことば：<span class="code">'+esc(o.passphrase)
+      +'</span>（同じ登録名「'+esc(o.myName)+'」で戻れます）</p>';
+  }else if(o.kind==="private"&&o.passphrase){
     extra+='<p class="resume-line">あいことば：<span class="code">'+esc(o.passphrase)+'</span>（相手に同じあいことばを伝えてね）</p>';
   }
-  if(o.kind==="private"){
+  if(!compact&&o.kind==="private"){
     extra+='<p class="resume-line">閉じても30秒以内なら、同じ登録名「'+esc(o.myName)
       +'」とあいことばで戻れます</p>';
   }
@@ -8230,7 +8469,8 @@ function renderOnline(){
   }
   app.innerHTML=gameShellHTML(title,
     boardHTML(view,S.actionPending,{showRating:true,rated:o.kind==="rated",chat:true}),
-    foot,waitingExtraHTML(o)+idle);
+    foot,waitingExtraHTML(o,view.players.length>2)+idle,
+    view.players.length>2?"game-4p":"");
 }
 
 /* ================= events ================= */
